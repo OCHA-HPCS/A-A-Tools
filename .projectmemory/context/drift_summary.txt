@@ -1,0 +1,15 @@
+# Drift Analysis Report
+
+## Overall Score: 0 / 100 ✅ HEALTHY
+
+## Sub-Scores
+| Category | Score | Status |
+|----------|-------|--------|
+| Circular Dependencies | 0 | GREEN |
+| Layer Violations | 0 | GREEN |
+| Churn Concentration | 0 | GREEN |
+| Interface Stability | 0 | GREEN |
+| Schema Volatility | 0 | GREEN |
+
+---
+Generated: 2026-04-30T09:20:54.545Z

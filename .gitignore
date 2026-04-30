@@ -1,0 +1,63 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+
+# IDE
+.vscode/
+
+# Database (rebuilt from source data)
+db/*.db
+
+# Large binary/data files (regeneratable or downloaded)
+output/
+archive/
+data/boundaries/
+data/baseline/
+data/events/**/*.xlsx
+data/events/**/*.xls
+data/events/**/*.csv
+data/events/**/*.pdf
+data/events/**/*.docx
+data/events/**/*.png
+data/events/**/*.json
+data/events/**/Kobo Data/
+data/events/**/PowerBi-GIS/
+data/events/**/archive/
+data/SDR/
+data/sdr/
+data/undac_extract/
+*.xlsx
+*.xls
+*.shp
+*.dbf
+*.prj
+*.shx
+*.cpg
+*.sbn
+*.sbx
+*.geojson
+*.pdf
+*.PDF
+*.png
+*.jpg
+*.jpeg
+*.docx
+*.ppkx
+*.pptx
+*.zip
+data/events/**/sat-imagery/
+data/events/**/track/*.shp.xml
+
+# OS
+.DS_Store
+Thumbs.db
+~$*
+
+# Logs (pipeline output)
+logs/*.log

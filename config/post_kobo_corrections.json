@@ -1,0 +1,29 @@
+{
+  "_comment": [
+    "Post-Kobo data corrections applied AFTER raw KoBo CSV load.",
+    "These represent validated IOM field corrections that override self-reported data.",
+    "Each correction targets records by municipality (case-insensitive match).",
+    "Applied in order; later corrections override earlier ones for same fields.",
+    "Pipeline: load_ida() → apply_corrections() → dedup → analysis"
+  ],
+  "version": 1,
+  "event": "sinlaku-fsm",
+  "frozen_kobo_file": "IDA_FSM_2026-04-29-12-14-59.csv",
+  "corrections": [
+    {
+      "id": "CORR-001",
+      "date": "2026-04-29",
+      "source": "IOM field verification",
+      "description": "Udot housing data corrected by IOM. Original 655 destroyed reclassified: 130 confirmed destroyed, 525 moved to undamaged. Minor and major set to 0.",
+      "municipality": "Udot",
+      "fields": {
+        "h_destroyed": 130,
+        "h_major": 0,
+        "h_minor": 0,
+        "h_ok": 525
+      },
+      "mode": "replace_municipality_totals",
+      "notes": "Enumerators over-reported destruction. IOM verified and corrected."
+    }
+  ]
+}

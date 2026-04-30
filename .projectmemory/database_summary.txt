@@ -1,0 +1,3 @@
+# Database Schema Summary
+
+No database schema detected.

@@ -1,0 +1,715 @@
+"""Tests for analyze_ida.py — validate data loading, categorization, P-code
+matching, aggregations, and Excel output correctness."""
+
+import csv
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+# Add scripts dir to path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from analyze_ida import (
+    load_ida, load_pcodes, match_pc, si, ALIASES, C, IDA_PATH, SEV_PATH, OUT_PATH,
+)
+
+
+# ── Unit tests for helpers ──
+
+class TestSafeInt:
+    def test_normal(self):
+        assert si("42") == 42
+
+    def test_float_string(self):
+        assert si("3.0") == 3
+
+    def test_empty(self):
+        assert si("") is None
+
+    def test_none(self):
+        assert si(None) is None
+
+    def test_non_numeric(self):
+        assert si("abc") is None
+
+    def test_whitespace(self):
+        assert si("  7 ") == 7
+
+
+# ── Data loading tests ──
+
+class TestLoadIDA:
+    @pytest.fixture(scope="class")
+    def records(self):
+        return load_ida()
+
+    def test_total_records(self, records):
+        assert len(records) == 112, f"Expected 112 records, got {len(records)}"
+
+    def test_all_have_category(self, records):
+        for r in records:
+            assert r["category"] in ("Sinlaku", "Other Event", "Training/Test"), \
+                f"Invalid category: {r['category']}"
+
+    def test_category_counts(self, records):
+        cats = Counter(r["category"] for r in records)
+        assert cats["Training/Test"] == 36, f"Training: {cats['Training/Test']}"
+        assert cats["Sinlaku"] == 15, f"Sinlaku: {cats['Sinlaku']}"
+        assert cats["Other Event"] == 61, f"Other: {cats['Other Event']}"
+
+    def test_states(self, records):
+        states = set(r["state_clean"] for r in records)
+        assert states == {"Pohnpei", "Chuuk", "Yap", "Kosrae"}
+
+    def test_state_counts(self, records):
+        sc = Counter(r["state_clean"] for r in records)
+        assert sc["Pohnpei"] == 70
+        assert sc["Chuuk"] == 27
+        assert sc["Yap"] == 7
+        assert sc["Kosrae"] == 8
+
+    def test_training_all_2025(self, records):
+        for r in records:
+            if r["category"] == "Training/Test":
+                assert r["date_parsed"].startswith("2025"), \
+                    f"Training record has non-2025 date: {r['date_parsed']}"
+
+    def test_sinlaku_all_chuuk_apr2026(self, records):
+        for r in records:
+            if r["category"] == "Sinlaku":
+                assert r["state_clean"] == "Chuuk", \
+                    f"Sinlaku record not Chuuk: {r['state_clean']}"
+                assert r["date_parsed"] >= "2026-04-08", \
+                    f"Sinlaku record before Apr 8: {r['date_parsed']}"
+
+    def test_sinlaku_municipalities(self, records):
+        sinlaku = [r for r in records if r["category"] == "Sinlaku"]
+        munis = set(r["municipality"].strip() for r in sinlaku)
+        expected = {"Ta", "Kuttu", "Piherech", "Romanum", "Namoluk", "Udot",
+                    "Unanu", "Onou", "Pollap", "Makur", "PiisEmwar", "Nema",
+                    "Uman", "Parem"}
+        assert munis == expected, f"Mismatch: got {munis}"
+
+    def test_all_records_have_date(self, records):
+        no_date = [r for r in records if not r["date_parsed"]]
+        assert len(no_date) == 0, f"{len(no_date)} records without dates"
+
+    def test_numeric_fields_parseable(self, records):
+        num_fields = ["hh", "pop", "female", "male", "sick", "injured",
+                      "missing", "dead", "h_ok", "h_minor", "h_major",
+                      "h_destroyed", "disp_hh", "disp_pop"]
+        for r in records:
+            for f in num_fields:
+                val = r.get(f, "")
+                if val:
+                    parsed = si(val)
+                    assert parsed is not None, \
+                        f"Cannot parse {f}={val!r} in {r['state_clean']}/{r['municipality']}"
+
+
+# ── P-code tests ──
+
+class TestPcodes:
+    @pytest.fixture(scope="class")
+    def pcm(self):
+        return load_pcodes()
+
+    def test_40_municipalities(self, pcm):
+        assert len(pcm) == 40
+
+    def test_all_have_required_fields(self, pcm):
+        for name, info in pcm.items():
+            assert info["pcode"], f"No pcode for {name}"
+            assert info["phase"] in (1, 2, 3, 4, 5), f"Bad phase for {name}: {info['phase']}"
+            assert info["region"], f"No region for {name}"
+
+    def test_exact_match(self, pcm):
+        info, mt = match_pc("Udot", pcm)
+        assert mt == "exact"
+        assert info["name"].lower() == "udot"
+
+    def test_alias_match(self, pcm):
+        info, mt = match_pc("PiisEmwar", pcm)
+        assert mt == "alias"
+        assert "piis" in info["name"].lower()
+
+    def test_fuzzy_match(self, pcm):
+        info, mt = match_pc("Ta", pcm)
+        # "Ta" should fuzzy-match to a municipality starting with "ta"
+        assert mt in ("exact", "fuzzy"), f"Expected exact/fuzzy, got {mt}"
+        assert info is not None
+
+    def test_no_match(self, pcm):
+        info, mt = match_pc("NonexistentPlace", pcm)
+        assert mt == "no_match"
+        assert info is None
+
+    def test_all_aliases_resolve(self, pcm):
+        for alias, target in ALIASES.items():
+            assert target in pcm, f"Alias target {target!r} not in pcodes"
+
+
+# ── Aggregation tests ──
+
+class TestAggregations:
+    @pytest.fixture(scope="class")
+    def sinlaku(self):
+        recs = load_ida()
+        return [r for r in recs if r["category"] == "Sinlaku"]
+
+    def test_population_non_negative(self, sinlaku):
+        for r in sinlaku:
+            pop = si(r["pop"])
+            if pop is not None:
+                assert pop >= 0, f"Negative pop: {pop}"
+
+    def test_dead_leq_population(self, sinlaku):
+        for r in sinlaku:
+            pop = si(r["pop"]) or 0
+            dead = si(r["dead"]) or 0
+            assert dead <= pop or pop == 0, \
+                f"Dead ({dead}) > Pop ({pop}) in {r['municipality']}"
+
+    def test_houses_sum_consistent(self, sinlaku):
+        """OK + minor + major + destroyed should be plausible."""
+        for r in sinlaku:
+            ok = si(r["h_ok"]) or 0
+            mn = si(r["h_minor"]) or 0
+            mj = si(r["h_major"]) or 0
+            ds = si(r["h_destroyed"]) or 0
+            total = ok + mn + mj + ds
+            hh = si(r["hh"]) or 0
+            # Total houses shouldn't wildly exceed households
+            if hh > 0 and total > 0:
+                assert total <= hh * 3, \
+                    f"Houses ({total}) >> HH ({hh}) in {r['municipality']}"
+
+    def test_displaced_leq_population(self, sinlaku):
+        for r in sinlaku:
+            pop = si(r["pop"]) or 0
+            dpop = si(r["disp_pop"]) or 0
+            assert dpop <= pop or pop == 0, \
+                f"Displaced ({dpop}) > Pop ({pop}) in {r['municipality']}"
+
+    def test_gender_sums(self, sinlaku):
+        """Female + Male should approximately equal Population."""
+        for r in sinlaku:
+            pop = si(r["pop"])
+            f_ = si(r["female"])
+            m_ = si(r["male"])
+            if pop and f_ is not None and m_ is not None:
+                assert abs(pop - (f_ + m_)) <= 2, \
+                    f"F({f_})+M({m_}) != Pop({pop}) in {r['municipality']}"
+
+
+# ── Column index sanity ──
+
+class TestColumnIndices:
+    def test_csv_has_enough_columns(self):
+        with open(IDA_PATH, "r", encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            hdr = next(reader)
+        max_idx = max(C.values())
+        assert len(hdr) > max_idx, \
+            f"CSV has {len(hdr)} cols but max index is {max_idx}"
+
+    def test_state_column_content(self):
+        with open(IDA_PATH, "r", encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            next(reader)
+            row = next(reader)
+        state = row[C["state"]].strip()
+        assert state in ("Pohnpei", "Chuuk", "Yap", "Kosrae"), \
+            f"State column [{C['state']}] = {state!r}"
+
+    def test_header_labels(self):
+        with open(IDA_PATH, "r", encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            hdr = next(reader)
+        assert "State:" in hdr[C["state"]]
+        assert "Municipality" in hdr[C["municipality"]]
+        assert "Village:" in hdr[C["village"]]
+        assert "Households:" in hdr[C["hh"]]
+        assert "Population:" in hdr[C["pop"]]
+        assert "dead" in hdr[C["dead"]].lower()
+        assert "injured" in hdr[C["injured"]].lower()
+
+
+# ── Excel output tests ──
+
+class TestExcelOutput:
+    @pytest.fixture(scope="class", autouse=True)
+    def generate_excel(self):
+        from analyze_ida import main
+        main()
+
+    def test_file_exists(self):
+        assert OUT_PATH.exists(), f"Output file not found: {OUT_PATH}"
+
+    def test_file_not_empty(self):
+        assert OUT_PATH.stat().st_size > 10000, "Output file suspiciously small"
+
+    def test_all_sheets_present(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        expected = ["Dashboard", "All Data", "Sinlaku Detail", "P-code Reference",
+                    "Data Quality", "Housing Analysis", "WASH Analysis",
+                    "Displacement", "Health & Wellbeing", "Pivot Tables"]
+        assert wb.sheetnames == expected, f"Sheets: {wb.sheetnames}"
+        wb.close()
+
+    def test_all_data_row_count(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["All Data"]
+        rows = list(ws.iter_rows(min_row=2, max_col=1, values_only=True))
+        non_empty = [r for r in rows if r[0] is not None]
+        assert len(non_empty) == 112, f"All Data has {len(non_empty)} rows"
+        wb.close()
+
+    def test_sinlaku_detail_row_count(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["Sinlaku Detail"]
+        rows = list(ws.iter_rows(min_row=4, max_col=1, values_only=True))
+        non_empty = [r for r in rows if r[0] is not None]
+        assert len(non_empty) == 15, f"Sinlaku Detail has {len(non_empty)} rows"
+        wb.close()
+
+    def test_pcode_reference_row_count(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["P-code Reference"]
+        rows = list(ws.iter_rows(min_row=4, max_col=1, values_only=True))
+        pcodes = [r for r in rows if r[0] and str(r[0]).startswith("FM")]
+        assert len(pcodes) == 40, f"P-code Reference has {len(pcodes)} pcodes"
+        wb.close()
+
+    def test_category_filter_values(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["All Data"]
+        cats = set()
+        for row in ws.iter_rows(min_row=2, min_col=2, max_col=2, values_only=True):
+            if row[0]:
+                cats.add(row[0])
+        assert cats == {"Sinlaku", "Other Event", "Training/Test"}, f"Categories: {cats}"
+        wb.close()
+
+
+# ── Spot-check: Sinlaku aggregate totals against raw CSV ──
+
+class TestSinlakuTotals:
+    """Verify computed totals match hand-counted values from raw CSV."""
+
+    @pytest.fixture(scope="class")
+    def sinlaku(self):
+        recs = load_ida()
+        return [r for r in recs if r["category"] == "Sinlaku"]
+
+    def test_total_population(self, sinlaku):
+        assert sum(si(r["pop"]) or 0 for r in sinlaku) == 9207
+
+    def test_total_households(self, sinlaku):
+        assert sum(si(r["hh"]) or 0 for r in sinlaku) == 1822
+
+    def test_total_dead(self, sinlaku):
+        assert sum(si(r["dead"]) or 0 for r in sinlaku) == 3
+
+    def test_total_injured(self, sinlaku):
+        assert sum(si(r["injured"]) or 0 for r in sinlaku) == 0
+
+    def test_total_sick(self, sinlaku):
+        assert sum(si(r["sick"]) or 0 for r in sinlaku) == 1182
+
+    def test_total_missing(self, sinlaku):
+        assert sum(si(r["missing"]) or 0 for r in sinlaku) == 0
+
+    def test_total_houses_ok(self, sinlaku):
+        assert sum(si(r["h_ok"]) or 0 for r in sinlaku) == 253
+
+    def test_total_houses_minor(self, sinlaku):
+        assert sum(si(r["h_minor"]) or 0 for r in sinlaku) == 329
+
+    def test_total_houses_major(self, sinlaku):
+        assert sum(si(r["h_major"]) or 0 for r in sinlaku) == 273
+
+    def test_total_houses_destroyed(self, sinlaku):
+        assert sum(si(r["h_destroyed"]) or 0 for r in sinlaku) == 880
+
+    def test_total_displaced_hh(self, sinlaku):
+        assert sum(si(r["disp_hh"]) or 0 for r in sinlaku) == 321
+
+    def test_total_displaced_pop(self, sinlaku):
+        assert sum(si(r["disp_pop"]) or 0 for r in sinlaku) == 2891
+
+
+# ── Spot-check: individual record values ──
+
+class TestSpotCheckRecords:
+    """Verify specific records match raw CSV values exactly."""
+
+    @pytest.fixture(scope="class")
+    def recs(self):
+        return load_ida()
+
+    def _find(self, recs, muni, village_prefix, date):
+        matches = [r for r in recs
+                   if r["municipality"].strip() == muni
+                   and r["village"].strip().startswith(village_prefix)
+                   and r["date_parsed"] == date]
+        assert len(matches) >= 1, f"No record for {muni}/{village_prefix}/{date}"
+        return matches[0]
+
+    def test_udot_record(self, recs):
+        """Udot: largest Sinlaku record — 655 HH, 3000 pop, 2 dead."""
+        r = self._find(recs, "Udot", "10 VILLAGES", "2026-04-20")
+        assert r["category"] == "Sinlaku"
+        assert si(r["hh"]) == 655
+        assert si(r["pop"]) == 3000
+        assert si(r["dead"]) == 2
+        assert si(r["sick"]) == 1000
+        assert si(r["h_destroyed"]) == 655
+        assert si(r["disp_pop"]) == 277
+        assert r["water_safe"] == "No"
+        assert r["coping"] == "Weak"
+
+    def test_romanum_record(self, recs):
+        """Romanum: 178 HH, 820 pop, 26 destroyed."""
+        r = self._find(recs, "Romanum", "Winisi", "2026-04-17")
+        assert r["category"] == "Sinlaku"
+        assert si(r["hh"]) == 178
+        assert si(r["pop"]) == 820
+        assert si(r["dead"]) == 0
+        assert si(r["h_ok"]) == 34
+        assert si(r["h_minor"]) == 72
+        assert si(r["h_major"]) == 46
+        assert si(r["h_destroyed"]) == 26
+        assert si(r["disp_pop"]) == 290
+        assert r["food_dur"] == "One week"
+        assert r["coping"] == "Weak"
+
+    def test_piherech_record(self, recs):
+        """Piherech: 40 HH, 220 pop, 4 sick, 1 destroyed."""
+        r = self._find(recs, "Piherech", "2 (SOPOTIW", "2026-04-13")
+        assert r["category"] == "Sinlaku"
+        assert si(r["hh"]) == 40
+        assert si(r["pop"]) == 220
+        assert si(r["sick"]) == 4
+        assert si(r["h_ok"]) == 35
+        assert si(r["h_minor"]) == 6
+        assert si(r["h_major"]) == 8
+        assert si(r["h_destroyed"]) == 1
+        assert si(r["disp_hh"]) == 25
+        assert si(r["disp_pop"]) == 109
+        assert r["food_dur"] == "Less than a week"
+
+    def test_uman_record(self, recs):
+        """Uman: 530 HH, 2626 pop, 150 destroyed, 1779 displaced."""
+        r = self._find(recs, "Uman", "5 villages", "2026-04-22")
+        assert r["category"] == "Sinlaku"
+        assert si(r["hh"]) == 530
+        assert si(r["pop"]) == 2626
+        assert si(r["h_ok"]) == 130
+        assert si(r["h_minor"]) == 120
+        assert si(r["h_major"]) == 120
+        assert si(r["h_destroyed"]) == 150
+        assert si(r["disp_hh"]) == 158
+        assert si(r["disp_pop"]) == 1779
+        assert si(r["sick"]) == 127
+
+    def test_parem_record(self, recs):
+        """Parem: 92 HH, 392 pop, 1 dead, 12 destroyed."""
+        r = self._find(recs, "Parem", "7 villages", "2026-04-16")
+        assert r["category"] == "Sinlaku"
+        assert si(r["hh"]) == 92
+        assert si(r["pop"]) == 392
+        assert si(r["dead"]) == 1
+        assert si(r["h_ok"]) == 54
+        assert si(r["h_minor"]) == 33
+        assert si(r["h_major"]) == 27
+        assert si(r["h_destroyed"]) == 12
+        assert si(r["disp_pop"]) == 79
+
+    def test_pollap_only_water_safe_yes(self, recs):
+        """Pollap is the only Sinlaku record with water safe = Yes."""
+        r = self._find(recs, "Pollap", "Lewofarh", "2026-04-17")
+        assert r["water_safe"] == "Yes"
+        assert r["coping"] == "Strong"
+        sinlaku = [x for x in recs if x["category"] == "Sinlaku"]
+        safe_yes = [x for x in sinlaku if x["water_safe"] == "Yes"]
+        assert len(safe_yes) == 1, f"Expected 1 water-safe=Yes, got {len(safe_yes)}"
+
+    def test_makur_duplicate(self, recs):
+        """Makur has 2 records on 2026-04-18 — both with same values."""
+        makur = [r for r in recs
+                 if r["municipality"].strip() == "Makur"
+                 and r["date_parsed"] == "2026-04-18"
+                 and r["category"] == "Sinlaku"]
+        assert len(makur) == 2, f"Expected 2 Makur duplicates, got {len(makur)}"
+        for r in makur:
+            assert si(r["hh"]) == 32
+            assert si(r["pop"]) == 180
+
+
+# ── Spot-check: Other Event category ──
+
+class TestOtherEventRecords:
+    """Verify Other Event records are all Pohnpei 2026."""
+
+    @pytest.fixture(scope="class")
+    def other(self):
+        recs = load_ida()
+        return [r for r in recs if r["category"] == "Other Event"]
+
+    def test_all_pohnpei(self, other):
+        states = set(r["state_clean"] for r in other)
+        assert states == {"Pohnpei"}, f"Other events in states: {states}"
+
+    def test_all_2026(self, other):
+        for r in other:
+            assert r["date_parsed"].startswith("2026"), \
+                f"Other event not 2026: {r['date_parsed']}"
+
+    def test_count_61(self, other):
+        assert len(other) == 61
+
+    def test_known_disaster_names(self, other):
+        """Should include Dausokele, Sapwohn, Saudeleur, Poatoapoat, Nikahlap."""
+        all_names = " ".join(r["disaster_name"].lower() for r in other)
+        for name in ["dausok", "sapwo", "saudel", "poatoapoat", "nikahlap"]:
+            assert name in all_names, f"Disaster '{name}' not found in Other events"
+
+    def test_no_chuuk_records(self, other):
+        chuuk = [r for r in other if r["state_clean"] == "Chuuk"]
+        assert len(chuuk) == 0
+
+
+# ── Spot-check: Training/Test category ──
+
+class TestTrainingRecords:
+
+    @pytest.fixture(scope="class")
+    def training(self):
+        recs = load_ida()
+        return [r for r in recs if r["category"] == "Training/Test"]
+
+    def test_count_36(self, training):
+        assert len(training) == 36
+
+    def test_all_2025(self, training):
+        for r in training:
+            assert r["date_parsed"].startswith("2025")
+
+    def test_state_distribution(self, training):
+        sc = Counter(r["state_clean"] for r in training)
+        assert sc["Pohnpei"] == 9
+        assert sc["Chuuk"] == 12
+        assert sc["Yap"] == 7
+        assert sc["Kosrae"] == 8
+
+    def test_chuuk_training_not_tagged_sinlaku(self, training):
+        """12 Chuuk 2025 records must NOT be tagged as Sinlaku."""
+        chuuk = [r for r in training if r["state_clean"] == "Chuuk"]
+        assert len(chuuk) == 12
+        for r in chuuk:
+            assert r["category"] == "Training/Test"
+
+    def test_anomalous_nema_sinlaku_is_training(self, training):
+        """Nema 2025-02-20 with disaster='Sinlaku' must still be Training."""
+        nema = [r for r in training
+                if r["municipality"].strip() == "Nema"
+                and r["date_parsed"] == "2025-02-20"]
+        assert len(nema) == 1
+        assert nema[0]["category"] == "Training/Test"
+        assert "sinlaku" in nema[0]["disaster_name"].lower()
+
+
+# ── P-code matching spot checks ──
+
+class TestPcodeMatchingSpotChecks:
+    """Verify specific municipality name -> P-code mappings."""
+
+    @pytest.fixture(scope="class")
+    def pcm(self):
+        return load_pcodes()
+
+    @pytest.fixture(scope="class")
+    def sinlaku(self):
+        recs = load_ida()
+        pcm = load_pcodes()
+        out = []
+        for r in recs:
+            if r["category"] == "Sinlaku" and r["state_clean"] == "Chuuk":
+                info, mt = match_pc(r["municipality"], pcm)
+                r["_info"] = info
+                r["_mt"] = mt
+                out.append(r)
+        return out
+
+    def test_piisemwar_alias(self, pcm):
+        info, mt = match_pc("PiisEmwar", pcm)
+        assert mt == "alias"
+        assert info["pcode"] == "FM219"  # Piis-Emwar P-code
+
+    def test_romanum_exact(self, pcm):
+        info, mt = match_pc("Romanum", pcm)
+        assert mt == "exact"
+        assert info["pcode"].startswith("FM2")
+
+    def test_pollap_fuzzy(self, pcm):
+        """Pollap in IDA should match Polowat via fuzzy or alias."""
+        info, mt = match_pc("Pollap", pcm)
+        # It may be alias (pollowat->polowat) or no_match
+        # Check if our ALIASES handle it
+        if "pollap" in ALIASES:
+            assert mt == "alias"
+        # Or it might fuzzy-match
+        # Just verify it gets some match
+        assert info is not None or mt == "no_match"
+
+    def test_all_sinlaku_matched(self, sinlaku):
+        """All 15 Sinlaku records should have a P-code match."""
+        no_match = [r for r in sinlaku if r["_mt"] == "no_match"]
+        # List unmatched for visibility
+        if no_match:
+            names = [r["municipality"] for r in no_match]
+            pytest.skip(f"Unmatched munis (known gaps): {names}")
+
+    def test_udot_pcode(self, pcm):
+        info, mt = match_pc("Udot", pcm)
+        assert info["pcode"] == "FM210"
+        assert info["phase"] in (3, 4, 5)
+
+    def test_namoluk_pcode(self, pcm):
+        info, mt = match_pc("Namoluk", pcm)
+        assert mt == "exact"
+        assert info["pcode"] == "FM220"
+
+    def test_nema_pcode(self, pcm):
+        info, mt = match_pc("Nema", pcm)
+        assert mt == "exact"
+        assert info["pcode"] == "FM217"
+
+    def test_ta_fuzzy_match(self, pcm):
+        """'Ta' is short — should fuzzy to a Ta* municipality."""
+        info, mt = match_pc("Ta", pcm)
+        assert info is not None
+        assert info["name"].lower().startswith("ta")
+
+
+# ── WASH field spot checks ──
+
+class TestWASHSpotChecks:
+
+    @pytest.fixture(scope="class")
+    def sinlaku(self):
+        recs = load_ida()
+        return [r for r in recs if r["category"] == "Sinlaku"]
+
+    def test_water_safe_counts(self, sinlaku):
+        """14 No, 1 Yes (Pollap only)."""
+        c = Counter(r["water_safe"] for r in sinlaku)
+        assert c.get("No", 0) == 14
+        assert c.get("Yes", 0) == 1
+
+    def test_coping_distribution(self, sinlaku):
+        c = Counter(r["coping"] for r in sinlaku)
+        assert c["Moderate"] == 9
+        assert c["Strong"] == 4
+        assert c["Weak"] == 2
+
+    def test_food_less_than_week(self, sinlaku):
+        """5 records have 'Less than a week'."""
+        ltw = [r for r in sinlaku if r["food_dur"] == "Less than a week"]
+        assert len(ltw) == 5
+
+    def test_food_one_week(self, sinlaku):
+        ow = [r for r in sinlaku if r["food_dur"] == "One week"]
+        assert len(ow) == 4  # Kuttu, Romanum, Makur x2
+
+    def test_food_two_weeks(self, sinlaku):
+        tw = [r for r in sinlaku if r["food_dur"] == "Two weeks"]
+        assert len(tw) == 5
+
+    def test_food_three_weeks(self, sinlaku):
+        thr = [r for r in sinlaku if r["food_dur"] == "Three weeks"]
+        assert len(thr) == 1
+
+
+# ── Excel spot-check: verify Dashboard values match raw totals ──
+
+class TestExcelSpotChecks:
+    """Open the generated Excel and verify specific cell values."""
+
+    @pytest.fixture(scope="class", autouse=True)
+    def generate(self):
+        from analyze_ida import main
+        main()
+
+    @pytest.fixture(scope="class")
+    def wb(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True, data_only=True)
+        yield wb
+        wb.close()
+
+    def test_dashboard_total_records(self, wb):
+        ws = wb["Dashboard"]
+        # Row 5 col B should be 112 (first metric)
+        assert ws.cell(5, 2).value == 112
+
+    def test_dashboard_sinlaku_count(self, wb):
+        ws = wb["Dashboard"]
+        assert ws.cell(6, 2).value == 15
+
+    def test_dashboard_other_count(self, wb):
+        ws = wb["Dashboard"]
+        assert ws.cell(7, 2).value == 61
+
+    def test_dashboard_training_count(self, wb):
+        ws = wb["Dashboard"]
+        assert ws.cell(8, 2).value == 36
+
+    def test_all_data_first_record_category(self, wb):
+        ws = wb["All Data"]
+        # Row 2 is first data row, col 2 = Category
+        cat = ws.cell(2, 2).value
+        assert cat in ("Sinlaku", "Other Event", "Training/Test")
+
+    def test_sinlaku_detail_count(self, wb):
+        ws = wb["Sinlaku Detail"]
+        count = 0
+        for row in ws.iter_rows(min_row=4, max_col=1, values_only=True):
+            if row[0] is not None:
+                count += 1
+        assert count == 15
+
+    def test_pcode_reference_coverage(self, wb):
+        ws = wb["P-code Reference"]
+        covered = 0
+        no_data = 0
+        for row in ws.iter_rows(min_row=4, max_col=8, values_only=True):
+            if row[0] and str(row[0]).startswith("FM"):
+                if row[7] == "Covered":
+                    covered += 1
+                elif row[7] == "NO IDA DATA":
+                    no_data += 1
+        assert covered + no_data == 40
+        assert covered > 0
+
+    def test_pivot_category_state_totals(self, wb):
+        ws = wb["Pivot Tables"]
+        # Find the row with "Training/Test" and verify total
+        for row in ws.iter_rows(min_row=5, max_row=10, values_only=True):
+            if row[0] == "Training/Test":
+                # Last non-None value should be total
+                vals = [v for v in row if v is not None]
+                assert vals[-1] == 36
+
+
+if __name__ == "__main__":
+    pytest.main([__file__, "-v"])

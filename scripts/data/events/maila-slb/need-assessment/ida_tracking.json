@@ -1,0 +1,77 @@
+{
+  "runs": [
+    {
+      "timestamp": "2026-04-28T01:55:13.555056+02:00",
+      "total_records": 125,
+      "provinces": {
+        "Choiseul": 84,
+        "Western": 41
+      },
+      "wards_assessed": 8,
+      "villages_assessed": 109,
+      "ward_record_counts": {
+        "106 Tepakaza": 16,
+        "102 Katupika": 11,
+        "101 Waghina": 3,
+        "105 Babatana": 12,
+        "103 Vasiduki": 14,
+        "107 Batava": 16,
+        "104 Viviru": 12,
+        "203 Simbo": 41
+      },
+      "metrics": {
+        "population": 18567,
+        "households": 3973,
+        "injured": 25,
+        "missing": 3,
+        "deceased": 0,
+        "houses_total": 3377,
+        "houses_damaged": 557,
+        "houses_destroyed": 99
+      },
+      "severity": {
+        "101 Waghina": {
+          "phase": 2,
+          "weighted": 2.45,
+          "confidence": "indicative"
+        },
+        "102 Katupika": {
+          "phase": 3,
+          "weighted": 2.55,
+          "confidence": "high"
+        },
+        "103 Vasiduki": {
+          "phase": 3,
+          "weighted": 2.95,
+          "confidence": "high"
+        },
+        "104 Viviru": {
+          "phase": 3,
+          "weighted": 3.25,
+          "confidence": "high"
+        },
+        "105 Babatana": {
+          "phase": 3,
+          "weighted": 3.3,
+          "confidence": "high"
+        },
+        "106 Tepakaza": {
+          "phase": 3,
+          "weighted": 3.1,
+          "confidence": "high"
+        },
+        "107 Batava": {
+          "phase": 3,
+          "weighted": 2.7,
+          "confidence": "high"
+        },
+        "203 Simbo": {
+          "phase": 1,
+          "weighted": 1.0,
+          "confidence": "low"
+        }
+      },
+      "delta_from_previous": null
+    }
+  ]
+}

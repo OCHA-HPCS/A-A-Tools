@@ -1,0 +1,25 @@
+# A-A-Tools — Python Dependencies
+# Install: pip install -r requirements.txt
+
+# Geospatial
+geopandas>=0.14
+shapely>=2.0
+matplotlib>=3.8
+numpy>=1.26
+
+# Data
+pandas>=2.1
+openpyxl>=3.1
+
+# Documents
+python-docx>=1.1
+
+# HTTP / API
+requests>=2.31
+python-dotenv>=1.0
+
+# Text layout (for map label placement)
+adjustText>=1.2
+
+# Testing
+pytest>=8.0

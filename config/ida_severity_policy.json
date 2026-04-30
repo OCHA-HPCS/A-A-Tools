@@ -1,0 +1,116 @@
+{
+  "_comment": [
+    "IDA Severity Policy — configurable thresholds for JIAF severity scoring.",
+    "Methodology: MIRA-aligned rapid initial assessment. Single-record",
+    "municipalities are expected and valid; confidence reflects data quality",
+    "not just sample size.",
+    "Phase thresholds are percentage values (0-100) except as noted."
+  ],
+  "version": 2,
+  "assessment_type": "MIRA",
+  "pillar_weights": {
+    "Housing": 0.25,
+    "Displacement": 0.20,
+    "WASH": 0.20,
+    "Food Security": 0.15,
+    "Health": 0.10,
+    "Mortality": 0.10
+  },
+  "thresholds": {
+    "Housing": {
+      "indicator": "pct_destroyed_plus_major",
+      "phase_5": 90,
+      "phase_4": 60,
+      "phase_3": 30,
+      "phase_2": 0
+    },
+    "Displacement": {
+      "indicator": "displaced_pct_of_pop",
+      "phase_5": 80,
+      "phase_4": 50,
+      "phase_3": 20,
+      "phase_2": 0
+    },
+    "WASH": {
+      "indicator": "pct_water_unsafe",
+      "phase_5": 95,
+      "phase_4": 70,
+      "phase_3": 40,
+      "phase_2": 0
+    },
+    "Food Security": {
+      "indicator": "worst_food_duration",
+      "phase_5_rule": "less_than_week_and_2plus_records",
+      "phase_4_values": ["Less than a week", "One week"],
+      "phase_3_values": ["Two weeks"],
+      "phase_2_values": ["Three weeks"]
+    },
+    "Health": {
+      "indicator": "avg_no_access_pct",
+      "phase_5": 90,
+      "phase_4": 70,
+      "phase_3": 40,
+      "phase_2": 0
+    },
+    "Mortality": {
+      "indicator": "dead_plus_missing_per_1000",
+      "phase_5": 10,
+      "phase_4": 3,
+      "phase_3": 1,
+      "phase_2": 0
+    }
+  },
+  "confidence": {
+    "_comment": [
+      "MIRA context: rapid initial assessment where single-record municipalities",
+      "are normal. Confidence reflects data quality, not just sample size.",
+      "- high: well-evidenced (multiple records OR large pop with clean data)",
+      "- indicative: single record but plausible data (standard for MIRA)",
+      "- low: data quality concerns (tiny pop, missing fields, or flagged records)"
+    ],
+    "high": {
+      "min_records": 2,
+      "min_pop": 100
+    },
+    "indicative": {
+      "min_records": 1,
+      "min_pop": 50
+    }
+  },
+  "dedup": {
+    "_comment": [
+      "Multi-signal duplicate detection configuration.",
+      "weights: signal weights for pairwise scoring (must sum to 1.0).",
+      "threshold: composite score above this flags a record as LIKELY_DUPLICATE.",
+      "gps_close_m: GPS distance below which full GPS weight applies.",
+      "gps_far_m: GPS distance below which partial (30%) GPS weight applies.",
+      "numeric_high: numeric match ratio above which full numeric weight applies.",
+      "numeric_partial: numeric match ratio above which partial (40%) weight applies.",
+      "temporal_window_hours: records within this window get same-day signal.",
+      "temporal_cluster_min: minimum records within window to trigger cluster flag.",
+      "cross_muni_gps_m: GPS distance for cross-municipality duplicate detection.",
+      "chuuk_bbox: bounding box for valid GPS coordinates."
+    ],
+    "weights": {
+      "gps": 0.30,
+      "date": 0.10,
+      "village": 0.15,
+      "numeric": 0.25,
+      "reporter": 0.20
+    },
+    "threshold": 0.60,
+    "gps_close_m": 100,
+    "gps_far_m": 500,
+    "numeric_high": 0.80,
+    "numeric_partial": 0.50,
+    "temporal_window_hours": 24,
+    "temporal_cluster_min": 3,
+    "cross_muni_gps_m": 50,
+    "chuuk_bbox": {
+      "lat_min": 4.5,
+      "lat_max": 10.0,
+      "lon_min": 148.5,
+      "lon_max": 155.0
+    }
+  }
+}

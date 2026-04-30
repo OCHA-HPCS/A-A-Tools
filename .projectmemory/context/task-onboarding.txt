@@ -1,0 +1,26 @@
+# Onboarding Context — project
+
+## Project Overview
+- Files: 172
+- Languages: python(172)
+- Components: 96
+- Graph density: 0.39%
+- Drift score: 0.0/100
+
+## Key Modules (start here)
+- scripts/test_housing_scenarios.py (centrality: 0.001)
+- scripts/analyze_ida.py (centrality: 0.001)
+- scripts/process_copernicus.py (centrality: 0.000)
+- scripts/report/core.py (centrality: 0.000)
+- scripts/report/export_report.py (centrality: 0.000)
+- scripts/report_maila/export_report.py (centrality: 0.000)
+- scripts/affected_pop/core.py (centrality: 0.000)
+- scripts/affected_pop/export_docx.py (centrality: 0.000)
+- scripts/affected_pop/export_excel.py (centrality: 0.000)
+- scripts/affected_pop/__init__.py (centrality: 0.000)
+
+## Getting Started
+1. Read the entry point files listed above.
+2. Explore the key modules for the core logic.
+3. Check the schema section to understand data models.
+4. Use @pmem /architecture for detailed dependency info.

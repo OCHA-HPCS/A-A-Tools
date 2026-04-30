@@ -1,0 +1,28 @@
+# Debug Context — project
+
+## Unresolved Local Imports (possible issues)
+- scripts/affected_pop/export_docx.py: import .core
+- scripts/affected_pop/export_excel.py: import .core
+- scripts/ida/dedup.py: import .core
+- scripts/ida/satellite.py: import .core
+- scripts/ida/severity.py: import .core
+- scripts/ida/sheet_all_data.py: import .core
+- scripts/ida/sheet_coverage.py: import .core
+- scripts/ida/sheet_crosstab.py: import .core
+- scripts/ida/sheet_dashboard.py: import .core
+- scripts/ida/sheet_data_completeness.py: import .core
+- scripts/ida/sheet_detail.py: import .core
+- scripts/ida/sheet_displacement.py: import .core
+- scripts/ida/sheet_field_definitions.py: import .core
+- scripts/ida/sheet_food.py: import .core
+- scripts/ida/sheet_gis.py: import .core
+- scripts/ida/sheet_health.py: import .core
+- scripts/ida/sheet_housing.py: import .core
+- scripts/ida/sheet_metadata.py: import .core
+- scripts/ida/sheet_q10_environment.py: import .core
+- scripts/ida/sheet_q11_security.py: import .core
+
+## Rules
+- Trace the call chain from the error site upward.
+- Check recent file modifications for regression candidates.
+- Verify schema expectations match actual table definitions.

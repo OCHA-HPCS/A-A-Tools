@@ -1,0 +1,110 @@
+{
+  "$schema": "config/events-schema.json",
+  "_comment": "Central registry of disaster events tracked by this project.",
+  "events": {
+    "sinlaku-fsm": {
+      "name": "Typhoon Sinlaku",
+      "type": "TC",
+      "glide": "TC-2026-000050-FSM",
+      "season": 2026,
+      "basin": "WP",
+      "jtwc_designation": "04W",
+      "date_start": "2026-04-09",
+      "date_end": "2026-04-17",
+      "date_landfall": "2026-04-14",
+      "peak_wind_kt": 155,
+      "peak_wind_kmh": 287,
+      "peak_category": "C5",
+      "affected_territories": ["FSM", "GUM", "MNP"],
+      "primary_territory": "FSM",
+      "sub_analyses": {
+        "chuuk": {
+          "name": "Chuuk State Detail",
+          "admin_level": "adm2",
+          "population_affected": 34000,
+          "fatalities": 4,
+          "displaced": 100
+        }
+      },
+      "reliefweb": {
+        "disaster_id": "tc-2026-000050-fsm",
+        "disaster_url": "https://reliefweb.int/disaster/tc-2026-000050-fsm",
+        "glide_filter": "(D52560)"
+      },
+      "gdacs": {
+        "event_id": 1001270,
+        "episode_id": 16,
+        "event_type": "TC",
+        "report_url": "https://gdacs.org/report.aspx?eventid=1001270&episodeid=16&eventtype=TC",
+        "geojson_url": "https://www.gdacs.org/contentdata/resources/TC/1001270/geojson_1001270_16.geojson",
+        "jtwc_url": "https://www.gdacs.org/contentdata/resources/TC/1001270/JTWC/16/all_inpData.txt"
+      },
+      "boundaries": {
+        "fsm_adm0": "data/boundaries/fsm/fsm_adm0.geojson",
+        "fsm_adm1": "data/boundaries/fsm/fsm_adm1.geojson",
+        "fsm_adm2": "data/boundaries/fsm/adm2/fsm_admbnda_adm2.shp",
+        "gum_adm0": "data/boundaries/fsm/gum_adm0.geojson",
+        "mnp_adm0": "data/boundaries/fsm/mnp_adm0.geojson"
+      },
+      "data_files": {
+        "track_csv": "data/events/sinlaku-fsm/track/sinlaku_track.csv",
+        "track_xlsx": "data/events/sinlaku-fsm/track/sinlaku_track.xlsx",
+        "severity_csv": "data/events/sinlaku-fsm/severity/chuuk_severity.csv",
+        "severity_xlsx": "data/events/sinlaku-fsm/severity/chuuk_severity.xlsx",
+        "ida_csv": "data/events/sinlaku-fsm/needs-assessment/ida_raw.csv",
+        "ida_xlsx": "data/events/sinlaku-fsm/needs-assessment/IDA_Analysis.xlsx"
+      },
+      "output": {
+        "maps_dir": "output/sinlaku-fsm/maps",
+        "reports_dir": "output/sinlaku-fsm/reports",
+        "sdr_dir": "data/sdr/sinlaku-fsm"
+      }
+    },
+    "maila-slb": {
+      "name": "Tropical Cyclone Maila",
+      "type": "TC",
+      "glide": "TC-2026-000051-SLB",
+      "season": 2026,
+      "basin": "SP",
+      "date_start": "2026-04-04",
+      "date_end": "2026-04-11",
+      "peak_wind_kmh": 130,
+      "peak_category": "C1",
+      "affected_territories": ["PNG", "SLB", "AUS"],
+      "primary_territory": "SLB",
+      "sub_analyses": {},
+      "reliefweb": {
+        "disaster_id": "tc-2026-000051-slb",
+        "disaster_url": "https://reliefweb.int/disaster/tc-2026-000051-slb",
+        "glide_filter": "(D52559)"
+      },
+      "gdacs": {
+        "event_id": 1001268,
+        "episode_id": 19,
+        "event_type": "TC",
+        "report_url": "https://gdacs.org/report.aspx?eventid=1001268&episodeid=19&eventtype=TC",
+        "geojson_url": "https://www.gdacs.org/contentdata/resources/TC/1001268/geojson_1001268_19.geojson",
+        "jtwc_url": "https://www.gdacs.org/contentdata/resources/TC/1001268/JTWC/19/all_inpData.txt"
+      },
+      "boundaries": {
+        "png_adm0": "data/boundaries/png/png_adm0.shp",
+        "png_adm1": "data/boundaries/png/png_adm1.shp",
+        "slb_adm0": "data/boundaries/slb/slb_adm0.shp",
+        "slb_adm1": "data/boundaries/slb/slb_adm1.shp"
+      },
+      "data_files": {
+        "track_csv": "data/events/maila-slb/track/maila_track.csv",
+        "track_xlsx": "data/events/maila-slb/track/maila_track.xlsx",
+        "ida_csv": "data/events/maila-slb/need-assessment/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-27-07-26-26.csv",
+        "ida_xlsx_prev": "data/events/maila-slb/need-assessment/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-23-01-11-39.xlsx",
+        "ida_analysis": "data/events/maila-slb/need-assessment/IDA_Analysis.xlsx",
+        "ida_gis": "data/events/maila-slb/need-assessment/IDA_GIS_Export.xlsx"
+      },
+      "output": {
+        "maps_dir": "output/maila-slb/maps",
+        "reports_dir": "output/maila-slb/reports",
+        "sdr_dir": "data/sdr/maila-slb"
+      }
+    }
+  }
+}
