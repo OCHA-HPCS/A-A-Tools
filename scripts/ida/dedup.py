@@ -187,20 +187,82 @@ def _score_pair(r1, r2):
     return score, reasons
 
 
-def flag_gps_issues(records):
-    """Flag records with invalid GPS coordinates (GPS_BOGUS, GPS_MISSING).
+def _load_adm2_centroids_for_validation():
+    """Load COD-AB ADM2 centroids keyed by municipality name (lowercase)."""
+    import csv
+    path = Path(__file__).resolve().parent.parent.parent / (
+        "data/boundaries/fsm/fsm_adm2_centroids.csv")
+    out = {}
+    if not path.exists():
+        return out
+    with open(path, "r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            out[row["adm2_name"].strip().lower()] = (
+                float(row["centroid_lat"]), float(row["centroid_lon"])
+            )
+    return out
 
+
+# Weno coordinates (most common false-GPS source)
+_WENO_LAT, _WENO_LON = 7.445, 151.850
+_WENO_THRESHOLD_KM = 8.0  # if GPS is within 8km of Weno (covers Chuuk lagoon)
+_MUNI_FAR_FROM_WENO_KM = 30.0  # municipality must be >30km from Weno to trigger
+_MUNI_THRESHOLD_KM = 50.0  # max acceptable distance from COD-AB centroid
+
+
+def _haversine_km(lat1, lon1, lat2, lon2):
+    """Haversine distance in kilometres."""
+    return _haversine_m(lat1, lon1, lat2, lon2) / 1000.0
+
+
+def flag_gps_issues(records):
+    """Flag records with invalid GPS coordinates.
+
+    Flags applied:
+    - GPS_MISSING: no GPS captured
+    - GPS_BOGUS: outside FSM/Chuuk bounding box
+    - GPS_WENO_DEFAULT: GPS near Weno but municipality is elsewhere
+    - GPS_FAR_FROM_MUNI: GPS >50km from COD-AB centroid of assigned municipality
+
+    Also sets r["gps_valid"] = True/False for downstream use.
     Mutates records in place, appending to existing flags.
     """
+    cod_centroids = _load_adm2_centroids_for_validation()
+
     for r in records:
         if r.get("category") != "Sinlaku":
             continue
         lat, lon = _parse_gps(r)
         extra = []
+
         if lat is None or lon is None:
             extra.append("GPS_MISSING")
+            r["gps_valid"] = False
         elif not _gps_valid(lat, lon):
             extra.append(f"GPS_BOGUS({lat:.2f},{lon:.2f})")
+            r["gps_valid"] = False
+        else:
+            # GPS is within bbox — check against COD-AB centroid
+            muni = (r.get("official") or r.get("municipality", "")).strip().lower()
+            cod = cod_centroids.get(muni)
+            r["gps_valid"] = True
+
+            if cod:
+                dist_to_muni = _haversine_km(lat, lon, cod[0], cod[1])
+                dist_to_weno = _haversine_km(lat, lon, _WENO_LAT, _WENO_LON)
+                muni_to_weno = _haversine_km(cod[0], cod[1], _WENO_LAT, _WENO_LON)
+
+                # Weno default: GPS near Weno, municipality is far from Weno
+                if (muni != "weno"
+                        and dist_to_weno < _WENO_THRESHOLD_KM
+                        and muni_to_weno > _MUNI_FAR_FROM_WENO_KM):
+                    extra.append(f"GPS_WENO_DEFAULT(d={dist_to_muni:.0f}km)")
+                    r["gps_valid"] = False
+                elif dist_to_muni > _MUNI_THRESHOLD_KM:
+                    extra.append(
+                        f"GPS_FAR_FROM_MUNI({dist_to_muni:.0f}km)")
+                    r["gps_valid"] = False
+
         if extra:
             existing = r.get("flags", "")
             new_flags = "; ".join(f for f in [existing] + extra if f)

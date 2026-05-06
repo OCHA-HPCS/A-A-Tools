@@ -269,19 +269,67 @@ def _add_cover_page(doc, event_name, territory, metadata):
 
 # ── Table of Contents ──
 
-def _add_toc(doc):
-    """Insert an auto-updating Table of Contents field.
+# Static TOC entries matching the report structure.
+# Level 2 = chapter, Level 3 = sub-section.
+_TOC_ENTRIES = [
+    (2, "1. Event Context"),
+    (2, "2. Severity Overview"),
+    (3, "2.1 Affected Population Estimate"),
+    (2, "3. Geographic Analysis"),
+    (3, "3.1 Analysis by Region"),
+    (3, "3.2 Analysis by Sub-group"),
+    (3, "3.3 Main vs Outer Islands"),
+    (2, "4. Sectoral Analysis"),
+    (3, "4.1 Housing Damage"),
+    (3, "4.2 Displacement"),
+    (3, "4.3 WASH"),
+    (3, "4.4 Food Security"),
+    (3, "4.5 Health & Casualties"),
+    (3, "4.6 Cross-Pillar Severity Heatmap"),
+    (2, "5. Data Triangulation"),
+    (2, "6. Question-by-Question Analysis"),
+    (2, "7. Methodology"),
+]
 
-    Sets updateFields in doc settings so Word auto-refreshes on open.
+
+def _add_toc(doc):
+    """Insert a static Table of Contents with pre-populated entries.
+
+    Also inserts the Word TOC field code so page numbers auto-populate
+    when the user updates fields in Word.
     """
     p = doc.add_paragraph(style="TOC Heading")
     p.add_run("Table of Contents")
 
-    # TOC field code — Word will populate on open
+    # Static TOC entries (always visible, even without Word field update)
+    for level, title in _TOC_ENTRIES:
+        toc_p = doc.add_paragraph()
+        indent = Cm(0) if level == 2 else Cm(0.8)
+        toc_p.paragraph_format.left_indent = indent
+        toc_p.paragraph_format.space_before = Pt(2)
+        toc_p.paragraph_format.space_after = Pt(2)
+
+        run = toc_p.add_run(title)
+        if level == 2:
+            run.font.size = Pt(11)
+            run.font.bold = True
+            run.font.color.rgb = OCHA_BLUE
+        else:
+            run.font.size = Pt(10)
+            run.font.bold = False
+            run.font.color.rgb = BLACK
+        run.font.name = FONT_PRIMARY
+        _set_rfonts(run._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    # Also add the Word TOC field code (hidden) so page numbers populate
+    # when user right-clicks > Update Field in Word
     p2 = doc.add_paragraph()
+    p2.paragraph_format.space_before = Pt(0)
+    p2.paragraph_format.space_after = Pt(0)
     run = p2.add_run()
     fld_char_begin = OxmlElement("w:fldChar")
     fld_char_begin.set(qn("w:fldCharType"), "begin")
+    fld_char_begin.set(qn("w:dirty"), "true")
     run._element.append(fld_char_begin)
 
     run2 = p2.add_run()
@@ -294,11 +342,6 @@ def _add_toc(doc):
     fld_char_separate = OxmlElement("w:fldChar")
     fld_char_separate.set(qn("w:fldCharType"), "separate")
     run3._element.append(fld_char_separate)
-
-    run4 = p2.add_run("Right-click and select 'Update Field' to refresh.")
-    run4.font.color.rgb = GREY
-    run4.font.size = Pt(9)
-    run4.font.italic = True
 
     run5 = p2.add_run()
     fld_char_end = OxmlElement("w:fldChar")
@@ -668,6 +711,9 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
     _add_page_break_before(h)
     _write_severity_overview(doc, severity_rows, charts)
 
+    # 2.1 Affected Population
+    _write_affected_pop(doc, analyses)
+
     # ── 3. Geographic Analysis ──
     h = doc.add_heading("3. Geographic Analysis", level=2)
     _add_page_break_before(h)
@@ -787,8 +833,75 @@ def _write_severity_overview(doc, severity_rows, charts):
     _add_table(doc, headers_pop, rows_pop, phase_col=0)
 
 
+def _write_affected_pop(doc, analyses):
+    """Write Affected Population Estimate sub-section (2.1)."""
+    aff = analyses.get("affected_pop", {})
+    results = aff.get("results", [])
+    total = aff.get("total", 0)
+    if not results:
+        return
+
+    doc.add_heading("2.1 Affected Population Estimate", level=3)
+
+    p = doc.add_paragraph()
+    p.add_run("Central Scenario: ").bold = True
+    p.add_run(
+        f"The estimated affected population is {fmt_num(total)}, "
+        "based on the Severity – Central model (Phase 4 = 100%, "
+        "Phase 3 = 80%, Phase 2 = 40%, Phase 1 = 10% of municipal "
+        "population). This is a pure severity-proportional estimate "
+        "without IDA floor adjustments."
+    )
+
+    # Summary by phase
+    from collections import defaultdict
+    phase_sums = defaultdict(lambda: {"pop": 0, "affected": 0, "count": 0})
+    for r in results:
+        ps = phase_sums[r["phase"]]
+        ps["pop"] += r["population"]
+        ps["affected"] += r["affected"]
+        ps["count"] += 1
+
+    headers = ["Phase", "Municipalities", "Population", "Affected", "% Affected"]
+    rows = []
+    for phase in (4, 3, 2, 1):
+        ps = phase_sums.get(phase, {"pop": 0, "affected": 0, "count": 0})
+        pct = f"{ps['affected'] / ps['pop'] * 100:.0f}%" if ps["pop"] else "0%"
+        rows.append([
+            f"Phase {phase}", ps["count"],
+            fmt_num(ps["pop"]), fmt_num(ps["affected"]), pct,
+        ])
+    rows.append(["Total", len(results),
+                 fmt_num(sum(r["population"] for r in results)),
+                 fmt_num(total), ""])
+    _add_table(doc, headers, rows)
+
+    # Top-10 affected municipalities
+    doc.add_paragraph()
+    doc.add_heading("Top 10 Affected Municipalities", level=4)
+    top10 = sorted(results, key=lambda x: -x["affected"])[:10]
+    headers2 = ["Municipality", "Region", "Phase", "Population",
+                "Affected"]
+    rows2 = [[r["name"], r["region"], r["phase"],
+              fmt_num(r["population"]), fmt_num(r["affected"])] for r in top10]
+    _add_table(doc, headers2, rows2, phase_col=2)
+
+
 def _write_geographic_analysis(doc, analyses, charts):
     """Write region, sub-group, and main/outer analysis sections."""
+
+    # Build affected-pop lookup by geographic dimensions
+    aff_results = analyses.get("affected_pop", {}).get("results", [])
+    _aff_by_region = {}
+    _aff_by_subgroup = {}
+    _aff_by_island = {}
+    for r in aff_results:
+        reg = r.get("region", "")
+        sg = r.get("sub_group", "")
+        mo = r.get("main_outer", "")
+        _aff_by_region[reg] = _aff_by_region.get(reg, 0) + r["affected"]
+        _aff_by_subgroup[sg] = _aff_by_subgroup.get(sg, 0) + r["affected"]
+        _aff_by_island[mo] = _aff_by_island.get(mo, 0) + r["affected"]
 
     # 3.1 By Region
     region = analyses.get("by_region", {})
@@ -796,12 +909,13 @@ def _write_geographic_analysis(doc, analyses, charts):
         doc.add_heading("3.1 Analysis by Region", level=3)
         _add_narrative(doc, region.get("narrative", []))
 
-        headers = ["Region", "Munis", "Population", "Severity Phase",
-                   "Worst Pillar", "Phase Distribution"]
+        headers = ["Region", "Munis", "Population", "Affected Pop",
+                   "Severity Phase", "Worst Pillar", "Phase Distribution"]
         rows = []
         for r in region["table"]:
             rows.append([
                 r["region"], r["municipalities"], fmt_num(r["population"]),
+                fmt_num(_aff_by_region.get(r["region"], 0)),
                 f"Phase {r['regional_phase']} – {r['severity_label']}",
                 r["worst_pillar"],
                 r["phase_distribution"],
@@ -821,12 +935,13 @@ def _write_geographic_analysis(doc, analyses, charts):
         doc.add_heading("3.2 Analysis by Sub-group", level=3)
         _add_narrative(doc, subgroup.get("narrative", []))
 
-        headers = ["Sub-group", "Munis", "Population", "Severity Phase",
-                   "Worst Pillar", "Phase Distribution"]
+        headers = ["Sub-group", "Munis", "Population", "Affected Pop",
+                   "Severity Phase", "Worst Pillar", "Phase Distribution"]
         rows = []
         for r in subgroup["table"]:
             rows.append([
                 r["sub_group"], r["municipalities"], fmt_num(r["population"]),
+                fmt_num(_aff_by_subgroup.get(r["sub_group"], 0)),
                 f"Phase {r['regional_phase']} – {r['severity_label']}",
                 r["worst_pillar"],
                 r["phase_distribution"],
@@ -843,12 +958,13 @@ def _write_geographic_analysis(doc, analyses, charts):
         doc.add_heading("3.3 Main vs Outer Islands", level=3)
         _add_narrative(doc, island.get("narrative", []))
 
-        headers = ["Type", "Munis", "Population", "Severity Phase",
-                   "Worst Pillar", "Phase Distribution"]
+        headers = ["Type", "Munis", "Population", "Affected Pop",
+                   "Severity Phase", "Worst Pillar", "Phase Distribution"]
         rows = []
         for r in island["table"]:
             rows.append([
                 r["island_type"], r["municipalities"], fmt_num(r["population"]),
+                fmt_num(_aff_by_island.get(r["island_type"], 0)),
                 f"Phase {r['regional_phase']} – {r['severity_label']}",
                 r["worst_pillar"],
                 r["phase_distribution"],
@@ -866,6 +982,13 @@ def _write_geographic_analysis(doc, analyses, charts):
 def _write_sectoral_analysis(doc, analyses, charts):
     """Write sectoral analysis sections — aggregated to region & sub-group."""
 
+    # Build affected-pop lookup by region for sectoral context
+    aff_results = analyses.get("affected_pop", {}).get("results", [])
+    _aff_by_region = {}
+    for r in aff_results:
+        reg = r.get("region", "")
+        _aff_by_region[reg] = _aff_by_region.get(reg, 0) + r["affected"]
+
     # 4.1 Housing
     housing = analyses.get("housing", {})
     if housing.get("table"):
@@ -874,26 +997,33 @@ def _write_sectoral_analysis(doc, analyses, charts):
 
         # Region-level housing summary
         ht = housing["table"]
-        def _housing_rows(agg_rows, label_field):
-            _headers = [label_field, "Munis", "Severity Phase", "OK", "Minor",
-                        "Major", "Destroyed", "Total", "% Damaged"]
+        def _housing_rows(agg_rows, label_field, aff_lookup=None):
+            if aff_lookup:
+                _headers = [label_field, "Munis", "Severity Phase", "Affected Pop",
+                            "OK", "Minor", "Major", "Destroyed", "Total", "% Damaged"]
+            else:
+                _headers = [label_field, "Munis", "Severity Phase", "OK", "Minor",
+                            "Major", "Destroyed", "Total", "% Damaged"]
             _rows = []
             for r in agg_rows:
                 total = r["h_total"]
                 damaged = r["h_minor"] + r["h_major"] + r["h_destroyed"]
                 pct_d = f"{damaged / total * 100:.0f}%" if total else "–"
-                _rows.append([
+                base = [
                     r[label_field], r["n_munis"],
                     f"Phase {r['severity_phase']} – {r['severity_label']}",
-                    r["h_ok"], r["h_minor"], r["h_major"], r["h_destroyed"],
-                    total, pct_d,
-                ])
+                ]
+                if aff_lookup:
+                    base.append(fmt_num(aff_lookup.get(r[label_field], 0)))
+                base += [r["h_ok"], r["h_minor"], r["h_major"], r["h_destroyed"],
+                         total, pct_d]
+                _rows.append(base)
             return _headers, _rows
 
         reg_rows = _agg_by(ht, "region",
                            sum_fields=["h_ok", "h_minor", "h_major", "h_destroyed", "h_total"],
                            avg_fields=["pillar_score"])
-        h, r = _housing_rows(reg_rows, "region")
+        h, r = _housing_rows(reg_rows, "region", aff_lookup=_aff_by_region)
         if r:
             _add_table(doc, h, r)
 
@@ -930,22 +1060,29 @@ def _write_sectoral_analysis(doc, analyses, charts):
 
         dt = disp["table"]
 
-        def _disp_rows(agg_rows, label_field):
-            _headers = [label_field, "Munis", "Severity Phase", "Pop Assessed",
-                        "Displaced", "% Displaced"]
+        def _disp_rows(agg_rows, label_field, aff_lookup=None):
+            if aff_lookup:
+                _headers = [label_field, "Munis", "Severity Phase", "Affected Pop",
+                            "Pop Assessed", "Displaced", "% Displaced"]
+            else:
+                _headers = [label_field, "Munis", "Severity Phase", "Pop Assessed",
+                            "Displaced", "% Displaced"]
             _rows = []
             for r in agg_rows:
                 pct_d = f"{r['disp_pop'] / r['pop_assessed'] * 100:.0f}%" if r["pop_assessed"] else "–"
-                _rows.append([
+                base = [
                     r[label_field], r["n_munis"],
                     f"Phase {r['severity_phase']} – {r['severity_label']}",
-                    fmt_num(r["pop_assessed"]), fmt_num(r["disp_pop"]), pct_d,
-                ])
+                ]
+                if aff_lookup:
+                    base.append(fmt_num(aff_lookup.get(r[label_field], 0)))
+                base += [fmt_num(r["pop_assessed"]), fmt_num(r["disp_pop"]), pct_d]
+                _rows.append(base)
             return _headers, _rows
 
         reg_rows = _agg_by(dt, "region",
                            sum_fields=["pop_assessed", "disp_pop", "disp_hh"])
-        h, r = _disp_rows(reg_rows, "region")
+        h, r = _disp_rows(reg_rows, "region", aff_lookup=_aff_by_region)
         if r:
             _add_table(doc, h, r)
 
@@ -1081,10 +1218,11 @@ def _write_sectoral_analysis(doc, analyses, charts):
 
         ht = health["table"]
 
-        def _health_rows(agg_rows, label_field, include_pop=True):
+        def _health_rows(agg_rows, label_field, include_pop=True, aff_lookup=None):
             if include_pop:
                 _headers = [label_field, "Munis", "Severity Phase", "Pop",
-                            "Dead", "Injured", "Missing", "Sick", "Avg Health"]
+                            "Affected Pop", "Dead", "Injured", "Missing",
+                            "Sick", "Avg Health"]
             else:
                 _headers = [label_field, "Munis", "Severity Phase",
                             "Dead", "Injured", "Missing", "Sick"]
@@ -1095,7 +1233,8 @@ def _write_sectoral_analysis(doc, analyses, charts):
                     f"Phase {r['severity_phase']} – {r['severity_label']}",
                 ]
                 if include_pop:
-                    base += [fmt_num(r.get("pop_assessed", 0)),
+                    aff = fmt_num(aff_lookup.get(r[label_field], 0)) if aff_lookup else "–"
+                    base += [fmt_num(r.get("pop_assessed", 0)), aff,
                              r["dead"], r["injured"],
                              r["missing"], r["sick"], r["pillar_score"]]
                 else:
@@ -1106,7 +1245,8 @@ def _write_sectoral_analysis(doc, analyses, charts):
         reg_rows = _agg_by(ht, "region",
                            sum_fields=["pop_assessed", "dead", "injured", "missing", "sick"],
                            avg_fields=["pillar_score"])
-        h, r = _health_rows(reg_rows, "region", include_pop=True)
+        h, r = _health_rows(reg_rows, "region", include_pop=True,
+                            aff_lookup=_aff_by_region)
         if r:
             _add_table(doc, h, r)
 
@@ -1171,12 +1311,17 @@ def _write_triangulation(doc, analyses, charts):
         "findings and identify potential under- or over-reporting."
     )
 
-    headers = ["Municipality", "Phase", "IDA %", "Copernicus %",
-               "WFP %", "Convergence"]
+    # Build affected-pop lookup by municipality name
+    aff_results = analyses.get("affected_pop", {}).get("results", [])
+    _aff_by_muni = {r["name"]: r["affected"] for r in aff_results}
+
+    headers = ["Municipality", "Phase", "Affected Pop", "IDA %",
+               "Copernicus %", "WFP %", "Convergence"]
     rows = []
     for r in tri:
         rows.append([
             r["municipality"], r["severity_phase"],
+            fmt_num(_aff_by_muni.get(r["municipality"], 0)),
             f"{r['ida_pct']:.0f}%", f"{r['cop_pct']:.0f}%",
             f"{r['wfp_pct']:.0f}%", r["convergence"],
         ])

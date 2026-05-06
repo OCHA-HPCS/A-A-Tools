@@ -269,6 +269,8 @@ def build_severity_rows(sev_results, ward_agg):
             province = "Choiseul"
         elif ward_num.startswith("2"):
             province = "Western"
+        elif ward_num.startswith("5"):
+            province = "Rennell-Bell"
         else:
             province = agg.get("province", "") or ""
 

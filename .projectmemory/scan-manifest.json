@@ -1,74 +1,74 @@
 {
   "version": 1,
-  "scannedAt": "2026-04-30T09:21:12.364Z",
-  "gitRevision": null,
+  "scannedAt": "2026-05-02T10:40:32.619Z",
+  "gitRevision": "8f69c6aa1640a2d1c68b3c2e26489a7887c1d741",
   "rootDir": "c:\\Users\\Hussain\\Fawad-Software-Projects\\A-A-Tools",
   "files": [
     {
       "path": ".github/copilot-instructions.md",
-      "mtime": "2026-04-30T09:19:59.326Z",
-      "size": 6504,
-      "contentHash": "c5476bb1412ca2f1"
+      "mtime": "2026-05-02T10:40:02.879Z",
+      "size": 1396,
+      "contentHash": "e4e2c85c1c73e1b9"
     },
     {
       "path": ".github/copilot-space/projectmemory/architecture_summary.txt",
-      "mtime": "2026-04-30T09:15:18.020Z",
-      "size": 4788,
-      "contentHash": "dd848cb76bfa0dfe"
+      "mtime": "2026-05-02T10:40:00.132Z",
+      "size": 5982,
+      "contentHash": "66204f2cc7c56ee9"
     },
     {
       "path": ".github/copilot-space/projectmemory/database_summary.txt",
-      "mtime": "2026-04-30T09:15:18.020Z",
+      "mtime": "2026-05-02T10:40:00.133Z",
       "size": 56,
       "contentHash": "100f5b0a29b15941"
     },
     {
       "path": ".github/copilot-space/projectmemory/drift_summary.txt",
-      "mtime": "2026-04-30T09:15:18.032Z",
+      "mtime": "2026-05-02T10:40:00.136Z",
       "size": 355,
-      "contentHash": "407de1d481acfa5b"
+      "contentHash": "7cec748896e4331e"
     },
     {
       "path": ".github/copilot-space/projectmemory/full_summary.txt",
-      "mtime": "2026-04-30T09:15:18.034Z",
-      "size": 10272,
-      "contentHash": "582f691aa5de2700"
+      "mtime": "2026-05-02T10:40:00.138Z",
+      "size": 11466,
+      "contentHash": "09e9c390d21ce56f"
     },
     {
       "path": ".github/copilot-space/projectmemory/task-debug.txt",
-      "mtime": "2026-04-30T09:15:20.002Z",
+      "mtime": "2026-05-02T10:40:02.897Z",
       "size": 1190,
-      "contentHash": "fa306a86639028f3"
+      "contentHash": "972f2794c08c72aa"
     },
     {
       "path": ".github/copilot-space/projectmemory/task-onboarding.txt",
-      "mtime": "2026-04-30T09:15:20.019Z",
-      "size": 941,
-      "contentHash": "978c4f00d1a6e4d9"
+      "mtime": "2026-05-02T10:40:02.902Z",
+      "size": 942,
+      "contentHash": "be986d0a1076a6de"
     },
     {
       "path": ".github/copilot-space/projectmemory/task-refactor.txt",
-      "mtime": "2026-04-30T09:15:20.002Z",
+      "mtime": "2026-05-02T10:40:02.893Z",
       "size": 949,
-      "contentHash": "304d4a372f25254d"
+      "contentHash": "9da2dad426441646"
     },
     {
       "path": ".github/copilot-space/projectmemory/task-schema-change.txt",
-      "mtime": "2026-04-30T09:15:20.019Z",
-      "size": 1308,
-      "contentHash": "2a7378c58bbfbd4f"
+      "mtime": "2026-05-02T10:40:02.902Z",
+      "size": 1318,
+      "contentHash": "ce1c042e24f40ed7"
     },
     {
       "path": ".github/copilot-space/projectmemory/variables_summary.txt",
-      "mtime": "2026-04-30T09:15:18.032Z",
+      "mtime": "2026-05-02T10:40:00.135Z",
       "size": 4993,
-      "contentHash": "876d432d3697f849"
+      "contentHash": "284ac7ccb52e4762"
     },
     {
       "path": ".gitignore",
-      "mtime": "2026-04-27T13:02:25.156Z",
-      "size": 332,
-      "contentHash": "bb35284f8951cf47"
+      "mtime": "2026-04-30T09:28:38.863Z",
+      "size": 828,
+      "contentHash": "278717ecc2d2e951"
     },
     {
       "path": ".vscode/settings.json",
@@ -666,9 +666,9 @@
     },
     {
       "path": "config/events.json",
-      "mtime": "2026-04-27T07:58:08.844Z",
-      "size": 4620,
-      "contentHash": "520dc71e5710c490"
+      "mtime": "2026-05-01T15:32:23.112Z",
+      "size": 4648,
+      "contentHash": "d5c3b1053810377f"
     },
     {
       "path": "config/ida_severity_policy.json",
@@ -678,9 +678,9 @@
     },
     {
       "path": "config/post_kobo_corrections.json",
-      "mtime": "2026-04-29T21:51:22.483Z",
-      "size": 1125,
-      "contentHash": "6d46cfa5aa399717"
+      "mtime": "2026-05-01T09:02:12.976Z",
+      "size": 1333,
+      "contentHash": "4ac2024b968207ce"
     },
     {
       "path": "data/baseline/buildings/fsm_bldg_bld_py_s0_openstreetmap_pp_buildings.CPG",
@@ -1242,9 +1242,9 @@
     },
     {
       "path": "data/boundaries/fsm/fsm_adm2_centroids.csv",
-      "mtime": "2026-04-29T14:08:05.100Z",
-      "size": 2891,
-      "contentHash": "7c8ddf1167c072f9"
+      "mtime": "2026-05-02T10:37:09.135Z",
+      "size": 2877,
+      "contentHash": "ab2da62750aff4c7"
     },
     {
       "path": "data/boundaries/fsm/fsm_admbnda_adm0_EEZ.CPG",
@@ -1392,9 +1392,9 @@
     },
     {
       "path": "data/boundaries/fsm/fsm_population_adm2.csv",
-      "mtime": "2026-04-29T11:28:13.236Z",
-      "size": 14818,
-      "contentHash": "8e70d0b7ca9a303b"
+      "mtime": "2026-05-01T11:44:58.636Z",
+      "size": 14889,
+      "contentHash": "88a803e5a8f1f9f2"
     },
     {
       "path": "data/boundaries/fsm/fsm_population_adm2.csv.bak_pre2023census",
@@ -1691,10 +1691,106 @@
       "contentHash": "e30c106f2e0ecb34"
     },
     {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.cpg",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 5,
+      "contentHash": "3ad3031f5503a440"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.dbf",
+      "mtime": "2018-11-01T15:11:32.000Z",
+      "size": 7872,
+      "contentHash": "f86fb3ee5dd06cca"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.prj",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 351,
+      "contentHash": "4f646477168365fd"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.sbn",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 604,
+      "contentHash": "abac0ea581e0996d"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.sbx",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 148,
+      "contentHash": "e00225b12ff1a6d8"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.shp",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 6549264,
+      "contentHash": "0148a8fa62df806f"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.shp.xml",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 8319,
+      "contentHash": "22c9729861de9705"
+    },
+    {
+      "path": "data/boundaries/slb/adm2/slb_admbnda_adm2.shx",
+      "mtime": "2018-11-01T15:09:56.000Z",
+      "size": 500,
+      "contentHash": "32891ea53f95fef5"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.cpg",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 5,
+      "contentHash": "3ad3031f5503a440"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.dbf",
+      "mtime": "2018-11-01T15:11:08.000Z",
+      "size": 42691,
+      "contentHash": "7ecd65291e86b26b"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.prj",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 351,
+      "contentHash": "4f646477168365fd"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.sbn",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 1924,
+      "contentHash": "7371ac4a2a01aaea"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.sbx",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 228,
+      "contentHash": "66cc98d37076dc7d"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.shp",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 6714064,
+      "contentHash": "5e1ee36d26630a29"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.shp.xml",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 8973,
+      "contentHash": "d0ffb785516ab6d8"
+    },
+    {
+      "path": "data/boundaries/slb/adm3/slb_admbnda_adm3.shx",
+      "mtime": "2018-11-01T15:09:40.000Z",
+      "size": 1564,
+      "contentHash": "07a0fe6f571da7a2"
+    },
+    {
       "path": "data/events/maila-slb/need-assessment/ida_tracking.json",
-      "mtime": "2026-04-30T08:22:10.452Z",
-      "size": 24172,
-      "contentHash": "1b473b4bf208e1a7"
+      "mtime": "2026-05-01T15:12:37.696Z",
+      "size": 46533,
+      "contentHash": "4a23640f542e9969"
     },
     {
       "path": "data/events/maila-slb/need-assessment/Kobo Data/archive/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-27-07-26-26.csv",
@@ -1841,16 +1937,52 @@
       "contentHash": "765d00d9f20c568a"
     },
     {
-      "path": "data/events/maila-slb/need-assessment/Kobo Data/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-30-10-21-57.csv",
+      "path": "data/events/maila-slb/need-assessment/Kobo Data/archive/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-30-10-21-57.csv",
       "mtime": "2026-04-30T08:22:01.614Z",
       "size": 997905,
       "contentHash": "765d00d9f20c568a"
     },
     {
+      "path": "data/events/maila-slb/need-assessment/Kobo Data/archive/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-04-30-11-36-53.csv",
+      "mtime": "2026-04-30T09:36:58.398Z",
+      "size": 1044890,
+      "contentHash": "e53ccf719cd6500d"
+    },
+    {
+      "path": "data/events/maila-slb/need-assessment/Kobo Data/archive/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-05-01-16-20-30.csv",
+      "mtime": "2026-05-01T14:20:36.097Z",
+      "size": 1355924,
+      "contentHash": "f2457126e844c312"
+    },
+    {
+      "path": "data/events/maila-slb/need-assessment/Kobo Data/Initial_Damage_Assessment_-_WX042603_TC_Maila_-_all_versions_-_labels_-_2026-05-01-17-09-53.csv",
+      "mtime": "2026-05-01T15:09:59.298Z",
+      "size": 1362840,
+      "contentHash": "2f94350874753caf"
+    },
+    {
       "path": "data/events/maila-slb/severity/maila_severity.csv",
-      "mtime": "2026-04-28T06:39:38.437Z",
-      "size": 3233,
-      "contentHash": "adeac058cb457e67"
+      "mtime": "2026-05-01T15:43:39.745Z",
+      "size": 5901,
+      "contentHash": "77568aacbfc548fe"
+    },
+    {
+      "path": "data/events/maila-slb/track/gdacs_track.geojson",
+      "mtime": "2026-05-01T15:27:38.867Z",
+      "size": 1016072,
+      "contentHash": "86d65370a7df4618"
+    },
+    {
+      "path": "data/events/maila-slb/track/jtwc_raw.txt",
+      "mtime": "2026-05-01T15:26:53.021Z",
+      "size": 1344,
+      "contentHash": "2b928d24957bdd75"
+    },
+    {
+      "path": "data/events/maila-slb/track/maila_track.csv",
+      "mtime": "2026-05-01T15:29:02.406Z",
+      "size": 1836,
+      "contentHash": "2556f40e600d448d"
     },
     {
       "path": "data/events/sinlaku-fsm/needs-assessment/Kobo Data/archive/_kobo_api_csv_lang_English(en).csv",
@@ -1941,6 +2073,12 @@
       "mtime": "2026-04-29T13:57:07.953Z",
       "size": 187758,
       "contentHash": "fcefbf19153d4e0b"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/needs-assessment/Kobo Data/IDA_FSM_2026-05-01-11-08-59.csv",
+      "mtime": "2026-05-01T09:08:59.778Z",
+      "size": 188798,
+      "contentHash": "65a11b3d1e1cf39c"
     },
     {
       "path": "data/events/sinlaku-fsm/needs-assessment/Kobo Data/Initial_Damage_Assessment_IDA_-_all_versions_-_Englishen_-_2026-04-27-06-45-16.csv",
@@ -2406,9 +2544,9 @@
     },
     {
       "path": "data/events/sinlaku-fsm/severity/chuuk_severity.csv",
-      "mtime": "2026-04-29T21:48:44.785Z",
-      "size": 18763,
-      "contentHash": "4ffb8b6c0867ab66"
+      "mtime": "2026-05-01T13:02:48.437Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
     },
     {
       "path": "data/events/sinlaku-fsm/severity/severity_Chuuk_State_28042026-17h09CEST.csv",
@@ -2559,6 +2697,174 @@
       "mtime": "2026-04-29T14:31:28.666Z",
       "size": 17922,
       "contentHash": "5230253f1b952b74"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h49CEST.csv",
+      "mtime": "2026-05-01T08:50:03.052Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h50CEST.csv",
+      "mtime": "2026-05-01T08:50:21.345Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h51CEST.csv",
+      "mtime": "2026-05-01T08:51:42.812Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h52CEST.csv",
+      "mtime": "2026-05-01T08:52:58.812Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h53CEST.csv",
+      "mtime": "2026-05-01T08:53:50.763Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-10h54CEST.csv",
+      "mtime": "2026-05-01T08:54:09.672Z",
+      "size": 18765,
+      "contentHash": "26852f510e99cfcf"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-11h09CEST.csv",
+      "mtime": "2026-05-01T09:09:37.134Z",
+      "size": 18449,
+      "contentHash": "c4bbe8fb2cf51568"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-11h13CEST.csv",
+      "mtime": "2026-05-01T09:13:30.452Z",
+      "size": 18521,
+      "contentHash": "844db15e8f2f619e"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-13h37CEST.csv",
+      "mtime": "2026-05-01T11:37:25.904Z",
+      "size": 18541,
+      "contentHash": "0acbedf0d1c01951"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h11CEST.csv",
+      "mtime": "2026-05-01T12:11:24.994Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h14CEST.csv",
+      "mtime": "2026-05-01T12:14:55.130Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h15CEST.csv",
+      "mtime": "2026-05-01T12:15:14.764Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h17CEST.csv",
+      "mtime": "2026-05-01T12:17:54.612Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h18CEST.csv",
+      "mtime": "2026-05-01T12:19:00.801Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h26CEST.csv",
+      "mtime": "2026-05-01T12:26:23.081Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h27CEST.csv",
+      "mtime": "2026-05-01T12:27:17.048Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h28CEST.csv",
+      "mtime": "2026-05-01T12:28:04.032Z",
+      "size": 18730,
+      "contentHash": "08a0925d482d7879"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h37CEST.csv",
+      "mtime": "2026-05-01T12:38:00.076Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h38CEST.csv",
+      "mtime": "2026-05-01T12:39:00.799Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h39CEST.csv",
+      "mtime": "2026-05-01T12:39:45.528Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h40CEST.csv",
+      "mtime": "2026-05-01T12:40:52.896Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h41CEST.csv",
+      "mtime": "2026-05-01T12:41:03.368Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h57CEST.csv",
+      "mtime": "2026-05-01T12:57:35.280Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h58CEST.csv",
+      "mtime": "2026-05-01T12:58:38.535Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-14h59CEST.csv",
+      "mtime": "2026-05-01T12:59:19.214Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-15h00CEST.csv",
+      "mtime": "2026-05-01T13:00:37.804Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-15h01CEST.csv",
+      "mtime": "2026-05-01T13:01:35.061Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
+    },
+    {
+      "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_01052026-15h02CEST.csv",
+      "mtime": "2026-05-01T13:02:48.437Z",
+      "size": 18734,
+      "contentHash": "087c2420a0b58c66"
     },
     {
       "path": "data/events/sinlaku-fsm/severity/severity_Sinlaku_29042026-16h47CEST.csv",
@@ -4799,6 +5105,18 @@
       "contentHash": "efa16e2b11875c30"
     },
     {
+      "path": "scripts/_analyze_hh_denominator.py",
+      "mtime": "2026-04-30T20:05:50.924Z",
+      "size": 4228,
+      "contentHash": "64f960fbc1c49810"
+    },
+    {
+      "path": "scripts/_build_maila_track.py",
+      "mtime": "2026-05-01T15:32:23.112Z",
+      "size": 2737,
+      "contentHash": "6c4253b1f5df600f"
+    },
+    {
       "path": "scripts/_check_chuuk_coverage.py",
       "mtime": "2026-04-23T14:26:10.887Z",
       "size": 5018,
@@ -4997,6 +5315,12 @@
       "contentHash": "ea53b2f9bc3e92eb"
     },
     {
+      "path": "scripts/_recompute_centroids.py",
+      "mtime": "2026-05-02T10:36:59.961Z",
+      "size": 3276,
+      "contentHash": "ff6f81ab10ca1a7c"
+    },
+    {
       "path": "scripts/_regional_crosstab.py",
       "mtime": "2026-04-30T09:02:56.040Z",
       "size": 8422,
@@ -5013,6 +5337,12 @@
       "mtime": "2026-04-28T08:27:29.706Z",
       "size": 5450,
       "contentHash": "692bce7fcc26720f"
+    },
+    {
+      "path": "scripts/_scenario_analysis.py",
+      "mtime": "2026-05-01T12:42:16.843Z",
+      "size": 11930,
+      "contentHash": "03b2f9c95dd51996"
     },
     {
       "path": "scripts/_spot_check.py",
@@ -5057,10 +5387,22 @@
       "contentHash": "c77d80473cc40121"
     },
     {
+      "path": "scripts/_validate_outputs.py",
+      "mtime": "2026-05-01T12:26:54.964Z",
+      "size": 5608,
+      "contentHash": "a3379b20a0b8b23f"
+    },
+    {
       "path": "scripts/_verify_distances.py",
       "mtime": "2026-04-29T12:21:30.787Z",
       "size": 7951,
       "contentHash": "ae177e85a302c30b"
+    },
+    {
+      "path": "scripts/_verify_fresh.py",
+      "mtime": "2026-05-01T10:14:43.620Z",
+      "size": 625,
+      "contentHash": "3606f70f374a8002"
     },
     {
       "path": "scripts/_verify_yap.py",
@@ -5082,9 +5424,9 @@
     },
     {
       "path": "scripts/affected_pop/core.py",
-      "mtime": "2026-04-29T11:39:22.854Z",
-      "size": 15628,
-      "contentHash": "7099e648412eb36f"
+      "mtime": "2026-05-01T12:15:02.035Z",
+      "size": 15670,
+      "contentHash": "7bd58f15f14620a8"
     },
     {
       "path": "scripts/affected_pop/export_docx.py",
@@ -5100,15 +5442,15 @@
     },
     {
       "path": "scripts/analyze_ida_maila.py",
-      "mtime": "2026-04-30T08:20:47.585Z",
-      "size": 9500,
-      "contentHash": "453834d9b54d2f37"
+      "mtime": "2026-05-01T15:15:09.396Z",
+      "size": 10553,
+      "contentHash": "80e99ef3aee7bd64"
     },
     {
       "path": "scripts/analyze_ida.py",
-      "mtime": "2026-04-29T21:51:22.484Z",
-      "size": 14234,
-      "contentHash": "379f87257d176478"
+      "mtime": "2026-05-01T12:52:21.175Z",
+      "size": 15221,
+      "contentHash": "261f3d6020418370"
     },
     {
       "path": "scripts/analyze_ida.py.bak",
@@ -5183,22 +5525,34 @@
       "contentHash": "0c6eda6f8c4105fa"
     },
     {
+      "path": "scripts/generate_maila_analysis_maps.py",
+      "mtime": "2026-05-01T15:39:59.929Z",
+      "size": 21932,
+      "contentHash": "3490f99f61ec9aeb"
+    },
+    {
       "path": "scripts/generate_maila_maps.py",
       "mtime": "2026-04-27T13:33:40.876Z",
       "size": 9197,
       "contentHash": "8f5f115b044df844"
     },
     {
+      "path": "scripts/generate_maila_track_map.py",
+      "mtime": "2026-05-01T15:32:23.112Z",
+      "size": 13970,
+      "contentHash": "5168880b16ded06b"
+    },
+    {
       "path": "scripts/generate_report_maila.py",
-      "mtime": "2026-04-28T07:24:36.737Z",
-      "size": 10887,
-      "contentHash": "16a664ce3bb77b66"
+      "mtime": "2026-05-01T15:15:09.396Z",
+      "size": 12676,
+      "contentHash": "f1f5545bc5380fe4"
     },
     {
       "path": "scripts/generate_report.py",
-      "mtime": "2026-04-29T15:09:02.315Z",
-      "size": 16128,
-      "contentHash": "6ab7a070c9cff0f5"
+      "mtime": "2026-05-01T12:15:02.041Z",
+      "size": 17558,
+      "contentHash": "4077ab3709503306"
     },
     {
       "path": "scripts/generate_sinlaku_maps.py",
@@ -5208,9 +5562,9 @@
     },
     {
       "path": "scripts/generate_sinlaku_track_map.py",
-      "mtime": "2026-04-27T13:33:40.877Z",
-      "size": 19699,
-      "contentHash": "f8bcefbf906a5042"
+      "mtime": "2026-05-01T09:02:13.015Z",
+      "size": 19698,
+      "contentHash": "f594b2704223a711"
     },
     {
       "path": "scripts/ida_maila/__init__.py",
@@ -5364,9 +5718,9 @@
     },
     {
       "path": "scripts/ida/core.py",
-      "mtime": "2026-04-29T15:54:58.650Z",
-      "size": 19343,
-      "contentHash": "b5c4a53290517ce8"
+      "mtime": "2026-05-01T11:44:58.636Z",
+      "size": 20379,
+      "contentHash": "d9987c06c424bb96"
     },
     {
       "path": "scripts/ida/corrections.py",
@@ -5376,9 +5730,9 @@
     },
     {
       "path": "scripts/ida/dedup.py",
-      "mtime": "2026-04-29T15:54:58.650Z",
-      "size": 12404,
-      "contentHash": "b40b672a7e104744"
+      "mtime": "2026-05-02T10:39:56.269Z",
+      "size": 14965,
+      "contentHash": "2b6bd91e50469829"
     },
     {
       "path": "scripts/ida/satellite.py",
@@ -5388,15 +5742,21 @@
     },
     {
       "path": "scripts/ida/severity.py",
-      "mtime": "2026-04-29T15:54:58.650Z",
-      "size": 16815,
-      "contentHash": "72c8f3bbbb8f797f"
+      "mtime": "2026-05-01T12:15:02.035Z",
+      "size": 20385,
+      "contentHash": "b647876007a6b7d5"
+    },
+    {
+      "path": "scripts/ida/sheet_affected_pop.py",
+      "mtime": "2026-05-01T12:42:16.843Z",
+      "size": 4150,
+      "contentHash": "30ba8772001f5b35"
     },
     {
       "path": "scripts/ida/sheet_all_data.py",
-      "mtime": "2026-04-29T11:39:22.854Z",
-      "size": 2645,
-      "contentHash": "62825ec8b8129ff0"
+      "mtime": "2026-05-02T10:35:57.325Z",
+      "size": 3655,
+      "contentHash": "2a5450864ebcba2c"
     },
     {
       "path": "scripts/ida/sheet_coverage.py",
@@ -5436,9 +5796,9 @@
     },
     {
       "path": "scripts/ida/sheet_field_definitions.py",
-      "mtime": "2026-04-29T11:39:12.573Z",
-      "size": 34628,
-      "contentHash": "63240c4cfd8b9cd5"
+      "mtime": "2026-05-01T12:42:16.842Z",
+      "size": 35098,
+      "contentHash": "7f61fe3043ea7cc2"
     },
     {
       "path": "scripts/ida/sheet_food.py",
@@ -5448,9 +5808,9 @@
     },
     {
       "path": "scripts/ida/sheet_gis.py",
-      "mtime": "2026-04-29T15:54:58.666Z",
-      "size": 28339,
-      "contentHash": "aabb1389690bd8e1"
+      "mtime": "2026-05-02T10:36:22.301Z",
+      "size": 29367,
+      "contentHash": "41fbd0e02b4ea2c3"
     },
     {
       "path": "scripts/ida/sheet_health.py",
@@ -5579,6 +5939,24 @@
       "contentHash": "92b3499ffac833a3"
     },
     {
+      "path": "scripts/mapping_slb/__init__.py",
+      "mtime": "2026-05-01T14:45:10.721Z",
+      "size": 226,
+      "contentHash": "09cecb23c20fdfb2"
+    },
+    {
+      "path": "scripts/mapping_slb/boundaries.py",
+      "mtime": "2026-05-01T15:25:50.942Z",
+      "size": 2191,
+      "contentHash": "96239b0eaec5c04c"
+    },
+    {
+      "path": "scripts/mapping_slb/core.py",
+      "mtime": "2026-05-01T15:25:50.942Z",
+      "size": 2868,
+      "contentHash": "0d55529eeedd2cb5"
+    },
+    {
       "path": "scripts/mapping/__init__.py",
       "mtime": "2026-04-23T13:16:16.332Z",
       "size": 327,
@@ -5646,21 +6024,21 @@
     },
     {
       "path": "scripts/report_maila/charts.py",
-      "mtime": "2026-04-27T13:43:48.747Z",
-      "size": 12378,
-      "contentHash": "d848d71b5e946191"
+      "mtime": "2026-05-01T15:25:50.942Z",
+      "size": 18343,
+      "contentHash": "63eb8aeca6c56c2d"
     },
     {
       "path": "scripts/report_maila/core.py",
-      "mtime": "2026-04-27T13:43:48.742Z",
-      "size": 17408,
-      "contentHash": "794bba5626835223"
+      "mtime": "2026-05-01T15:23:17.713Z",
+      "size": 17487,
+      "contentHash": "060b753af5a0ec5f"
     },
     {
       "path": "scripts/report_maila/export_report.py",
-      "mtime": "2026-04-27T23:53:28.132Z",
-      "size": 40554,
-      "contentHash": "f6770f2e34af89f6"
+      "mtime": "2026-05-01T14:45:10.721Z",
+      "size": 51048,
+      "contentHash": "dfb53a58919ae0ab"
     },
     {
       "path": "scripts/report/__init__.py",
@@ -5700,9 +6078,9 @@
     },
     {
       "path": "scripts/report/export_report.py",
-      "mtime": "2026-04-29T11:39:18.087Z",
-      "size": 54446,
-      "contentHash": "b7c58176defe3032"
+      "mtime": "2026-05-01T12:58:11.215Z",
+      "size": 60678,
+      "contentHash": "2e522ca2c6139190"
     },
     {
       "path": "scripts/review_sa.py",
@@ -5712,9 +6090,9 @@
     },
     {
       "path": "scripts/run_daily_ida.bat",
-      "mtime": "2026-04-27T13:02:25.156Z",
-      "size": 1633,
-      "contentHash": "9987191b4e9477e7"
+      "mtime": "2026-04-30T09:36:55.492Z",
+      "size": 1703,
+      "contentHash": "5460810276133974"
     },
     {
       "path": "scripts/schedule_daily.py",
@@ -5724,9 +6102,9 @@
     },
     {
       "path": "scripts/test_analyze_ida.py",
-      "mtime": "2026-04-29T14:49:09.640Z",
-      "size": 27609,
-      "contentHash": "a9796ee6981c315b"
+      "mtime": "2026-05-01T14:03:26.340Z",
+      "size": 30171,
+      "contentHash": "142c258441015de7"
     },
     {
       "path": "scripts/test_analyze_ida.py.bak",
@@ -5748,9 +6126,9 @@
     },
     {
       "path": "scripts/test_consistency.py",
-      "mtime": "2026-04-27T13:34:35.204Z",
+      "mtime": "2026-05-01T12:26:54.958Z",
       "size": 28479,
-      "contentHash": "1a373d9b36cfbf8e"
+      "contentHash": "e3cdd8bd991bde0a"
     },
     {
       "path": "scripts/test_copernicus.py",
@@ -5784,9 +6162,9 @@
     },
     {
       "path": "scripts/test_housing_scenarios.py",
-      "mtime": "2026-04-29T22:09:36.041Z",
-      "size": 16395,
-      "contentHash": "91e74553a06b7aef"
+      "mtime": "2026-05-01T09:02:13.015Z",
+      "size": 24359,
+      "contentHash": "5ac28bbd534a826f"
     },
     {
       "path": "scripts/test_ida_maila.py",
@@ -5826,15 +6204,21 @@
     },
     {
       "path": "scripts/test_report_sinlaku.py",
-      "mtime": "2026-04-28T16:35:47.440Z",
-      "size": 84519,
-      "contentHash": "432b26525cd189ba"
+      "mtime": "2026-05-01T12:58:11.215Z",
+      "size": 94615,
+      "contentHash": "ef2d246cde7c04c0"
     },
     {
       "path": "scripts/test_report.py",
       "mtime": "2026-04-27T09:51:35.712Z",
       "size": 4040,
       "contentHash": "e8560b60418781a3"
+    },
+    {
+      "path": "scripts/tests/test_ida_maila_consistency.py",
+      "mtime": "2026-05-01T15:09:39.139Z",
+      "size": 8535,
+      "contentHash": "302412313e9fd67c"
     },
     {
       "path": "scripts/update_severity_from_sdr.py",
@@ -5844,5 +6228,5 @@
     }
   ],
   "configHash": null,
-  "scanDurationMs": 6550
+  "scanDurationMs": 1448
 }

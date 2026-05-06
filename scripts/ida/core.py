@@ -14,7 +14,7 @@ from openpyxl.worksheet.table import Table, TableStyleInfo
 
 BASE = Path(__file__).resolve().parent.parent.parent
 IDA_PATH = BASE / "data" / "events" / "sinlaku-fsm" / "needs-assessment" / "Kobo Data" / (
-    "IDA_FSM_2026-04-29-12-14-59.csv"
+    "IDA_FSM_2026-05-01-11-08-59.csv"
 )
 SEV_PATH = BASE / "data" / "events" / "sinlaku-fsm" / "severity" / "chuuk_severity.csv"
 
@@ -199,10 +199,22 @@ ALIASES = {
     "piispaneu": "piis-penau", "piispenau": "piis-penau",
     "fonoton": "fono",
     "romonum": "romanum", "lekinioch": "lekinoch",
-    "piherarh": "piherech", "onei": "wonei", "pollowat": "polowat",
+    "piherarh": "piherech", "onie": "onei", "pollowat": "polowat",
+    "wonei": "onei",  # KoBo canonical: Onei (FM213)
 }
 
 VALID_STATES = {"Pohnpei", "Chuuk", "Yap", "Kosrae"}
+
+# OSM building counts per municipality (from shapefile, grouped by ADM2_EN)
+OSM_BUILDINGS_PATH = BASE / "data" / "baseline" / "buildings" / (
+    "fsm_bldg_bld_py_s0_openstreetmap_pp_buildings.shp"
+)
+
+# Tiered denominator ratio bounds for housing damage calculation
+# If IDA/OSM ratio is within [0.7, 1.3], IDA total is plausible → use IDA.
+# Otherwise use OSM count as denominator (IDA over- or under-reported).
+TIERED_RATIO_LOW = 0.7
+TIERED_RATIO_HIGH = 1.3
 
 
 # ── Helpers ──
@@ -375,6 +387,23 @@ def load_all_pcodes():
                 "pop_census": si(row.get("T_TL", "")),
             }
     return pcodes
+
+
+def load_osm_building_counts():
+    """Load OSM building counts per municipality from shapefile.
+
+    Returns dict: {municipality_name: building_count}.
+    Used for tiered housing damage denominator selection.
+    """
+    if not OSM_BUILDINGS_PATH.exists():
+        return {}
+    try:
+        import geopandas as gpd
+        gdf = gpd.read_file(str(OSM_BUILDINGS_PATH))
+        counts = gdf.groupby("ADM2_EN").size().to_dict()
+        return counts
+    except Exception:
+        return {}
 
 
 def match_pc(name, pcm):

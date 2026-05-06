@@ -23,7 +23,7 @@
         "h_ok": 525
       },
       "mode": "replace_municipality_totals",
-      "notes": "Enumerators over-reported destruction. IOM verified and corrected."
+      "notes": "Enumerators over-reported destruction. IOM verified and corrected. 2026-05-01: KoBo data updated with Nema addition and Udot housing changes directly. Correction retained for backward compatibility with frozen CSV (2026-04-29); will be redundant after next KoBo re-download."
     }
   ]
 }

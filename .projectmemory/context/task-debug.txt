@@ -6,6 +6,7 @@
 - scripts/ida/dedup.py: import .core
 - scripts/ida/satellite.py: import .core
 - scripts/ida/severity.py: import .core
+- scripts/ida/sheet_affected_pop.py: import .core
 - scripts/ida/sheet_all_data.py: import .core
 - scripts/ida/sheet_coverage.py: import .core
 - scripts/ida/sheet_crosstab.py: import .core
@@ -20,7 +21,6 @@
 - scripts/ida/sheet_housing.py: import .core
 - scripts/ida/sheet_metadata.py: import .core
 - scripts/ida/sheet_q10_environment.py: import .core
-- scripts/ida/sheet_q11_security.py: import .core
 
 ## Rules
 - Trace the call chain from the error site upward.

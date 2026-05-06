@@ -16,7 +16,7 @@
 :: --- Configuration ---
 set "PROJECT_DIR=%~dp0.."
 set "PYTHON_EXE=python"
-set "SHAREPOINT_DIR="
+set "SHAREPOINT_DIR=C:\Users\Hussain\OneDrive - United Nations\TCMaila-SLB-NeedsAssessment"
 :: Example SharePoint paths (uncomment and edit one):
 :: set "SHAREPOINT_DIR=C:\Users\Hussain\NDMO - Documents\IDA Reports"
 :: set "SHAREPOINT_DIR=C:\Users\Hussain\OneDrive - OCHA\SLB Maila\IDA Reports"

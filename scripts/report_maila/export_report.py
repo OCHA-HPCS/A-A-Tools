@@ -2,13 +2,14 @@
 
 Uses OCHA branding (Roboto, OCHA blue headings, minimalist tables).
 Adapted for Solomon Islands context: ward/constituency/province hierarchy,
-6 SLB-adapted pillars, no satellite triangulation.
+6 SLB-adapted pillars, cover page, TOC, page numbers, embedded maps.
 """
 
 import re
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_ORIENT
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -171,6 +172,245 @@ def _setup_styles(doc):
     _configure_style(sub, FONT_PRIMARY, Pt(10), italic=False, color=GREY,
                      space_before=Pt(0), space_after=Pt(2))
 
+    # TOC Heading style
+    if "TOC Heading" not in [s.name for s in doc.styles]:
+        toc_h = doc.styles.add_style("TOC Heading", WD_STYLE_TYPE.PARAGRAPH)
+        toc_h.base_style = doc.styles["Normal"]
+    else:
+        toc_h = doc.styles["TOC Heading"]
+    _configure_style(toc_h, FONT_PRIMARY, Pt(16), bold=True, color=OCHA_BLUE,
+                     space_before=Pt(12), space_after=Pt(8))
+
+
+# ── Cover page ──
+
+def _add_cover_page(doc, event_name, territory, metadata):
+    """Add a professional cover page with OCHA branding."""
+    for _ in range(6):
+        doc.add_paragraph()
+
+    # Title
+    title_p = doc.add_paragraph()
+    title_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = title_p.add_run("Analytical Report")
+    run.font.size = Pt(32)
+    run.font.bold = True
+    run.font.color.rgb = OCHA_BLUE
+    run.font.name = FONT_PRIMARY
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    # Event name
+    ev_p = doc.add_paragraph()
+    ev_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = ev_p.add_run(event_name)
+    run.font.size = Pt(26)
+    run.font.bold = True
+    run.font.color.rgb = BLACK
+    run.font.name = FONT_PRIMARY
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    # Subtitle
+    sub_p = doc.add_paragraph()
+    sub_p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    run = sub_p.add_run("Initial Damage Assessment (IDA) Analysis")
+    run.font.size = Pt(16)
+    run.font.color.rgb = GREY
+    run.font.name = FONT_PRIMARY
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    doc.add_paragraph()
+    _add_horizontal_rule(doc)
+    doc.add_paragraph()
+
+    # Metadata block
+    meta_lines = [
+        ("Territory:", territory),
+        ("Data Collection Period:", metadata.get("collection_range", "N/A")),
+        ("Analysis Date:", DATE_LABEL),
+        ("Analysis by:", "OCHA HPCS/A&A Cell"),
+        ("Analysis Type:", "Automated Analysis"),
+        ("Primary Source:", "IDA Field Assessment (IOM/NDMO)"),
+        ("Triangulation:", "AI Situation Analysis (SDR - A&A Cell)"),
+        ("IDA Records:", metadata.get("total_records", "N/A")),
+        ("Population Assessed:", metadata.get("total_population", "N/A")),
+        ("Provinces Covered:", metadata.get("provinces", "N/A")),
+    ]
+    for label, value in meta_lines:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        run_l = p.add_run(f"{label} ")
+        run_l.font.size = Pt(11)
+        run_l.font.bold = True
+        run_l.font.color.rgb = BLACK
+        run_l.font.name = FONT_PRIMARY
+        _set_rfonts(run_l._element.get_or_add_rPr(), FONT_PRIMARY)
+        run_v = p.add_run(str(value))
+        run_v.font.size = Pt(11)
+        run_v.font.color.rgb = GREY
+        run_v.font.name = FONT_PRIMARY
+        _set_rfonts(run_v._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    doc.add_page_break()
+
+
+# ── Table of Contents ──
+
+_TOC_ENTRIES = [
+    (2, "1. Data Collection Overview"),
+    (2, "2. Event Context"),
+    (2, "3. Severity Overview"),
+    (3, "3.1 Affected Population Estimate"),
+    (3, "3.2 Severity by Admin Level"),
+    (2, "4. Geographic Analysis"),
+    (3, "4.1 Analysis by Province"),
+    (3, "4.2 Analysis by Constituency"),
+    (3, "4.3 Ward Detail"),
+    (2, "5. Sectoral Analysis"),
+    (3, "5.1 Housing Damage"),
+    (3, "5.2 Services Access"),
+    (3, "5.3 Food Security"),
+    (3, "5.4 Health & Casualties"),
+    (3, "5.5 Infrastructure"),
+    (3, "5.6 Mortality"),
+    (3, "5.7 Cross-Pillar Severity Heatmap"),
+    (2, "6. Maps"),
+    (2, "7. Methodology"),
+]
+
+
+def _add_toc(doc):
+    """Insert a Table of Contents with pre-populated entries and Word field."""
+    p = doc.add_paragraph(style="TOC Heading")
+    p.add_run("Table of Contents")
+
+    for level, title in _TOC_ENTRIES:
+        toc_p = doc.add_paragraph()
+        indent = Cm(0) if level == 2 else Cm(0.8)
+        toc_p.paragraph_format.left_indent = indent
+        toc_p.paragraph_format.space_before = Pt(2)
+        toc_p.paragraph_format.space_after = Pt(2)
+
+        run = toc_p.add_run(title)
+        if level == 2:
+            run.font.size = Pt(11)
+            run.font.bold = True
+            run.font.color.rgb = OCHA_BLUE
+        else:
+            run.font.size = Pt(10)
+            run.font.bold = False
+            run.font.color.rgb = BLACK
+        run.font.name = FONT_PRIMARY
+        _set_rfonts(run._element.get_or_add_rPr(), FONT_PRIMARY)
+
+    # Word TOC field code for auto-page-numbers
+    p2 = doc.add_paragraph()
+    p2.paragraph_format.space_before = Pt(0)
+    p2.paragraph_format.space_after = Pt(0)
+    run = p2.add_run()
+    fld_char_begin = OxmlElement("w:fldChar")
+    fld_char_begin.set(qn("w:fldCharType"), "begin")
+    fld_char_begin.set(qn("w:dirty"), "true")
+    run._element.append(fld_char_begin)
+
+    run2 = p2.add_run()
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = ' TOC \\o "1-3" \\h \\z \\u '
+    run2._element.append(instr)
+
+    run3 = p2.add_run()
+    fld_char_separate = OxmlElement("w:fldChar")
+    fld_char_separate.set(qn("w:fldCharType"), "separate")
+    run3._element.append(fld_char_separate)
+
+    run5 = p2.add_run()
+    fld_char_end = OxmlElement("w:fldChar")
+    fld_char_end.set(qn("w:fldCharType"), "end")
+    run5._element.append(fld_char_end)
+
+    # Auto-update fields on open
+    settings = doc.settings.element
+    update = settings.find(qn("w:updateFields"))
+    if update is None:
+        update = OxmlElement("w:updateFields")
+        settings.append(update)
+    update.set(qn("w:val"), "true")
+
+    doc.add_page_break()
+
+
+# ── Page numbers in footer ──
+
+def _add_page_numbers(doc):
+    """Add 'Page X of Y' to the footer of all sections."""
+    for section in doc.sections:
+        footer = section.footer
+        footer.is_linked_to_previous = False
+        p = footer.paragraphs[0] if footer.paragraphs else footer.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+
+        run1 = p.add_run("Page ")
+        run1.font.size = Pt(8)
+        run1.font.color.rgb = GREY
+        run1.font.name = FONT_PRIMARY
+
+        run2 = p.add_run()
+        fld_begin = OxmlElement("w:fldChar")
+        fld_begin.set(qn("w:fldCharType"), "begin")
+        run2._element.append(fld_begin)
+
+        run3 = p.add_run()
+        instr = OxmlElement("w:instrText")
+        instr.set(qn("xml:space"), "preserve")
+        instr.text = " PAGE "
+        run3._element.append(instr)
+
+        run4 = p.add_run()
+        fld_sep = OxmlElement("w:fldChar")
+        fld_sep.set(qn("w:fldCharType"), "separate")
+        run4._element.append(fld_sep)
+
+        run5 = p.add_run("1")
+        run5.font.size = Pt(8)
+        run5.font.color.rgb = GREY
+
+        run6 = p.add_run()
+        fld_end = OxmlElement("w:fldChar")
+        fld_end.set(qn("w:fldCharType"), "end")
+        run6._element.append(fld_end)
+
+        run7 = p.add_run(" of ")
+        run7.font.size = Pt(8)
+        run7.font.color.rgb = GREY
+        run7.font.name = FONT_PRIMARY
+
+        run8 = p.add_run()
+        fld_begin2 = OxmlElement("w:fldChar")
+        fld_begin2.set(qn("w:fldCharType"), "begin")
+        run8._element.append(fld_begin2)
+
+        run9 = p.add_run()
+        instr2 = OxmlElement("w:instrText")
+        instr2.set(qn("xml:space"), "preserve")
+        instr2.text = " NUMPAGES "
+        run9._element.append(instr2)
+
+        run10 = p.add_run()
+        fld_sep2 = OxmlElement("w:fldChar")
+        fld_sep2.set(qn("w:fldCharType"), "separate")
+        run10._element.append(fld_sep2)
+
+        run11 = p.add_run("1")
+        run11.font.size = Pt(8)
+        run11.font.color.rgb = GREY
+
+        run12 = p.add_run()
+        fld_end2 = OxmlElement("w:fldChar")
+        fld_end2.set(qn("w:fldCharType"), "end")
+        run12._element.append(fld_end2)
+
 
 # ── Table builder ──
 
@@ -325,7 +565,7 @@ def _agg_by(table, key_field, sum_fields, avg_fields=None, max_fields=None,
 # ── Main document builder ──
 
 def build_report(event_config, severity_rows, analyses, charts, sdr_context,
-                 output_path, collection_summary=None):
+                 output_path, collection_summary=None, map_paths=None):
     """Build the complete Maila analytical report DOCX.
 
     Args:
@@ -336,6 +576,7 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
         sdr_context: dict of SDR text snippets.
         output_path: Path for output DOCX.
         collection_summary: dict from build_collection_summary().
+        map_paths: dict mapping map_name -> Path to PNG.
 
     Returns: Path to saved DOCX.
     """
@@ -355,25 +596,31 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
     event_name = event_config.get("name", "Disaster Event")
     territory = event_config.get("primary_territory", "")
 
-    # ── Title ──
-    doc.add_heading(f"Analytical Report: {event_name}", level=1)
+    # Cover page metadata
+    cover_meta = {
+        "collection_range": (
+            f"{collection_summary.get('date_min', '')} to "
+            f"{collection_summary.get('date_max', '')}"
+        ) if collection_summary else "N/A",
+        "total_records": fmt_num(collection_summary.get("total_records", 0))
+            if collection_summary else "N/A",
+        "total_population": fmt_num(collection_summary.get("total_population", 0))
+            if collection_summary else "N/A",
+        "provinces": ", ".join(sorted(
+            collection_summary.get("provinces", {}).keys()))
+            if collection_summary else "N/A",
+    }
 
-    # ── Metadata block ──
-    for line in [
-        f"Date: {DATE_LABEL}",
-        f"Territory: Solomon Islands ({territory})",
-        f"Primary source: IDA Field Assessment (IOM/NDMO)",
-        f"Affected provinces: Choiseul, Western",
-        f"Analysis by: A&A Cell",
-    ]:
-        p = doc.add_paragraph(style="SA Subtitle")
-        p.add_run(line)
+    # ── Cover Page ──
+    _add_cover_page(doc, event_name, f"Solomon Islands ({territory})",
+                    cover_meta)
 
-    _add_horizontal_rule(doc)
+    # ── Table of Contents ──
+    _add_toc(doc)
 
     # ── 1. Data Collection Overview ──
     doc.add_heading("1. Data Collection Overview", level=2)
-    _write_data_collection(doc, collection_summary or {})
+    _write_data_collection(doc, collection_summary or {}, charts)
 
     # ── 2. Event Context ──
     doc.add_heading("2. Event Context", level=2)
@@ -391,9 +638,16 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
     doc.add_heading("5. Sectoral Analysis", level=2)
     _write_sectoral_analysis(doc, analyses, charts)
 
-    # ── 6. Methodology ──
-    doc.add_heading("6. Methodology", level=2)
+    # ── 6. Maps ──
+    doc.add_heading("6. Maps", level=2)
+    _write_maps_section(doc, map_paths or {})
+
+    # ── 7. Methodology ──
+    doc.add_heading("7. Methodology", level=2)
     _write_methodology(doc)
+
+    # ── Page numbers ──
+    _add_page_numbers(doc)
 
     # ── Save ──
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
@@ -403,7 +657,7 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
 
 # ── Section writers ──
 
-def _write_data_collection(doc, cs):
+def _write_data_collection(doc, cs, charts=None):
     """Write data collection overview section."""
     if not cs:
         doc.add_paragraph("Data collection summary not available.")
@@ -427,6 +681,16 @@ def _write_data_collection(doc, cs):
         f"households: {fmt_num(cs.get('total_households', 0))}; "
         f"houses surveyed: {fmt_num(cs.get('total_houses', 0))}."
     )
+
+    # Timeline chart
+    if charts and charts.get("records_timeline"):
+        _add_image(doc, charts["records_timeline"],
+                   "Figure: Data Collection Timeline (daily and cumulative)")
+
+    # Records by ward chart
+    if charts and charts.get("records_by_ward"):
+        _add_image(doc, charts["records_by_ward"],
+                   "Figure: Assessment Records by Ward")
 
     # Records by Province
     doc.add_heading("Records by Province", level=4)
@@ -550,6 +814,11 @@ def _write_severity_overview(doc, severity_rows, charts):
             f"{pop / total_pop * 100:.0f}%" if total_pop else "0%",
         ])
     _add_table(doc, headers_pop, rows_pop, phase_col=0)
+
+    # Population by ward chart
+    if charts.get("population_by_ward"):
+        _add_image(doc, charts["population_by_ward"],
+                   "Figure: Population Assessed by Ward (coloured by severity)")
 
     # ── Admin-level severity aggregation ──
     _write_admin_severity_tables(doc, severity_rows)
@@ -927,6 +1196,29 @@ def _write_sectoral_analysis(doc, analyses, charts):
         )
         _add_image(doc, charts["pillar_heatmap"],
                    "Figure: Pillar Severity Scores by Ward")
+
+
+def _write_maps_section(doc, map_paths):
+    """Write maps section with embedded map images."""
+    if not map_paths:
+        doc.add_paragraph("Maps not generated for this run.")
+        return
+
+    map_captions = {
+        "severity_overview": "Intersectoral Severity Phase -- Solomon Islands (Province Level)",
+        "severity_ward": "Intersectoral Severity Phase -- Ward Level (Choiseul & Western)",
+        "ida_points": "IDA Assessment Point Locations (GPS Coordinates)",
+        "housing_damage": "Housing Damage Distribution by Ward",
+        "population_assessed": "Population Assessed by Ward",
+        "choiseul_detail": "Choiseul Province -- Ward-Level Severity Detail",
+        "western_detail": "Western Province -- Ward-Level Severity Detail",
+    }
+
+    for map_key, path in map_paths.items():
+        if path and Path(path).exists():
+            caption = map_captions.get(map_key, f"Map: {map_key}")
+            doc.add_heading(caption, level=3)
+            _add_image(doc, path, f"Figure: {caption}", width=Inches(6.5))
 
 
 def _write_methodology(doc):

@@ -116,7 +116,7 @@ _IDA_FIELDS = [
      "JIAF severity phase (1-5) from SDR/chuuk_severity.csv",
      "SDR severity assessment (OCHA/IOM)", "2026-04-22"),
     ("Region", "IDA All Data, Dashboard, Cross Tabulations, Satellite Comparison",
-     "Geographic region within Chuuk (e.g. Northwest, Faichuk, Namoneas)",
+     "Geographic region within Chuuk/Yap (e.g. Chuuk Lagoon, Northwest, Mortlocks, Yap - Lamotrek/Satawal)",
      "COD-AB FSM Admin Level 2 (OCHA)", "Static reference dataset"),
     ("Sub-group", "IDA All Data, Dashboard, Satellite Comparison",
      "Island sub-group classification within region",
@@ -135,6 +135,12 @@ _IDA_FIELDS = [
      "MIRA-aligned confidence tier: High, Indicative, or Low. "
      "Based on record count, data completeness, and cross-source agreement.",
      "Computed during analysis (MIRA methodology)", "Computed at analysis time"),
+    ("Affected Population (Central)", "Affected Population, GIS Export, Severity CSV",
+     "Estimated affected population per municipality using the Severity – Central "
+     "model (Phase 4=100%, Phase 3=80%, Phase 2=40%, Phase 1=10%). Pure "
+     "severity-proportional estimate without IDA floor adjustments.",
+     "Computed: severity phase fraction × municipal population (2024 est.)",
+     "Computed at analysis time"),
 ]
 
 _SAT_FIELDS = [

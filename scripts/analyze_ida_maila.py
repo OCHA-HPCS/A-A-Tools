@@ -19,6 +19,10 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
+_SHAREPOINT_DEFAULT = Path(
+    r"C:\Users\Hussain\OneDrive - United Nations\TCMaila-SLB-NeedsAssessment"
+)
+
 from ida_maila.core import (
     load_ida, aggregate_by_ward, compute_totals,
     OUT_PATH, download_latest, _IDA_DIR, BASE,
@@ -203,16 +207,32 @@ def main(offline=False, sharepoint_dir=None):
     ]
     moved = archive_previous(_IDA_DIR, keep)
     if moved:
-        print(f"  Archived {len(moved)} previous output(s) → archive/")
+        print(f"  Archived {len(moved)} previous output(s) -> archive/")
 
     # Copy outputs to SharePoint if requested
     if sharepoint_dir:
         sp = Path(sharepoint_dir)
         sp.mkdir(parents=True, exist_ok=True)
+
+        # Archive older files in SharePoint
+        sp_archive = sp / "archive"
+        sp_archive.mkdir(parents=True, exist_ok=True)
+        for prefix in ("IDA-Analysis-", "IDA-GIS-Export-",
+                       "Maila_SLB_IDA_Analysis_Report_"):
+            older = sorted(sp.glob(f"{prefix}*"), key=lambda f: f.stat().st_mtime)
+            if len(older) > 0:
+                for f in older:
+                    try:
+                        shutil.move(str(f), str(sp_archive / f.name))
+                        print(f"  Archived: {f.name}")
+                    except PermissionError:
+                        print(f"  Skipped (locked): {f.name}")
+
         for pattern in ("IDA-Analysis-Solomon-*.xlsx",
                         "IDA-GIS-Export-Solomon-*.xlsx",
                         "IDA-Analysis-Choiseul-*.xlsx",
-                        "IDA-Analysis-Western-*.xlsx"):
+                        "IDA-Analysis-Western-*.xlsx",
+                        "IDA-Analysis-Rennell-Bell-*.xlsx"):
             files = sorted(_IDA_DIR.glob(pattern))
             if files:
                 f = files[-1]
@@ -234,7 +254,11 @@ if __name__ == "__main__":
         description="Download + analyse IDA KoBo data for TC Maila")
     parser.add_argument("--offline", action="store_true",
                         help="Skip KoBO download; analyse latest local CSV")
-    parser.add_argument("--sharepoint", type=str, default=None,
+    parser.add_argument("--sharepoint", type=str,
+                        default=str(_SHAREPOINT_DEFAULT),
                         help="Path to SharePoint sync folder for output copies")
+    parser.add_argument("--no-sharepoint", action="store_true",
+                        help="Skip SharePoint copy")
     args = parser.parse_args()
-    main(offline=args.offline, sharepoint_dir=args.sharepoint)
+    sp = None if args.no_sharepoint else args.sharepoint
+    main(offline=args.offline, sharepoint_dir=sp)

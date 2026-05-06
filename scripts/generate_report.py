@@ -203,6 +203,41 @@ def main():
     print(f"  Island types: {len(analyses['by_island_type'].get('table', []))}")
     print(f"  Triangulation rows: {len(analyses['triangulation'])}")
 
+    # Affected population (Central scenario)
+    from ida.sheet_affected_pop import compute_affected_pop
+    # Build pcm-compatible dict for affected pop computation
+    _pcm_for_aff = {}
+    for row in severity_rows:
+        nm = row.get("adm2_name", "").strip().lower()
+        _pcm_for_aff[nm] = {
+            "pcode": row.get("adm2_pcode", ""),
+            "name": row.get("adm2_name", ""),
+            "phase": row.get("severity_phase", 1),
+            "pop24": row.get("population_2024_est", 0),
+            "pop23": row.get("population_2023_census", 0),
+            "region": row.get("region", ""),
+            "sub_group": row.get("sub_group", ""),
+            "main_outer": row.get("main_outer", ""),
+        }
+    # muni_agg needs h_min/h_maj/h_dst/hh/pop/disp keys
+    _muni_agg_for_aff = {}
+    for m, a in muni_agg.items():
+        _muni_agg_for_aff[m] = {
+            "h_min": a.get("h_minor", 0),
+            "h_maj": a.get("h_major", 0),
+            "h_dst": a.get("h_destroyed", 0),
+            "hh": a.get("hh", 0),
+            "pop": a.get("pop", 0),
+            "disp": a.get("disp_pop", 0),
+        }
+    aff_pop_results, aff_pop_total = compute_affected_pop(
+        _pcm_for_aff, _muni_agg_for_aff)
+    analyses["affected_pop"] = {
+        "results": aff_pop_results,
+        "total": aff_pop_total,
+    }
+    print(f"  Affected population (Central): {aff_pop_total:,}")
+
     # ── 4. Generate charts ──
     print(f"[4/7] Generating charts...")
     output_dir = BASE / "output" / event_slug

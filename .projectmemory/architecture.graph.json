@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-04-30T09:20:54.557Z",
+  "generatedAt": "2026-05-02T10:40:30.452Z",
   "projectName": "",
   "nodes": [
     {
@@ -20,8 +20,8 @@
         "compute_all_scenarios"
       ],
       "lineCount": 371,
-      "centrality": 0.07602339181286549,
-      "changeFrequency": 0
+      "centrality": 0.07065217391304347,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/affected_pop/export_docx.py",
@@ -43,8 +43,8 @@
         "export_docx"
       ],
       "lineCount": 595,
-      "centrality": 0.05847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.05434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/affected_pop/export_excel.py",
@@ -68,8 +68,8 @@
         "export_excel"
       ],
       "lineCount": 393,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/affected_pop/__init__.py",
@@ -79,7 +79,7 @@
       "exports": [],
       "lineCount": 0,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/affected_pop_analysis.py",
@@ -91,7 +91,7 @@
       ],
       "lineCount": 47,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/analyze_ida.py",
@@ -101,9 +101,9 @@
       "exports": [
         "main"
       ],
-      "lineCount": 326,
-      "centrality": 0.03508771929824561,
-      "changeFrequency": 0
+      "lineCount": 343,
+      "centrality": 0.03804347826086957,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/analyze_ida_maila.py",
@@ -113,9 +113,9 @@
       "exports": [
         "main"
       ],
-      "lineCount": 229,
+      "lineCount": 249,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/archive_outputs.py",
@@ -127,7 +127,7 @@
       ],
       "lineCount": 62,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/download_boundaries.py",
@@ -143,7 +143,7 @@
       ],
       "lineCount": 95,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/download_kobo.py",
@@ -171,7 +171,7 @@
       ],
       "lineCount": 527,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/download_kobo_fsm.py",
@@ -196,7 +196,7 @@
       ],
       "lineCount": 271,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/download_sdr.py",
@@ -221,7 +221,7 @@
       ],
       "lineCount": 239,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/export_docx.py",
@@ -260,7 +260,7 @@
       ],
       "lineCount": 725,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/export_excel.py",
@@ -290,7 +290,7 @@
       ],
       "lineCount": 312,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_chuuk_analysis_maps.py",
@@ -308,7 +308,7 @@
       ],
       "lineCount": 1093,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_chuuk_maps.py",
@@ -333,7 +333,7 @@
       ],
       "lineCount": 280,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_gis_field_definitions.py",
@@ -347,6 +347,25 @@
         "generate"
       ],
       "lineCount": 327,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/generate_maila_analysis_maps.py",
+      "filePath": "scripts/generate_maila_analysis_maps.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "BASE",
+        "map_severity_overview",
+        "map_severity_ward",
+        "map_ida_points",
+        "map_housing_damage",
+        "map_population_assessed",
+        "generate_all_maps",
+        "main"
+      ],
+      "lineCount": 610,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -376,6 +395,32 @@
       ],
       "lineCount": 270,
       "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/generate_maila_track_map.py",
+      "filePath": "scripts/generate_maila_track_map.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "BASE_DIR",
+        "BOUNDARY_DIR",
+        "SLB_ADM0",
+        "SLB_ADM1",
+        "SLB_ADM3",
+        "PNG_ADM0",
+        "PNG_ADM1",
+        "OUTPUT_DIR",
+        "TRACK_CSV",
+        "SS_COLORS",
+        "SS_LABELS",
+        "build_track_gdf",
+        "plot_regional_track",
+        "plot_affected_area_track",
+        "main"
+      ],
+      "lineCount": 334,
+      "centrality": 0,
       "changeFrequency": 0
     },
     {
@@ -387,9 +432,9 @@
         "BASE",
         "main"
       ],
-      "lineCount": 381,
+      "lineCount": 416,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_report_maila.py",
@@ -398,11 +443,12 @@
       "module": "scripts",
       "exports": [
         "BASE",
+        "SHAREPOINT_DEFAULT",
         "main"
       ],
-      "lineCount": 267,
+      "lineCount": 310,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_sinlaku_maps.py",
@@ -430,7 +476,7 @@
       ],
       "lineCount": 311,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/generate_sinlaku_track_map.py",
@@ -460,7 +506,7 @@
       ],
       "lineCount": 453,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/core.py",
@@ -498,6 +544,9 @@
         "PHASE_DEFINITIONS",
         "ALIASES",
         "VALID_STATES",
+        "OSM_BUILDINGS_PATH",
+        "TIERED_RATIO_LOW",
+        "TIERED_RATIO_HIGH",
         "si",
         "cell_val",
         "hdr_row",
@@ -509,12 +558,13 @@
         "load_ida",
         "load_pcodes",
         "load_all_pcodes",
+        "load_osm_building_counts",
         "match_pc",
         "apply_quality_flags"
       ],
-      "lineCount": 459,
-      "centrality": 0.05263157894736842,
-      "changeFrequency": 0
+      "lineCount": 488,
+      "centrality": 0.059782608695652176,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/corrections.py",
@@ -527,8 +577,8 @@
         "apply_corrections"
       ],
       "lineCount": 128,
-      "centrality": 0.023391812865497075,
-      "changeFrequency": 0
+      "centrality": 0.02717391304347826,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/dedup.py",
@@ -541,9 +591,9 @@
         "detect_cross_municipality_gps",
         "detect_duplicates"
       ],
-      "lineCount": 348,
-      "centrality": 0.023391812865497075,
-      "changeFrequency": 0
+      "lineCount": 410,
+      "centrality": 0.021739130434782608,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/satellite.py",
@@ -576,8 +626,8 @@
         "load_transport_damage"
       ],
       "lineCount": 386,
-      "centrality": 0.017543859649122806,
-      "changeFrequency": 0
+      "centrality": 0.016304347826086956,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/severity.py",
@@ -592,8 +642,24 @@
         "override_severity",
         "write_severity_csv"
       ],
-      "lineCount": 454,
-      "centrality": 0.017543859649122806,
+      "lineCount": 532,
+      "centrality": 0.021739130434782608,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/ida/sheet_affected_pop.py",
+      "filePath": "scripts/ida/sheet_affected_pop.py",
+      "language": "python",
+      "module": "scripts/ida",
+      "exports": [
+        "CENTRAL_FRACTIONS",
+        "HEADERS",
+        "compute_affected_pop",
+        "write",
+        "write_from_results"
+      ],
+      "lineCount": 116,
+      "centrality": 0.005434782608695652,
       "changeFrequency": 0
     },
     {
@@ -604,9 +670,9 @@
       "exports": [
         "write"
       ],
-      "lineCount": 62,
+      "lineCount": 92,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_coverage.py",
@@ -618,7 +684,7 @@
       ],
       "lineCount": 78,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_crosstab.py",
@@ -630,7 +696,7 @@
       ],
       "lineCount": 102,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_dashboard.py",
@@ -642,7 +708,7 @@
       ],
       "lineCount": 235,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_data_completeness.py",
@@ -657,8 +723,8 @@
         "write"
       ],
       "lineCount": 475,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_detail.py",
@@ -670,7 +736,7 @@
       ],
       "lineCount": 62,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_displacement.py",
@@ -682,7 +748,7 @@
       ],
       "lineCount": 54,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_field_definitions.py",
@@ -692,9 +758,9 @@
       "exports": [
         "write"
       ],
-      "lineCount": 654,
+      "lineCount": 660,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_food.py",
@@ -706,7 +772,7 @@
       ],
       "lineCount": 121,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_gis.py",
@@ -718,9 +784,9 @@
         "HEADERS",
         "write"
       ],
-      "lineCount": 730,
+      "lineCount": 751,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_health.py",
@@ -732,7 +798,7 @@
       ],
       "lineCount": 102,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_housing.py",
@@ -744,7 +810,7 @@
       ],
       "lineCount": 90,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_metadata.py",
@@ -756,7 +822,7 @@
       ],
       "lineCount": 431,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q10_environment.py",
@@ -768,7 +834,7 @@
       ],
       "lineCount": 131,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q11_security.py",
@@ -780,7 +846,7 @@
       ],
       "lineCount": 180,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q1_access.py",
@@ -792,7 +858,7 @@
       ],
       "lineCount": 199,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q2_comms.py",
@@ -804,7 +870,7 @@
       ],
       "lineCount": 188,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q3_demographics.py",
@@ -816,7 +882,7 @@
       ],
       "lineCount": 315,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q4_wash_detail.py",
@@ -831,7 +897,7 @@
       ],
       "lineCount": 263,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q5_infrastructure.py",
@@ -844,7 +910,7 @@
       ],
       "lineCount": 230,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q6_shelter.py",
@@ -856,7 +922,7 @@
       ],
       "lineCount": 154,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_q8_education.py",
@@ -868,7 +934,7 @@
       ],
       "lineCount": 179,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_quality.py",
@@ -880,7 +946,7 @@
       ],
       "lineCount": 104,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_satellite.py",
@@ -892,7 +958,7 @@
       ],
       "lineCount": 198,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_sat_all_data.py",
@@ -904,7 +970,7 @@
       ],
       "lineCount": 53,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_severity.py",
@@ -916,7 +982,7 @@
       ],
       "lineCount": 249,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_wash.py",
@@ -928,7 +994,7 @@
       ],
       "lineCount": 123,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_wfp_all_data.py",
@@ -940,7 +1006,7 @@
       ],
       "lineCount": 96,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/sheet_wfp_comparison.py",
@@ -952,7 +1018,7 @@
       ],
       "lineCount": 170,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida/__init__.py",
@@ -962,7 +1028,7 @@
       "exports": [],
       "lineCount": 0,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/core.py",
@@ -1030,8 +1096,8 @@
         "compute_totals"
       ],
       "lineCount": 1095,
-      "centrality": 0.04093567251461988,
-      "changeFrequency": 0
+      "centrality": 0.043478260869565216,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/dedup.py",
@@ -1042,8 +1108,8 @@
         "detect_duplicates"
       ],
       "lineCount": 216,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/quality.py",
@@ -1054,8 +1120,8 @@
         "apply_quality_flags"
       ],
       "lineCount": 111,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/severity.py",
@@ -1068,8 +1134,8 @@
         "compute_severity"
       ],
       "lineCount": 291,
-      "centrality": 0.029239766081871343,
-      "changeFrequency": 0
+      "centrality": 0.03260869565217391,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_all_data.py",
@@ -1082,7 +1148,7 @@
       ],
       "lineCount": 86,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_crosstab.py",
@@ -1094,7 +1160,7 @@
       ],
       "lineCount": 385,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_dashboard.py",
@@ -1106,7 +1172,7 @@
       ],
       "lineCount": 247,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_demographics.py",
@@ -1119,7 +1185,7 @@
       ],
       "lineCount": 152,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_education.py",
@@ -1131,7 +1197,7 @@
       ],
       "lineCount": 161,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_field_definitions.py",
@@ -1143,7 +1209,7 @@
       ],
       "lineCount": 339,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_food.py",
@@ -1155,7 +1221,7 @@
       ],
       "lineCount": 259,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_gis.py",
@@ -1168,7 +1234,7 @@
       ],
       "lineCount": 181,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_health.py",
@@ -1180,7 +1246,7 @@
       ],
       "lineCount": 160,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_infrastructure.py",
@@ -1192,7 +1258,7 @@
       ],
       "lineCount": 141,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_metadata.py",
@@ -1204,7 +1270,7 @@
       ],
       "lineCount": 303,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_protection.py",
@@ -1216,7 +1282,7 @@
       ],
       "lineCount": 81,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_province_dashboard.py",
@@ -1229,7 +1295,7 @@
       ],
       "lineCount": 471,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_quality.py",
@@ -1241,7 +1307,7 @@
       ],
       "lineCount": 209,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_relief.py",
@@ -1255,7 +1321,7 @@
       ],
       "lineCount": 173,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_severity.py",
@@ -1267,7 +1333,7 @@
       ],
       "lineCount": 242,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_shelter.py",
@@ -1279,7 +1345,7 @@
       ],
       "lineCount": 136,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/sheet_wash.py",
@@ -1291,7 +1357,7 @@
       ],
       "lineCount": 135,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/tracking.py",
@@ -1303,8 +1369,8 @@
         "record_run"
       ],
       "lineCount": 97,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/ida_maila/__init__.py",
@@ -1314,7 +1380,7 @@
       "exports": [],
       "lineCount": 0,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/improve_report.py",
@@ -1349,7 +1415,7 @@
       ],
       "lineCount": 656,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/init_db.py",
@@ -1370,7 +1436,7 @@
       ],
       "lineCount": 352,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/attribution.py",
@@ -1384,8 +1450,8 @@
         "add_footer"
       ],
       "lineCount": 85,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/basemap.py",
@@ -1403,8 +1469,8 @@
         "add_inset_map"
       ],
       "lineCount": 158,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/boundaries.py",
@@ -1421,8 +1487,8 @@
         "merge_severity"
       ],
       "lineCount": 113,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/core.py",
@@ -1463,8 +1529,8 @@
         "normalize_name"
       ],
       "lineCount": 102,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/labels.py",
@@ -1475,8 +1541,8 @@
         "add_labels"
       ],
       "lineCount": 93,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/legend.py",
@@ -1490,8 +1556,8 @@
         "sshs_legend"
       ],
       "lineCount": 54,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/mapping/__init__.py",
@@ -1500,6 +1566,69 @@
       "module": "scripts/mapping",
       "exports": [],
       "lineCount": 3,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/mapping_slb/boundaries.py",
+      "filePath": "scripts/mapping_slb/boundaries.py",
+      "language": "python",
+      "module": "scripts/mapping_slb",
+      "exports": [
+        "load_adm1",
+        "load_adm2",
+        "load_adm3",
+        "load_adm0",
+        "load_severity",
+        "merge_severity_to_provinces"
+      ],
+      "lineCount": 75,
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 0
+    },
+    {
+      "id": "scripts/mapping_slb/core.py",
+      "filePath": "scripts/mapping_slb/core.py",
+      "language": "python",
+      "module": "scripts/mapping_slb",
+      "exports": [
+        "PROJECT_ROOT",
+        "BOUNDARIES_DIR",
+        "ADM1_SHP",
+        "ADM2_SHP",
+        "ADM3_SHP",
+        "ADM0_SHP",
+        "EVENTS_DIR",
+        "SEVERITY_CSV",
+        "OUTPUT_ROOT",
+        "SEVERITY_COLORS",
+        "SEVERITY_LABELS",
+        "DPI",
+        "FIGSIZE_WIDE",
+        "FIGSIZE_PORTRAIT",
+        "OCEAN_COLOR",
+        "LAND_COLOR",
+        "BORDER_COLOR",
+        "LABEL_FONT_SIZE",
+        "TITLE_FONT_SIZE",
+        "TILES_LIGHT",
+        "TILES_OCEAN",
+        "TILES_SAT",
+        "TILES_TERRAIN",
+        "WARD_PROVINCE",
+        "get_province_for_ward"
+      ],
+      "lineCount": 75,
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 0
+    },
+    {
+      "id": "scripts/mapping_slb/__init__.py",
+      "filePath": "scripts/mapping_slb/__init__.py",
+      "language": "python",
+      "module": "scripts/mapping_slb",
+      "exports": [],
+      "lineCount": 0,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -1532,8 +1661,8 @@
         "main"
       ],
       "lineCount": 238,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/analysis_geographic.py",
@@ -1548,8 +1677,8 @@
         "build_triangulation_summary"
       ],
       "lineCount": 419,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/analysis_questionnaire.py",
@@ -1571,8 +1700,8 @@
         "analyze_q12_coping"
       ],
       "lineCount": 1018,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/analysis_sectoral.py",
@@ -1589,8 +1718,8 @@
         "build_pillar_heatmap"
       ],
       "lineCount": 455,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/charts.py",
@@ -1625,8 +1754,8 @@
         "chart_q_coping"
       ],
       "lineCount": 1065,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/core.py",
@@ -1669,8 +1798,8 @@
         "compute_data_collection_range"
       ],
       "lineCount": 461,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/export_report.py",
@@ -1688,9 +1817,9 @@
         "build_report",
         "export_pdf"
       ],
-      "lineCount": 1434,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "lineCount": 1579,
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report/__init__.py",
@@ -1700,7 +1829,7 @@
       "exports": [],
       "lineCount": 0,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/analysis_geographic.py",
@@ -1713,8 +1842,8 @@
         "build_ward_table"
       ],
       "lineCount": 223,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/analysis_sectoral.py",
@@ -1731,8 +1860,8 @@
         "build_pillar_heatmap"
       ],
       "lineCount": 511,
-      "centrality": 0.011695906432748537,
-      "changeFrequency": 0
+      "centrality": 0.010869565217391304,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/charts.py",
@@ -1749,11 +1878,14 @@
         "chart_health_casualties",
         "chart_pillar_heatmap",
         "chart_food_garden_damage",
-        "chart_infrastructure"
+        "chart_infrastructure",
+        "chart_population_by_ward",
+        "chart_records_timeline",
+        "chart_records_by_ward"
       ],
-      "lineCount": 351,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "lineCount": 507,
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/core.py",
@@ -1793,9 +1925,9 @@
         "aggregate_ida_by_ward",
         "compute_report_totals"
       ],
-      "lineCount": 486,
-      "centrality": 0.017543859649122806,
-      "changeFrequency": 0
+      "lineCount": 488,
+      "centrality": 0.016304347826086956,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/export_report.py",
@@ -1813,9 +1945,9 @@
         "build_report",
         "export_pdf"
       ],
-      "lineCount": 1030,
-      "centrality": 0.005847953216374269,
-      "changeFrequency": 0
+      "lineCount": 1322,
+      "centrality": 0.005434782608695652,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/report_maila/__init__.py",
@@ -1825,7 +1957,7 @@
       "exports": [],
       "lineCount": 0,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/review_sa.py",
@@ -1862,7 +1994,7 @@
       ],
       "lineCount": 699,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/schedule_daily.py",
@@ -1879,6 +2011,29 @@
         "main"
       ],
       "lineCount": 87,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/tests/test_ida_maila_consistency.py",
+      "filePath": "scripts/tests/test_ida_maila_consistency.py",
+      "language": "python",
+      "module": "scripts/tests",
+      "exports": [
+        "BASE",
+        "test_data_loads",
+        "test_required_fields",
+        "test_geographic_hierarchy",
+        "test_gps_bounds",
+        "test_population_consistency",
+        "test_housing_sums",
+        "test_severity_reproducible",
+        "test_no_orphaned_wards",
+        "test_dedup_consistency",
+        "test_ward_aggregation_matches",
+        "main"
+      ],
+      "lineCount": 253,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -1904,7 +2059,7 @@
       ],
       "lineCount": 369,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_apis.py",
@@ -1918,7 +2073,7 @@
       ],
       "lineCount": 7,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_centroids.py",
@@ -1935,7 +2090,7 @@
       ],
       "lineCount": 32,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_consistency.py",
@@ -1962,7 +2117,7 @@
       ],
       "lineCount": 536,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_copernicus.py",
@@ -1989,7 +2144,7 @@
       ],
       "lineCount": 109,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_data_accuracy.py",
@@ -2013,7 +2168,7 @@
       ],
       "lineCount": 284,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_data_completeness.py",
@@ -2034,7 +2189,7 @@
       ],
       "lineCount": 53,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_gis_metadata_mapping.py",
@@ -2052,7 +2207,7 @@
       ],
       "lineCount": 187,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_gps_bounds.py",
@@ -2078,7 +2233,7 @@
       ],
       "lineCount": 100,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_housing_scenarios.py",
@@ -2104,11 +2259,18 @@
         "test_all_municipalities_have_valid_phase",
         "test_municipality_count",
         "test_no_negative_values",
+        "test_tiered_severity_uses_osm_for_udot",
+        "test_tiered_severity_results_have_tiered_fields",
+        "test_tiered_plausible_ratio_uses_ida_denom",
+        "test_severity_uses_ida_population",
+        "test_onie_in_pcodes",
+        "test_onei_alias_resolves_to_onie",
+        "test_wonei_alias_resolves_to_onie",
         "main"
       ],
-      "lineCount": 354,
-      "centrality": 0.1111111111111111,
-      "changeFrequency": 0
+      "lineCount": 501,
+      "centrality": 0.10326086956521739,
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_ida_maila.py",
@@ -2137,7 +2299,7 @@
       ],
       "lineCount": 54,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_ida_module.py",
@@ -2168,7 +2330,7 @@
       ],
       "lineCount": 362,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_mapping.py",
@@ -2189,7 +2351,7 @@
       ],
       "lineCount": 317,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_new_sheets.py",
@@ -2218,7 +2380,7 @@
       ],
       "lineCount": 251,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_phase4_phase5.py",
@@ -2246,7 +2408,7 @@
       ],
       "lineCount": 55,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_report.py",
@@ -2262,7 +2424,7 @@
       ],
       "lineCount": 101,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_report_accuracy.py",
@@ -2296,7 +2458,7 @@
       ],
       "lineCount": 686,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/test_report_sinlaku.py",
@@ -2332,7 +2494,7 @@
       ],
       "lineCount": 281,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/update_severity_from_sdr.py",
@@ -2346,7 +2508,7 @@
       ],
       "lineCount": 81,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_add_source_type.py",
@@ -2364,7 +2526,7 @@
       ],
       "lineCount": 95,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_affected_pop_analysis.py",
@@ -2385,6 +2547,37 @@
         "total_weighted"
       ],
       "lineCount": 3,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/_analyze_hh_denominator.py",
+      "filePath": "scripts/_analyze_hh_denominator.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "phase",
+        "PHASE_LABELS",
+        "main"
+      ],
+      "lineCount": 107,
+      "centrality": 0,
+      "changeFrequency": 0
+    },
+    {
+      "id": "scripts/_build_maila_track.py",
+      "filePath": "scripts/_build_maila_track.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "BASE",
+        "TRACK_DIR",
+        "RAW_FILE",
+        "OUT_CSV",
+        "wind_kt_to_category",
+        "main"
+      ],
+      "lineCount": 80,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -2419,7 +2612,7 @@
       ],
       "lineCount": 1,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_copernicus.py",
@@ -2440,7 +2633,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_data_accuracy.py",
@@ -2455,7 +2648,7 @@
       ],
       "lineCount": 137,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_displaced_floor.py",
@@ -2465,7 +2658,7 @@
       "exports": [],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_docx.py",
@@ -2481,7 +2674,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_housing_data.py",
@@ -2506,7 +2699,7 @@
       ],
       "lineCount": 5,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_ida_data.py",
@@ -2525,7 +2718,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_ida_dates.py",
@@ -2547,7 +2740,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_obs.py",
@@ -2564,7 +2757,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_check_pcodes.py",
@@ -2577,7 +2770,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_clean_unicode.py",
@@ -2592,7 +2785,7 @@
       ],
       "lineCount": 2,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_compare_housing_baselines.py",
@@ -2606,7 +2799,7 @@
       ],
       "lineCount": 123,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_compare_kobo_downloads.py",
@@ -2634,7 +2827,7 @@
       ],
       "lineCount": 15,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_compute_island_distances.py",
@@ -2658,7 +2851,7 @@
       ],
       "lineCount": 26,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_copernicus_analysis.py",
@@ -2687,7 +2880,7 @@
       ],
       "lineCount": 2,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_diag_housing.py",
@@ -2705,7 +2898,7 @@
       ],
       "lineCount": 6,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_diag_province_data.py",
@@ -2718,7 +2911,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_diag_western_fields.py",
@@ -2732,7 +2925,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_estimate_fuel_costs.py",
@@ -2759,7 +2952,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_examine_ppkx_layers.py",
@@ -2777,7 +2970,7 @@
       ],
       "lineCount": 2,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_explore_chuuk.py",
@@ -2790,7 +2983,7 @@
       ],
       "lineCount": 1,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_explore_ppkx.py",
@@ -2803,7 +2996,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_export_housing_scenarios.py",
@@ -2825,7 +3018,7 @@
       ],
       "lineCount": 674,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_extract_chuuk_severity.py",
@@ -2837,7 +3030,7 @@
       ],
       "lineCount": 1,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_extract_ida_excel.py",
@@ -2855,7 +3048,7 @@
       ],
       "lineCount": 2,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_fix_citations.py",
@@ -2870,7 +3063,7 @@
       ],
       "lineCount": 102,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_fix_encoding.py",
@@ -2890,7 +3083,7 @@
       ],
       "lineCount": 2,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_fuel_cost_analysis.py",
@@ -3024,7 +3217,7 @@
       ],
       "lineCount": 923,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_gen_centroids.py",
@@ -3038,7 +3231,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_get_test_values.py",
@@ -3058,7 +3251,7 @@
       ],
       "lineCount": 4,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_get_totals.py",
@@ -3077,7 +3270,7 @@
       ],
       "lineCount": 6,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_key_findings.py",
@@ -3109,7 +3302,7 @@
       ],
       "lineCount": 5,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_map_coverage.py",
@@ -3136,6 +3329,21 @@
       ],
       "lineCount": 9,
       "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/_recompute_centroids.py",
+      "filePath": "scripts/_recompute_centroids.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "BASE",
+        "SHP_PATH",
+        "CSV_PATH",
+        "main"
+      ],
+      "lineCount": 89,
+      "centrality": 0,
       "changeFrequency": 0
     },
     {
@@ -3160,7 +3368,7 @@
       ],
       "lineCount": 30,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_restore_dual_population.py",
@@ -3176,7 +3384,7 @@
       ],
       "lineCount": 155,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_scan_housing_data.py",
@@ -3199,6 +3407,40 @@
       ],
       "lineCount": 18,
       "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/_scenario_analysis.py",
+      "filePath": "scripts/_scenario_analysis.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "build_muni_agg",
+        "run_scenario",
+        "print_scenario",
+        "fracs_a",
+        "fracs_b",
+        "fracs_c",
+        "fracs_d",
+        "fracs_e",
+        "fracs_f",
+        "fracs_g",
+        "fracs_h",
+        "fracs_i",
+        "fracs_j",
+        "fracs_k",
+        "fracs_l",
+        "fracs_m",
+        "fracs_n",
+        "fracs_o",
+        "run_capped_floor",
+        "fracs_p",
+        "fracs_q",
+        "fracs_r",
+        "scenarios"
+      ],
+      "lineCount": 223,
+      "centrality": 0,
       "changeFrequency": 0
     },
     {
@@ -3219,7 +3461,7 @@
       ],
       "lineCount": 10,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_status_breakdown.py",
@@ -3246,7 +3488,7 @@
       ],
       "lineCount": 18,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_update_distances.py",
@@ -3276,7 +3518,7 @@
       ],
       "lineCount": 24,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_update_mapaction_distances.py",
@@ -3295,7 +3537,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_update_population_baseline.py",
@@ -3312,7 +3554,7 @@
       ],
       "lineCount": 108,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_update_severity_ida.py",
@@ -3328,7 +3570,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     },
     {
       "id": "scripts/_update_severity_ida_sdr.py",
@@ -3343,6 +3585,35 @@
         "main"
       ],
       "lineCount": 163,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/_validate_outputs.py",
+      "filePath": "scripts/_validate_outputs.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "ROOT",
+        "EVENT_DIR",
+        "SEV_DIR",
+        "sev_csv",
+        "gis_xlsx",
+        "ida_xlsx",
+        "sev_data",
+        "wb_gis",
+        "ws_gis",
+        "gis_headers",
+        "gis_data",
+        "wb_ida",
+        "ws_aff",
+        "aff_headers",
+        "aff_data",
+        "errors",
+        "onei_pcodes",
+        "yap_pcodes"
+      ],
+      "lineCount": 8,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -3363,6 +3634,19 @@
         "corrections"
       ],
       "lineCount": 24,
+      "centrality": 0,
+      "changeFrequency": 1
+    },
+    {
+      "id": "scripts/_verify_fresh.py",
+      "filePath": "scripts/_verify_fresh.py",
+      "language": "python",
+      "module": "scripts",
+      "exports": [
+        "recs",
+        "sinlaku"
+      ],
+      "lineCount": 3,
       "centrality": 0,
       "changeFrequency": 0
     },
@@ -3385,7 +3669,7 @@
       ],
       "lineCount": 3,
       "centrality": 0,
-      "changeFrequency": 0
+      "changeFrequency": 1
     }
   ],
   "edges": [
@@ -3437,7 +3721,8 @@
         "add_pie",
         "add_bar",
         "add_table",
-        "apply_quality_flags"
+        "apply_quality_flags",
+        "load_osm_building_counts"
       ],
       "kind": "static",
       "weight": 1
@@ -3684,6 +3969,37 @@
       "weight": 1
     },
     {
+      "source": "scripts/generate_maila_analysis_maps.py",
+      "target": "scripts/mapping_slb/core.py",
+      "symbols": [
+        "SEVERITY_COLORS",
+        "SEVERITY_LABELS",
+        "DPI",
+        "OUTPUT_ROOT",
+        "FIGSIZE_WIDE",
+        "OCEAN_COLOR",
+        "BORDER_COLOR",
+        "TITLE_FONT_SIZE",
+        "TILES_LIGHT",
+        "TILES_OCEAN",
+        "TILES_SAT"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/generate_maila_analysis_maps.py",
+      "target": "scripts/mapping_slb/boundaries.py",
+      "symbols": [
+        "load_adm1",
+        "load_adm0",
+        "load_severity",
+        "merge_severity_to_provinces"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
       "source": "scripts/generate_report.py",
       "target": "scripts/report/core.py",
       "symbols": [
@@ -3845,7 +4161,10 @@
         "chart_health_casualties",
         "chart_pillar_heatmap",
         "chart_food_garden_damage",
-        "chart_infrastructure"
+        "chart_infrastructure",
+        "chart_population_by_ward",
+        "chart_records_timeline",
+        "chart_records_by_ward"
       ],
       "kind": "static",
       "weight": 1
@@ -3947,6 +4266,44 @@
       "source": "scripts/schedule_daily.py",
       "target": "scripts/test_housing_scenarios.py",
       "symbols": [],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/tests/test_ida_maila_consistency.py",
+      "target": "scripts/ida_maila/core.py",
+      "symbols": [
+        "load_ida",
+        "aggregate_by_ward",
+        "compute_totals"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/tests/test_ida_maila_consistency.py",
+      "target": "scripts/ida_maila/quality.py",
+      "symbols": [
+        "apply_quality_flags"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/tests/test_ida_maila_consistency.py",
+      "target": "scripts/ida_maila/dedup.py",
+      "symbols": [
+        "detect_duplicates"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/tests/test_ida_maila_consistency.py",
+      "target": "scripts/ida_maila/severity.py",
+      "symbols": [
+        "compute_severity"
+      ],
       "kind": "static",
       "weight": 1
     },
@@ -4073,7 +4430,10 @@
         "load_ida",
         "si",
         "load_pcodes",
-        "match_pc"
+        "match_pc",
+        "load_osm_building_counts",
+        "TIERED_RATIO_LOW",
+        "TIERED_RATIO_HIGH"
       ],
       "kind": "static",
       "weight": 1
@@ -4084,6 +4444,15 @@
       "symbols": [
         "load_corrections",
         "apply_corrections"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/test_housing_scenarios.py",
+      "target": "scripts/ida/severity.py",
+      "symbols": [
+        "compute_severity"
       ],
       "kind": "static",
       "weight": 1
@@ -4404,6 +4773,27 @@
       "weight": 1
     },
     {
+      "source": "scripts/_analyze_hh_denominator.py",
+      "target": "scripts/ida/core.py",
+      "symbols": [
+        "load_ida",
+        "si",
+        "load_pcodes",
+        "match_pc"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/_analyze_hh_denominator.py",
+      "target": "scripts/ida/corrections.py",
+      "symbols": [
+        "apply_corrections"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
       "source": "scripts/_check_displaced_floor.py",
       "target": "scripts/test_housing_scenarios.py",
       "symbols": [],
@@ -4686,11 +5076,42 @@
       "symbols": [],
       "kind": "static",
       "weight": 1
+    },
+    {
+      "source": "scripts/_scenario_analysis.py",
+      "target": "scripts/ida/sheet_affected_pop.py",
+      "symbols": [
+        "compute_affected_pop",
+        "CENTRAL_FRACTIONS"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/_scenario_analysis.py",
+      "target": "scripts/analyze_ida.py",
+      "symbols": [
+        "load_ida",
+        "load_pcodes",
+        "match_pc",
+        "si"
+      ],
+      "kind": "static",
+      "weight": 1
+    },
+    {
+      "source": "scripts/_verify_fresh.py",
+      "target": "scripts/ida/core.py",
+      "symbols": [
+        "load_ida"
+      ],
+      "kind": "static",
+      "weight": 1
     }
   ],
   "metrics": {
-    "totalFiles": 172,
-    "totalEdges": 115,
+    "totalFiles": 185,
+    "totalEdges": 127,
     "circularDependencies": [],
     "layerViolations": [],
     "communities": {
@@ -4702,11 +5123,19 @@
         "scripts/download_sdr.py",
         "scripts/export_docx.py",
         "scripts/generate_gis_field_definitions.py",
+        "scripts/generate_report_maila.py",
         "scripts/improve_report.py",
+        "scripts/report_maila/analysis_geographic.py",
+        "scripts/report_maila/analysis_sectoral.py",
+        "scripts/report_maila/charts.py",
+        "scripts/report_maila/core.py",
+        "scripts/report_maila/export_report.py",
         "scripts/review_sa.py",
+        "scripts/test_report_accuracy.py",
         "scripts/_affected_pop_analysis.py",
         "scripts/_check_displaced_floor.py",
         "scripts/_check_docx.py",
+        "scripts/_diag_housing.py",
         "scripts/_extract_chuuk_severity.py",
         "scripts/_fix_citations.py",
         "scripts/_fix_encoding.py",
@@ -4722,6 +5151,7 @@
         "scripts/ida/dedup.py",
         "scripts/ida/satellite.py",
         "scripts/ida/severity.py",
+        "scripts/ida/sheet_affected_pop.py",
         "scripts/ida/sheet_data_completeness.py",
         "scripts/test_analyze_ida.py",
         "scripts/test_centroids.py",
@@ -4730,11 +5160,14 @@
         "scripts/test_ida_module.py",
         "scripts/test_new_sheets.py",
         "scripts/test_phase4_phase5.py",
+        "scripts/_analyze_hh_denominator.py",
         "scripts/_compare_housing_baselines.py",
         "scripts/_export_housing_scenarios.py",
         "scripts/_get_test_values.py",
         "scripts/_get_totals.py",
-        "scripts/_map_coverage.py"
+        "scripts/_map_coverage.py",
+        "scripts/_scenario_analysis.py",
+        "scripts/_verify_fresh.py"
       ],
       "scripts_3": [
         "scripts/analyze_ida_maila.py",
@@ -4743,9 +5176,9 @@
         "scripts/ida_maila/quality.py",
         "scripts/ida_maila/severity.py",
         "scripts/ida_maila/tracking.py",
+        "scripts/tests/test_ida_maila_consistency.py",
         "scripts/test_data_accuracy.py",
         "scripts/test_ida_maila.py",
-        "scripts/test_report_accuracy.py",
         "scripts/_diag_province_data.py",
         "scripts/_diag_western_fields.py",
         "scripts/_key_findings.py"
@@ -4786,9 +5219,17 @@
         "scripts/generate_chuuk_maps.py"
       ],
       "scripts_9": [
-        "scripts/generate_maila_maps.py"
+        "scripts/generate_maila_analysis_maps.py",
+        "scripts/mapping_slb/boundaries.py",
+        "scripts/mapping_slb/core.py"
       ],
       "scripts_10": [
+        "scripts/generate_maila_maps.py"
+      ],
+      "scripts_11": [
+        "scripts/generate_maila_track_map.py"
+      ],
+      "scripts_12": [
         "scripts/generate_report.py",
         "scripts/report/analysis_geographic.py",
         "scripts/report/analysis_questionnaire.py",
@@ -4797,19 +5238,10 @@
         "scripts/report/core.py",
         "scripts/report/export_report.py"
       ],
-      "scripts_11": [
-        "scripts/generate_report_maila.py",
-        "scripts/report_maila/analysis_geographic.py",
-        "scripts/report_maila/analysis_sectoral.py",
-        "scripts/report_maila/charts.py",
-        "scripts/report_maila/core.py",
-        "scripts/report_maila/export_report.py",
-        "scripts/_diag_housing.py"
-      ],
-      "scripts_12": [
+      "scripts_13": [
         "scripts/generate_sinlaku_maps.py"
       ],
-      "scripts_13": [
+      "scripts_14": [
         "scripts/generate_sinlaku_track_map.py"
       ],
       "scripts/ida": [
@@ -4956,113 +5388,125 @@
       "scripts/mapping": [
         "scripts/mapping/__init__.py"
       ],
+      "scripts/mapping_slb": [
+        "scripts/mapping_slb/__init__.py"
+      ],
       "scripts/report": [
         "scripts/report/__init__.py"
       ],
       "scripts/report_maila": [
         "scripts/report_maila/__init__.py"
       ],
-      "scripts_14": [
+      "scripts_15": [
         "scripts/test_consistency.py"
       ],
-      "scripts_15": [
+      "scripts_16": [
         "scripts/test_gps_bounds.py"
       ],
-      "scripts_16": [
+      "scripts_17": [
         "scripts/test_report.py"
       ],
-      "scripts_17": [
+      "scripts_18": [
         "scripts/test_report_sinlaku.py"
       ],
-      "scripts_18": [
+      "scripts_19": [
         "scripts/update_severity_from_sdr.py"
       ],
-      "scripts_19": [
+      "scripts_20": [
         "scripts/_add_source_type.py"
       ],
-      "scripts_20": [
-        "scripts/_check_chuuk_coverage.py"
-      ],
       "scripts_21": [
-        "scripts/_check_copernicus.py"
+        "scripts/_build_maila_track.py"
       ],
       "scripts_22": [
-        "scripts/_check_data_accuracy.py"
+        "scripts/_check_chuuk_coverage.py"
       ],
       "scripts_23": [
-        "scripts/_check_housing_data.py"
+        "scripts/_check_copernicus.py"
       ],
       "scripts_24": [
-        "scripts/_check_ida_data.py"
+        "scripts/_check_data_accuracy.py"
       ],
       "scripts_25": [
-        "scripts/_check_ida_dates.py"
+        "scripts/_check_housing_data.py"
       ],
       "scripts_26": [
-        "scripts/_check_obs.py"
+        "scripts/_check_ida_data.py"
       ],
       "scripts_27": [
-        "scripts/_clean_unicode.py"
+        "scripts/_check_ida_dates.py"
       ],
       "scripts_28": [
-        "scripts/_compare_kobo_downloads.py"
+        "scripts/_check_obs.py"
       ],
       "scripts_29": [
-        "scripts/_copernicus_analysis.py"
+        "scripts/_clean_unicode.py"
       ],
       "scripts_30": [
-        "scripts/_estimate_fuel_costs.py"
+        "scripts/_compare_kobo_downloads.py"
       ],
       "scripts_31": [
-        "scripts/_examine_ppkx_layers.py"
+        "scripts/_copernicus_analysis.py"
       ],
       "scripts_32": [
-        "scripts/_explore_chuuk.py"
+        "scripts/_estimate_fuel_costs.py"
       ],
       "scripts_33": [
-        "scripts/_extract_ida_excel.py"
+        "scripts/_examine_ppkx_layers.py"
       ],
       "scripts_34": [
-        "scripts/_gen_centroids.py"
+        "scripts/_explore_chuuk.py"
       ],
       "scripts_35": [
-        "scripts/_regional_crosstab.py"
+        "scripts/_extract_ida_excel.py"
       ],
       "scripts_36": [
-        "scripts/_restore_dual_population.py"
+        "scripts/_gen_centroids.py"
       ],
       "scripts_37": [
-        "scripts/_spot_check.py"
+        "scripts/_recompute_centroids.py"
       ],
       "scripts_38": [
-        "scripts/_status_breakdown.py"
+        "scripts/_regional_crosstab.py"
       ],
       "scripts_39": [
-        "scripts/_update_distances.py"
+        "scripts/_restore_dual_population.py"
       ],
       "scripts_40": [
-        "scripts/_update_mapaction_distances.py"
+        "scripts/_spot_check.py"
       ],
       "scripts_41": [
-        "scripts/_update_population_baseline.py"
+        "scripts/_status_breakdown.py"
       ],
       "scripts_42": [
-        "scripts/_update_severity_ida.py"
+        "scripts/_update_distances.py"
       ],
       "scripts_43": [
-        "scripts/_update_severity_ida_sdr.py"
+        "scripts/_update_mapaction_distances.py"
       ],
       "scripts_44": [
-        "scripts/_verify_distances.py"
+        "scripts/_update_population_baseline.py"
       ],
       "scripts_45": [
+        "scripts/_update_severity_ida.py"
+      ],
+      "scripts_46": [
+        "scripts/_update_severity_ida_sdr.py"
+      ],
+      "scripts_47": [
+        "scripts/_validate_outputs.py"
+      ],
+      "scripts_48": [
+        "scripts/_verify_distances.py"
+      ],
+      "scripts_49": [
         "scripts/_verify_yap.py"
       ]
     },
-    "avgCentrality": 0.003909968720250238,
+    "avgCentrality": 0.0037309048178613413,
     "maxCentrality": {
       "node": "scripts/test_housing_scenarios.py",
-      "value": 0.1111111111111111
+      "value": 0.10326086956521739
     }
   }
 }

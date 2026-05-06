@@ -7,7 +7,7 @@
 - Interface stability: 0.0
 
 ## Hub Modules (high coupling — refactor carefully)
-- scripts/test_housing_scenarios.py (centrality: 0.001)
+- scripts/test_housing_scenarios.py (centrality: 0.002)
 - scripts/analyze_ida.py (centrality: 0.001)
 - scripts/process_copernicus.py (centrality: 0.000)
 - scripts/report/core.py (centrality: 0.000)

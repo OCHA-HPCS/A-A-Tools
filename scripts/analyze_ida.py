@@ -3,9 +3,14 @@
 Thin orchestrator that loads data, computes severity, and delegates
 sheet creation to the ``ida`` package modules.
 
+Usage:
+    python scripts/analyze_ida.py              # Use KoBo raw data (existing)
+    python scripts/analyze_ida.py --official   # Use DECEM/IOM validated data
+
 Output: data/events/sinlaku-fsm/needs-assessment/IDA_Analysis.xlsx
 """
 
+import sys
 from collections import Counter, defaultdict
 
 from openpyxl import Workbook
@@ -15,6 +20,7 @@ from ida.core import (                                          # noqa: F401
     si, cell_val, load_ida, load_pcodes, load_all_pcodes, match_pc,
     ALIASES, C, IDA_PATH, SEV_PATH, OUT_PATH, VALID_STATES,
     hdr_row, auto_w, add_pie, add_bar, add_table, apply_quality_flags,
+    load_osm_building_counts,
 )
 from ida.severity import (
     compute_severity, compute_satellite_severity,
@@ -35,6 +41,7 @@ from ida import (                                               # noqa: F401
 )
 from ida import sheet_wfp_all_data, sheet_wfp_comparison
 from ida import sheet_data_completeness
+from ida import sheet_affected_pop
 from ida import (                                               # noqa: F401
     sheet_q1_access, sheet_q2_comms, sheet_q3_demographics,
     sheet_q4_wash_detail, sheet_q5_infrastructure, sheet_q6_shelter,
@@ -46,21 +53,41 @@ from ida.satellite import (
     load_wfp_csv, spatial_join_wfp_adm2, aggregate_wfp_by_municipality,
     build_tri_comparison, load_observed_areas, load_transport_damage,
 )
+from ida.official_data import load_official_ida, aggregate_official, get_official_summary
 
 
 def main():
+    use_official = "--official" in sys.argv
+
+    if use_official:
+        print("="*60)
+        print("MODE: Official DECEM/IOM IDA (validated SPREP release)")
+        print("="*60)
+        summary = get_official_summary()
+        print(f"  Source: {summary['source']}")
+        print(f"  Municipalities: {summary['municipalities_assessed']}")
+        print(f"  Population: {summary['total_population_assessed']:,}")
+        print(f"  Houses assessed: {summary['total_houses_assessed']:,}")
+        print(f"  Houses damaged: {summary['total_houses_damaged']:,} "
+              f"({summary['housing_damage_rate']}%)")
+        print(f"  Displaced: {summary['total_displaced']:,}")
+        print(f"  Dead: {summary['total_dead']} | Injured: {summary['total_injured']}"
+              f" | Missing: {summary['total_missing']} | Sick: {summary['total_sick']:,}")
+        print()
+
     print("Loading IDA data...")
     recs = load_ida()
     print(f"  {len(recs)} total valid records")
 
-    # Apply post-Kobo corrections (IOM validated field edits)
-    corr_results = apply_corrections(recs)
-    if corr_results:
-        print(f"  Post-Kobo corrections applied: {len(corr_results)}")
-        for cr in corr_results:
-            print(f"    {cr['id']}: {cr['status']} "
-                  f"({cr.get('records_affected', 0)} records, "
-                  f"{cr.get('fields_updated', [])})")
+    # Post-Kobo corrections DISABLED (2026-05-01): Fresh KoBo data
+    # (IDA_FSM_2026-05-01-11-08-59.csv) already includes Udot + Nema fixes.
+    # corr_results = apply_corrections(recs)
+    # if corr_results:
+    #     print(f"  Post-Kobo corrections applied: {len(corr_results)}")
+    #     for cr in corr_results:
+    #         print(f"    {cr['id']}: {cr['status']} "
+    #               f"({cr.get('records_affected', 0)} records, "
+    #               f"{cr.get('fields_updated', [])})")
 
     pcm = load_pcodes()
     all_pcm = load_all_pcodes()
@@ -167,7 +194,11 @@ def main():
             muni_agg[m]["main_outer"] = x.get("main_outer", "")
 
     # Severity derivation (deduplicated, cross-check only — does not modify SDR).
-    _, sev_results = compute_severity(deduped)
+    # Policy (2026-05-01): Use IDA population + Tiered % Damage (IDA/OSM ratio).
+    osm_counts = load_osm_building_counts()
+    if osm_counts:
+        print(f"  OSM building counts loaded: {len(osm_counts)} municipalities")
+    _, sev_results = compute_severity(deduped, osm_counts=osm_counts)
 
     # Copernicus satellite data (if available)
     sat_rows = load_builtup_csv()
@@ -236,7 +267,10 @@ def main():
             sr["derived"] = merged[key]["phase"]
 
     # Persist to severity CSV
-    write_severity_csv(pcm, merged)
+    # (Affected pop computed here so it can be included in severity CSV)
+    from ida.sheet_affected_pop import compute_affected_pop
+    aff_pop_results, aff_pop_total = compute_affected_pop(pcm, muni_agg)
+    write_severity_csv(pcm, merged, affected_pop_data=aff_pop_results)
 
     # Report merge summary
     tier_counts = {"IDA": 0, "Satellite": 0, "SDR": 0}
@@ -261,13 +295,19 @@ def main():
     sheet_detail.write(wb, sinlaku)
     covered = sheet_coverage.write(wb, sinlaku, pcm)
     sheet_quality.write(wb, sinlaku)
+
+    # Severity & Affected Population (key analytical outputs — placed early)
+    sheet_severity.write(wb, sev_results, pcm)
+    sheet_affected_pop.write_from_results(wb, aff_pop_results, aff_pop_total)
+    print(f"  Affected population (Central): {aff_pop_total:,}")
+
+    # Sectoral analysis sheets
     sheet_housing.write(wb, sinlaku, pcm, totals)
     sheet_wash.write(wb, sinlaku, pcm)
     sheet_food.write(wb, sinlaku, pcm)
     sheet_displacement.write(wb, sinlaku, pcm)
     sheet_health.write(wb, sinlaku, pcm)
     sheet_crosstab.write(wb, sinlaku, pcm, muni_agg, sev_results)
-    sheet_severity.write(wb, sev_results, pcm)
     sheet_metadata.write(wb, sinlaku, pcm, covered)
     if comparison:
         sheet_satellite.write(wb, comparison, sat_summary,
@@ -304,7 +344,8 @@ def main():
 
     # Standalone GIS/PowerBI export
     gis_path = sheet_gis.write(sinlaku, pcm, muni_agg, sev_results,
-                               cop_agg=sat_agg, wfp_agg=wfp_agg)
+                               cop_agg=sat_agg, wfp_agg=wfp_agg,
+                               affected_pop_data=aff_pop_results)
     print(f"  GIS Export: {gis_path}")
 
     # Static-name copy (no timestamp) for stable references

@@ -22,6 +22,10 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE / "scripts"))
 
+SHAREPOINT_DEFAULT = Path(
+    r"C:\Users\Hussain\OneDrive - United Nations\TCMaila-SLB-NeedsAssessment"
+)
+
 from report_maila.core import (
     load_event_config, load_ida_data, load_sdr_context,
     build_severity_rows, build_collection_summary,
@@ -41,6 +45,7 @@ from report_maila.charts import (
     chart_pillar_comparison, chart_housing_stacked, chart_housing_pie,
     chart_health_casualties, chart_pillar_heatmap,
     chart_food_garden_damage, chart_infrastructure,
+    chart_population_by_ward, chart_records_timeline, chart_records_by_ward,
 )
 from report_maila.export_report import build_report, export_pdf
 
@@ -86,6 +91,21 @@ def _agg_chart_health_by_province(table):
         "injured": [groups[k]["injured"] for k in labels],
         "missing": [groups[k]["missing"] for k in labels],
     }
+
+
+def _archive_older_files(sp_folder: Path, archive_folder: Path, prefix: str):
+    """Move older files matching prefix to archive, keeping only the latest."""
+    import shutil
+    matches = sorted(sp_folder.glob(f"{prefix}*"), key=lambda f: f.stat().st_mtime)
+    if len(matches) > 1:
+        # Keep the most recent, archive the rest
+        for f in matches[:-1]:
+            dest = archive_folder / f.name
+            try:
+                shutil.move(str(f), str(dest))
+                print(f"  Archived: {f.name}")
+            except PermissionError:
+                print(f"  Skipped (locked): {f.name}")
 
 
 def main():
@@ -195,11 +215,26 @@ def main():
     charts["pillar_heatmap"] = chart_pillar_heatmap(
         analyses["pillar_heatmap"], output_dir)
 
+    # New charts: population, timeline, records by ward
+    charts["population_by_ward"] = chart_population_by_ward(
+        severity_rows, output_dir)
+    charts["records_timeline"] = chart_records_timeline(recs, output_dir)
+    charts["records_by_ward"] = chart_records_by_ward(severity_rows, output_dir)
+
     chart_count = sum(1 for v in charts.values() if v)
     print(f"  Generated {chart_count} charts")
 
+    # ── 4b. Generate maps ──
+    print(f"[4b/7] Generating maps...")
+    try:
+        from generate_maila_analysis_maps import generate_all_maps
+        map_paths = generate_all_maps()
+    except Exception as exc:
+        print(f"  Map generation failed ({exc}); continuing without maps")
+        map_paths = {}
+
     # ── 5. Build DOCX ──
-    print(f"[5/6] Building DOCX report...")
+    print(f"[5/7] Building DOCX report...")
     report_dir = output_dir / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     docx_path = report_dir / f"Maila_SLB_IDA_Analysis_Report_{TIMESTAMP}.docx"
@@ -212,28 +247,36 @@ def main():
         sdr_context=sdr_context,
         output_path=docx_path,
         collection_summary=collection_summary,
+        map_paths=map_paths,
     )
     print(f"  DOCX: {docx_path}")
 
     # ── 6. PDF (optional) ──
+    pdf_path = None
     if args.pdf:
-        print(f"[6/6] Converting to PDF...")
+        print(f"[6/7] Converting to PDF...")
         pdf_path = export_pdf(docx_path)
         if pdf_path:
             print(f"  PDF: {pdf_path}")
         else:
             print(f"  PDF conversion skipped (no converter available)")
     else:
-        print(f"[6/6] PDF generation skipped (use --pdf to enable)")
+        print(f"[6/7] PDF generation skipped (use --pdf to enable)")
 
     # ── Export severity CSV ──
     _export_severity_csv(severity_rows, output_dir)
 
     # ── Copy to SharePoint ──
-    if args.sharepoint:
+    sp = Path(args.sharepoint) if args.sharepoint else SHAREPOINT_DEFAULT
+    if sp and sp.exists():
         import shutil
-        sp = Path(args.sharepoint)
-        sp.mkdir(parents=True, exist_ok=True)
+        archive = sp / "archive"
+        archive.mkdir(parents=True, exist_ok=True)
+
+        # Archive older report versions only (Excel/GIS handled by analyze_ida_maila)
+        _archive_older_files(sp, archive, "Maila_SLB_IDA_Analysis_Report_")
+
+        # Copy new report
         shutil.copy2(docx_path, sp / docx_path.name)
         print(f"  Copied to SharePoint: {docx_path.name}")
         if args.pdf and pdf_path:

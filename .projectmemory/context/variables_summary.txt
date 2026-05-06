@@ -1,6 +1,6 @@
 # Interface & Variable Summary
 
-## Exported Functions (516)
+## Exported Functions (568)
 
 - **load_severity_data** (scripts/affected_pop/core.py): load_severity_data(sev_path)
 - **load_housing_damage_data** (scripts/affected_pop/core.py): load_housing_damage_data(ida_path)
@@ -32,7 +32,7 @@
 - **fetch_reports** (scripts/download_sdr.py): fetch_reports(disaster_id, limit)
 - **sanitize_filename** (scripts/download_sdr.py): sanitize_filename(name, max_len)
 - **territory_from_report** (scripts/download_sdr.py): territory_from_report(report_fields, event_cfg)
-_...and 486 more_
+_...and 538 more_
 
 ## Exported Classes (123)
 
@@ -78,6 +78,6 @@ _...and 103 more_
 
 ## Stats
 
-- Total symbols: 1616
-- Exported: 1383
-- Internal: 233
+- Total symbols: 1701
+- Exported: 1454
+- Internal: 247

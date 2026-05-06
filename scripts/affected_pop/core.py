@@ -114,7 +114,7 @@ def load_severity_data(sev_path=None):
         for r in reader:
             r["_phase"] = int(r["severity_phase"])
             r["_pop"] = int(r["population_2024_est"])
-            r["_pop_2010"] = int(r["population_2010"])
+            r["_pop_2010"] = int(float(r["population_2010"])) if r.get("population_2010") else 0
             r["_pop_2023"] = int(r.get("population_2023_census") or 0)
             # Parse weighted severity score from justification
             m = re.search(r"weighted=(\d+\.\d+)", r.get("justification", ""))

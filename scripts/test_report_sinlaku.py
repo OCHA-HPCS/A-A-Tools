@@ -1269,6 +1269,30 @@ class TestExportReport:
         analyses["q11_security"] = analyze_q11_security(sinlaku_records, pcm)
         analyses["q12_coping"] = analyze_q12_coping(sinlaku_records, pcm)
 
+        # Affected population (Central scenario)
+        from ida.sheet_affected_pop import compute_affected_pop
+        _pcm_for_aff = {}
+        for row in severity_rows:
+            nm = row["adm2_name"].strip().lower()
+            _pcm_for_aff[nm] = {
+                "pcode": row["adm2_pcode"],
+                "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"],
+                "pop23": 0,
+                "region": row["region"],
+                "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        _muni_agg_for_aff = {
+            m: {"h_min": v.get("h_minor", 0), "h_maj": v.get("h_major", 0),
+                "h_dst": v.get("h_destroyed", 0), "hh": v.get("hh", 0),
+                "pop": v.get("pop", 0), "disp": v.get("disp_pop", 0)}
+            for m, v in muni_agg.items()
+        }
+        aff_results, aff_total = compute_affected_pop(_pcm_for_aff, _muni_agg_for_aff)
+        analyses["affected_pop"] = {"results": aff_results, "total": aff_total}
+
         charts = {}  # Skip chart embedding for unit tests
         metadata = {"collection_range": "2026-04-14 to 2026-04-18"}
 
@@ -1334,7 +1358,7 @@ class TestExportReport:
     def test_toc_update_instruction(self, built_doc):
         doc, _ = built_doc
         text = self._full_text(doc)
-        assert "Update Field" in text
+        assert "Table of Contents" in text
 
     # ── Document Structure ──
 
@@ -1523,6 +1547,97 @@ class TestExportReport:
         assert path.exists()
         assert path.stat().st_size > 10000
 
+    # ── Affected Population Integration ──
+
+    def test_affected_pop_section_present(self, built_doc):
+        """Section 2.1 Affected Population Estimate exists."""
+        doc, _ = built_doc
+        headings = self._get_headings(doc)
+        h3_texts = [h[1] for h in headings if h[0] == 3]
+        assert any("Affected Population" in t for t in h3_texts)
+
+    def test_affected_pop_total_in_text(self, built_doc):
+        """Affected pop total figure appears in document text."""
+        doc, _ = built_doc
+        text = self._full_text(doc)
+        assert "affected population" in text.lower()
+
+    def test_affected_pop_methodology_text(self, built_doc):
+        """Central model fractions stated correctly."""
+        doc, _ = built_doc
+        text = self._full_text(doc)
+        assert "Phase 4 = 100%" in text
+        assert "Phase 3 = 80%" in text
+        assert "Phase 2 = 40%" in text
+        assert "Phase 1 = 10%" in text
+
+    def test_affected_pop_no_floor_reference(self, built_doc):
+        """No reference to IDA floor methodology."""
+        doc, _ = built_doc
+        text = self._full_text(doc)
+        assert "minimum floor" not in text.lower()
+
+    def test_geographic_tables_have_affected_pop(self, built_doc):
+        """Geographic tables (region, sub-group, island) include Affected Pop."""
+        doc, _ = built_doc
+        affected_pop_tables = 0
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Affected Pop" in headers:
+                affected_pop_tables += 1
+        # At least 3 geographic tables should have it
+        assert affected_pop_tables >= 3, (
+            f"Only {affected_pop_tables} tables have 'Affected Pop' header")
+
+    def test_geographic_affected_pop_nonzero(self, built_doc):
+        """Affected Pop values in geographic tables are non-zero."""
+        doc, _ = built_doc
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Affected Pop" in headers and "Region" in headers:
+                aff_idx = headers.index("Affected Pop")
+                for row in t.rows[1:]:
+                    val = row.cells[aff_idx].text.strip().replace(",", "")
+                    if val and val != "–":
+                        assert int(val) > 0
+                return
+        pytest.fail("No Region table with Affected Pop found")
+
+    def test_severity_phase_in_sectoral_tables(self, built_doc):
+        """All region-level sectoral tables include Severity Phase."""
+        doc, _ = built_doc
+        sectoral_with_phase = 0
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Severity Phase" in headers and len(t.rows) > 1:
+                sectoral_with_phase += 1
+        # Geographic (3) + Housing + Displacement + WASH + Food + Health = 8+
+        assert sectoral_with_phase >= 5, (
+            f"Only {sectoral_with_phase} tables have 'Severity Phase'")
+
+    def test_top10_table_structure(self, built_doc):
+        """Top 10 affected municipalities table has correct columns."""
+        doc, _ = built_doc
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Municipality" in headers and "Affected" in headers and "Phase" in headers:
+                assert "Floor" not in headers
+                return
+        pytest.fail("Top 10 table not found")
+
+    def test_triangulation_has_affected_pop(self, built_doc):
+        """Triangulation table includes Affected Pop column."""
+        doc, _ = built_doc
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Convergence" in headers and "Affected Pop" in headers:
+                return
+        # Triangulation may be empty if no satellite data matches
+        for t in doc.tables:
+            headers = [c.text.strip() for c in t.rows[0].cells]
+            if "Convergence" in headers:
+                pytest.fail("Triangulation table exists but missing Affected Pop")
+
 
 # ═══════════════════════════════════════════════════════════════════
 # 7. EXPORT HELPERS UNIT TESTS
@@ -1676,6 +1791,86 @@ class TestCrossSectionConsistency:
         it_n = sum(r["n"] for r in result["levels"]["island_type"])
         assert muni_n == it_n
 
+    def test_affected_pop_total_equals_sum(self, severity_rows, muni_agg):
+        """Affected pop total must equal sum of per-municipality affected."""
+        from ida.sheet_affected_pop import compute_affected_pop
+        _pcm = {}
+        for row in severity_rows:
+            nm = row["adm2_name"].strip().lower()
+            _pcm[nm] = {
+                "pcode": row["adm2_pcode"], "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"], "pop23": 0,
+                "region": row["region"], "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        _magg = {m: {"h_min": 0, "h_maj": 0, "h_dst": 0,
+                     "hh": 0, "pop": 0, "disp": 0} for m in muni_agg}
+        results, total = compute_affected_pop(_pcm, _magg)
+        assert total == sum(r["affected"] for r in results)
+        assert total > 0
+
+    def test_affected_pop_fractions_correct(self, severity_rows, muni_agg):
+        """Each municipality's affected pop uses correct phase fraction."""
+        from ida.sheet_affected_pop import compute_affected_pop, CENTRAL_FRACTIONS
+        _pcm = {}
+        for row in severity_rows:
+            nm = row["adm2_name"].strip().lower()
+            _pcm[nm] = {
+                "pcode": row["adm2_pcode"], "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"], "pop23": 0,
+                "region": row["region"], "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        _magg = {m: {"h_min": 0, "h_maj": 0, "h_dst": 0,
+                     "hh": 0, "pop": 0, "disp": 0} for m in muni_agg}
+        results, _ = compute_affected_pop(_pcm, _magg)
+        for r in results:
+            expected = round(r["population"] * CENTRAL_FRACTIONS[r["phase"]])
+            assert r["affected"] == expected, (
+                f"{r['name']}: expected {expected}, got {r['affected']}")
+
+    def test_affected_pop_region_sums(self, severity_rows, muni_agg):
+        """Regional affected pop sums should equal total."""
+        from ida.sheet_affected_pop import compute_affected_pop
+        _pcm = {}
+        for row in severity_rows:
+            nm = row["adm2_name"].strip().lower()
+            _pcm[nm] = {
+                "pcode": row["adm2_pcode"], "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"], "pop23": 0,
+                "region": row["region"], "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        _magg = {m: {"h_min": 0, "h_maj": 0, "h_dst": 0,
+                     "hh": 0, "pop": 0, "disp": 0} for m in muni_agg}
+        results, total = compute_affected_pop(_pcm, _magg)
+        by_region = {}
+        for r in results:
+            by_region[r["region"]] = by_region.get(r["region"], 0) + r["affected"]
+        assert sum(by_region.values()) == total
+
+    def test_affected_pop_no_floor_applied(self, severity_rows, muni_agg):
+        """No municipality should have a floor_applied value."""
+        from ida.sheet_affected_pop import compute_affected_pop
+        _pcm = {}
+        for row in severity_rows:
+            nm = row["adm2_name"].strip().lower()
+            _pcm[nm] = {
+                "pcode": row["adm2_pcode"], "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"], "pop23": 0,
+                "region": row["region"], "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        _magg = {m: {"h_min": 0, "h_maj": 0, "h_dst": 0,
+                     "hh": 0, "pop": 0, "disp": 0} for m in muni_agg}
+        results, _ = compute_affected_pop(_pcm, _magg)
+        for r in results:
+            assert r["floor_applied"] == ""
+
 
 # ═══════════════════════════════════════════════════════════════════
 # 9. DATA ACCURACY TESTS (with real data if available)
@@ -1692,8 +1887,8 @@ class TestDataAccuracyLive:
             pytest.skip("No live severity data")
         return rows
 
-    def test_severity_40_municipalities(self, live_severity):
-        assert len(live_severity) == 40
+    def test_severity_42_municipalities(self, live_severity):
+        assert len(live_severity) == 42
 
     def test_severity_phases_valid(self, live_severity):
         for row in live_severity:
@@ -1748,6 +1943,23 @@ class TestDataAccuracyLive:
         total_pop = sum(r["population_2024_est"] for r in live_severity)
         # Chuuk has ~48k population
         assert 30000 < total_pop < 80000, f"Total pop={total_pop}"
+
+    def test_affected_pop_total_35977(self, live_severity):
+        """Live affected population should be 35,977 (Scenario O)."""
+        from ida.sheet_affected_pop import compute_affected_pop
+        _pcm = {}
+        for row in live_severity:
+            nm = row["adm2_name"].strip().lower()
+            _pcm[nm] = {
+                "pcode": row["adm2_pcode"], "name": row["adm2_name"],
+                "phase": row["severity_phase"],
+                "pop24": row["population_2024_est"], "pop23": 0,
+                "region": row["region"], "sub_group": row["sub_group"],
+                "main_outer": row["main_outer"],
+            }
+        results, total = compute_affected_pop(_pcm, {})
+        assert total == 35977, f"Expected 35,977, got {total}"
+        assert len(results) == 42
 
 
 # ═══════════════════════════════════════════════════════════════════

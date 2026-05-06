@@ -24,6 +24,7 @@ import re
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_ORIENT
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -36,9 +37,11 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 BASE = Path(__file__).resolve().parent.parent
 REPORT_DIR = BASE / "output" / "sinlaku-fsm" / "reports" / "Situation Analysis"
 MAPS_DIR = BASE / "output" / "sinlaku-fsm" / "maps"
+PHOTOS_DIR = BASE / "output" / "sinlaku-fsm" / "photos-sdr"
+TITLE_IMAGE = PHOTOS_DIR / "typhoonsinlaku_vir_20260413.jpg"
 
-MD_FILE = REPORT_DIR / "Humanitarian-SA-Chuuk-State-27042026-17h42CEST-VF.md"
-DOCX_FILE = REPORT_DIR / "Humanitarian-SA-Chuuk-State-27042026-17h42CEST-VF.docx"
+MD_FILE = REPORT_DIR / "Humanitarian-SA-Chuuk-State-05052026-VF.md"
+DOCX_FILE = REPORT_DIR / "Humanitarian-SA-Chuuk-State-05052026-VF.docx"
 
 # ── Color constants ──
 
@@ -58,24 +61,66 @@ CHARTS_DIR = BASE / "output" / "sinlaku-fsm" / "report_charts"
 IMAGE_INSERTS = {
     "Crisis Overview": {
         "path": MAPS_DIR / "chuuk" / "track" / "sinlaku_track_chuuk.png",
-        "caption": "Figure 1: Typhoon Sinlaku -- Chuuk State municipality severity with storm track overlay (GDACS/JTWC best-track data, 24 Apr 2026).",
+        "caption": "Figure 1: Typhoon Sinlaku -- Chuuk State municipality severity with storm track overlay (GDACS/JTWC best-track data).",
         "width": Inches(6.2),
     },
     "Severity Distribution": {
         "path": CHARTS_DIR / "severity_distribution.png",
-        "caption": "Figure 6: Severity phase distribution across 40 municipalities (27 April 2026 baseline).",
+        "caption": "Figure 2: Severity phase distribution across 42 municipalities (5 May 2026 baseline).",
         "width": Inches(5.5),
     },
     "Severity by Region": {
         "path": CHARTS_DIR / "severity_by_region.png",
-        "caption": "Figure 7: Average severity phase by region (27 April 2026 baseline).",
+        "caption": "Figure 3: Average severity phase by region (5 May 2026 baseline).",
         "width": Inches(5.5),
     },
     "IDA-Derived Severity Summary by Municipality": {
         "path": CHARTS_DIR / "pillar_heatmap.png",
-        "caption": "Figure 8: Pillar score heatmap by municipality -- IDA-derived severity baseline (27 April 2026).",
+        "caption": "Figure 4: Pillar score heatmap by municipality -- IDA-derived severity baseline (5 May 2026).",
         "width": Inches(6.2),
     },
+    "Severity Analysis": {
+        "path": MAPS_DIR / "chuuk" / "severity" / "chuuk_severity_overview.png",
+        "caption": "Figure 5: Chuuk State -- Municipality severity overview map (5 May 2026 baseline).",
+        "width": Inches(6.2),
+    },
+    "Field Validation of Severity Assignments -- Northwest Islands": {
+        "path": PHOTOS_DIR / "undac-nw-fananu-1.jpg",
+        "caption": "Photo: Fananu Island -- devastated vegetation and debris following Typhoon Sinlaku (UNDAC field assessment, 28 April 2026).",
+        "width": Inches(5.5),
+    },
+    "Humanitarian Response": {
+        "path": PHOTOS_DIR / "iom-1.jpg",
+        "caption": "Photo: IOM relief distribution activities in Chuuk State following Typhoon Sinlaku.",
+        "width": Inches(5.5),
+    },
+    "Coordination Architecture": {
+        "path": PHOTOS_DIR / "President-UNDAC.jpg",
+        "caption": "Photo: Government-led health partners coordination meeting co-convened by FSM Department of Health and Social Affairs and WHO, with OCHA/UNDAC participation.",
+        "width": Inches(5.5),
+    },
+    "Access and Operational Constraints": {
+        "path": PHOTOS_DIR / "Chief-Mailo.jpg",
+        "caption": "Photo: Capsized vessel *Chief Mailo* in Weno Port with containment booms -- navigational and environmental hazard (UNDAC/OCHA).",
+        "width": Inches(5.5),
+    },
+}
+
+# Additional photos: heading -> list of {path, caption, width}
+# These are inserted AFTER the IMAGE_INSERTS entry for the same heading.
+GALLERY_INSERTS = {
+    "Field Validation of Severity Assignments -- Northwest Islands": [
+        {
+            "path": PHOTOS_DIR / "undac-nw-fananu-2.jpg",
+            "caption": "Photo: Fananu Island -- uprooted coconut palms and destroyed structure (UNDAC, 28 April 2026).",
+            "width": Inches(5.5),
+        },
+        {
+            "path": PHOTOS_DIR / "undac-nw-nomwin-1.jpg",
+            "caption": "Photo: Nomwin Island -- downed trees, debris and displaced water tank (UNDAC, 29 April 2026).",
+            "width": Inches(5.5),
+        },
+    ],
 }
 
 
@@ -520,6 +565,247 @@ def parse_markdown(md_text):
     return blocks
 
 
+# ── Title Page and TOC ──
+
+
+def add_title_page(doc):
+    """Add an OCHA-branded title page with satellite image and report metadata."""
+    # Spacer at top
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.space_before = Pt(0)
+
+    # OCHA blue horizontal rule at top
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(12)
+    pPr = p._element.get_or_add_pPr()
+    pBdr = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    bottom.set(qn("w:val"), "single")
+    bottom.set(qn("w:sz"), "24")
+    bottom.set(qn("w:space"), "1")
+    bottom.set(qn("w:color"), "009EDB")
+    pBdr.append(bottom)
+    pPr.append(pBdr)
+
+    # Document type
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_after = Pt(6)
+    run = p.add_run("SITUATION ANALYSIS")
+    run.font.name = FONT_NAME
+    run.font.size = Pt(14)
+    run.font.color.rgb = OCHA_BLUE
+    run.font.bold = True
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # Title
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_after = Pt(6)
+    run = p.add_run("Typhoon Sinlaku")
+    run.font.name = FONT_NAME
+    run.font.size = Pt(28)
+    run.font.color.rgb = BLACK
+    run.font.bold = True
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # Subtitle
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_after = Pt(12)
+    run = p.add_run("Chuuk State Humanitarian Situation Analysis")
+    run.font.name = FONT_NAME
+    run.font.size = Pt(18)
+    run.font.color.rgb = GREY
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # ── Satellite image (centered, full width) ──
+    if TITLE_IMAGE.exists():
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(6)
+        p.paragraph_format.space_after = Pt(4)
+        run = p.add_run()
+        run.add_picture(str(TITLE_IMAGE), width=Inches(6.0))
+        # Image caption
+        cap = doc.add_paragraph()
+        cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap.paragraph_format.space_after = Pt(12)
+        run = cap.add_run(
+            "Typhoon Sinlaku approaching the Mariana Islands "
+            "\u2014 NASA Earth Observatory VIIRS imagery, 13 April 2026."
+        )
+        run.font.name = FONT_NAME
+        run.font.size = Pt(8)
+        run.font.italic = True
+        run.font.color.rgb = GREY
+        _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # Metadata block
+    metadata = [
+        ("Country/Territory:", "Federated States of Micronesia \u2014 Chuuk State"),
+        ("Crisis/Event:", "Typhoon Sinlaku (Category 5)"),
+        ("Date of Publication:", "5 May 2026"),
+        ("Reporting Period:", "8 April \u2013 5 May 2026"),
+        ("Prepared by:", "OCHA / UNDAC \u2014 Secondary Data Review"),
+        ("Primary Data Source:", "DECEM/IOM Official IDA Results (validated, SPREP)"),
+    ]
+
+    for label, value in metadata:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(4)
+        p.paragraph_format.space_before = Pt(0)
+        run = p.add_run(label + "  ")
+        run.font.name = FONT_NAME
+        run.font.size = Pt(11)
+        run.font.bold = True
+        run.font.color.rgb = BLACK
+        _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+        run = p.add_run(value)
+        run.font.name = FONT_NAME
+        run.font.size = Pt(11)
+        run.font.color.rgb = BLACK
+        _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # OCHA blue rule at bottom
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(12)
+    pPr = p._element.get_or_add_pPr()
+    pBdr = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    bottom.set(qn("w:val"), "single")
+    bottom.set(qn("w:sz"), "24")
+    bottom.set(qn("w:space"), "1")
+    bottom.set(qn("w:color"), "009EDB")
+    pBdr.append(bottom)
+    pPr.append(pBdr)
+
+    # Disclaimer
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(8)
+    run = p.add_run(
+        "This document is for humanitarian decision-making purposes. "
+        "It does not constitute an official position of the United Nations."
+    )
+    run.font.name = FONT_NAME
+    run.font.size = Pt(8)
+    run.font.italic = True
+    run.font.color.rgb = GREY
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # Page break after title page
+    doc.add_page_break()
+
+
+def add_toc(doc):
+    """Add a Table of Contents page with proper Word TOC field and styles.
+
+    Uses Word's TOC field code with:
+    - \\o "1-2" — include Heading 1 and Heading 2
+    - \\h — clickable hyperlinks to headings
+    - \\z — hide tab leaders in web view
+    - \\u — use paragraph outline levels
+    - \\t "Heading 1,1,Heading 2,2" — explicit style mapping
+
+    Also configures TOC 1 and TOC 2 paragraph styles for proper indentation
+    and dot-leader tab stops with right-aligned page numbers.
+    """
+    # ── Configure TOC styles for proper formatting ──
+    # TOC 1: Top-level entries (bold, no indent)
+    toc1_name = "TOC 1"
+    if toc1_name not in [s.name for s in doc.styles]:
+        toc1 = doc.styles.add_style(toc1_name, WD_STYLE_TYPE.PARAGRAPH)
+        toc1.base_style = doc.styles["Normal"]
+    else:
+        toc1 = doc.styles[toc1_name]
+    toc1.font.name = FONT_NAME
+    toc1.font.size = Pt(12)
+    toc1.font.bold = True
+    toc1.font.color.rgb = BLACK
+    toc1.paragraph_format.space_before = Pt(8)
+    toc1.paragraph_format.space_after = Pt(4)
+    toc1.paragraph_format.left_indent = Cm(0)
+    _set_rfonts(toc1.element.get_or_add_rPr(), FONT_NAME)
+    # Right-aligned tab stop with dot leader at page width minus margins
+    tab_stops = toc1.paragraph_format.tab_stops
+    from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
+    tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
+    # TOC 2: Sub-level entries (normal weight, indented)
+    toc2_name = "TOC 2"
+    if toc2_name not in [s.name for s in doc.styles]:
+        toc2 = doc.styles.add_style(toc2_name, WD_STYLE_TYPE.PARAGRAPH)
+        toc2.base_style = doc.styles["Normal"]
+    else:
+        toc2 = doc.styles[toc2_name]
+    toc2.font.name = FONT_NAME
+    toc2.font.size = Pt(11)
+    toc2.font.bold = False
+    toc2.font.color.rgb = BLACK
+    toc2.paragraph_format.space_before = Pt(2)
+    toc2.paragraph_format.space_after = Pt(2)
+    toc2.paragraph_format.left_indent = Cm(0.5)
+    _set_rfonts(toc2.element.get_or_add_rPr(), FONT_NAME)
+    tab_stops2 = toc2.paragraph_format.tab_stops
+    tab_stops2.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
+    # ── TOC heading ──
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_after = Pt(18)
+    run = p.add_run("Table of Contents")
+    run.font.name = FONT_NAME
+    run.font.size = Pt(18)
+    run.font.color.rgb = OCHA_BLUE
+    run.font.bold = True
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    # Insert TOC field code
+    # This creates a proper Word TOC field that shows Heading 1-2 with page numbers
+    paragraph = doc.add_paragraph()
+    run = paragraph.add_run()
+    fld_char_begin = OxmlElement("w:fldChar")
+    fld_char_begin.set(qn("w:fldCharType"), "begin")
+    run._element.append(fld_char_begin)
+
+    run = paragraph.add_run()
+    instr_text = OxmlElement("w:instrText")
+    instr_text.set(qn("xml:space"), "preserve")
+    # TOC \o "1-2" means include Heading 1 and Heading 2, \h = hyperlinks, \z = hide tab leader in web
+    instr_text.text = ' TOC \\o "1-2" \\h \\z \\u '
+    run._element.append(instr_text)
+
+    run = paragraph.add_run()
+    fld_char_separate = OxmlElement("w:fldChar")
+    fld_char_separate.set(qn("w:fldCharType"), "separate")
+    run._element.append(fld_char_separate)
+
+    # Placeholder text shown before the TOC is updated
+    run = paragraph.add_run("Right-click and select \u2018Update Field\u2019 to generate table of contents.")
+    run.font.name = FONT_NAME
+    run.font.size = Pt(11)
+    run.font.color.rgb = GREY
+    run.font.italic = True
+    _set_rfonts(run._element.get_or_add_rPr(), FONT_NAME)
+
+    run = paragraph.add_run()
+    fld_char_end = OxmlElement("w:fldChar")
+    fld_char_end.set(qn("w:fldCharType"), "end")
+    run._element.append(fld_char_end)
+
+    # Instruct Word to update fields on open (auto-update TOC)
+    settings = doc.settings.element
+    update_fields = settings.find(qn("w:updateFields"))
+    if update_fields is None:
+        update_fields = OxmlElement("w:updateFields")
+        settings.append(update_fields)
+    update_fields.set(qn("w:val"), "true")
+
+    # Page break after TOC
+    doc.add_page_break()
+
+
 # ── Document builder ──
 
 
@@ -543,6 +829,10 @@ def build_docx(md_text, output_path):
     # ── Configure all styles ──
     setup_styles(doc)
     print(f"  Styles in {time.time()-t0:.1f}s", flush=True)
+
+    # ── Title page and Table of Contents ──
+    add_title_page(doc)
+    add_toc(doc)
 
     # ── Parse and render ──
     blocks = parse_markdown(md_text)
@@ -586,6 +876,10 @@ def build_docx(md_text, output_path):
                 img = IMAGE_INSERTS[text]
                 add_image_with_caption(doc, img["path"], img["caption"],
                                        img["width"])
+            if text in GALLERY_INSERTS:
+                for gimg in GALLERY_INSERTS[text]:
+                    add_image_with_caption(doc, gimg["path"], gimg["caption"],
+                                           gimg["width"])
             continue
 
         # ── Paragraphs ──

@@ -7,6 +7,9 @@ Validates:
   4. Yap records (Lamotrek, Satawal) appear in output
   5. OSM/Census data loaded for all states (not just Chuuk)
   6. Percentage and severity calculations match expected values
+  7. Tiered % Damage severity calculation (IDA/OSM denominator selection)
+  8. IDA Population used as main population for severity
+  9. Municipality rename: Wonei → Onie (COD-AB update)
 """
 
 import csv
@@ -16,8 +19,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from ida.core import load_ida, si, load_pcodes, match_pc
+from ida.core import (load_ida, si, load_pcodes, match_pc,
+                       load_osm_building_counts, TIERED_RATIO_LOW,
+                       TIERED_RATIO_HIGH)
 from ida.corrections import load_corrections, apply_corrections
+from ida.severity import compute_severity
 
 BASE = Path(__file__).resolve().parent.parent
 AVG_HH_SIZE = 4.5
@@ -288,6 +294,134 @@ def test_no_negative_values():
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# TEST 7: Tiered % Damage Severity Calculation
+# ══════════════════════════════════════════════════════════════════════════════
+
+def test_tiered_severity_uses_osm_for_udot():
+    """Udot: IDA/OSM ratio > 1.3 → severity uses OSM denominator."""
+    recs = load_ida()
+    apply_corrections(recs)
+    sinlaku = [r for r in recs if r["category"] == "Sinlaku"]
+    pcm = load_pcodes()
+    for r in sinlaku:
+        info, mt = match_pc(r["municipality"], pcm)
+        r["official"] = info["name"] if info else r["municipality"]
+    osm_counts = load_osm_building_counts()
+    assert osm_counts, "OSM building counts not loaded"
+    _, sev_results = compute_severity(sinlaku, osm_counts=osm_counts)
+    udot_sr = sev_results.get("Udot")
+    assert udot_sr is not None, "Udot not in severity results"
+    assert udot_sr["tiered_source"] == "osm", \
+        f"Expected tiered_source='osm', got '{udot_sr['tiered_source']}'"
+    assert udot_sr["tiered_ratio"] > TIERED_RATIO_HIGH, \
+        f"Expected ratio > {TIERED_RATIO_HIGH}, got {udot_sr['tiered_ratio']}"
+    print(f"  PASS: Udot tiered severity uses OSM denominator "
+          f"(ratio={udot_sr['tiered_ratio']}, pct={udot_sr['tiered_pct_damage']}%)")
+
+
+def test_tiered_severity_results_have_tiered_fields():
+    """All severity results must include tiered damage info."""
+    recs = load_ida()
+    apply_corrections(recs)
+    sinlaku = [r for r in recs if r["category"] == "Sinlaku"]
+    pcm = load_pcodes()
+    for r in sinlaku:
+        info, mt = match_pc(r["municipality"], pcm)
+        r["official"] = info["name"] if info else r["municipality"]
+    osm_counts = load_osm_building_counts()
+    _, sev_results = compute_severity(sinlaku, osm_counts=osm_counts)
+    for m, sr in sev_results.items():
+        assert "tiered_pct_damage" in sr, f"{m}: missing tiered_pct_damage"
+        assert "tiered_source" in sr, f"{m}: missing tiered_source"
+        assert sr["tiered_source"] in ("ida", "osm"), \
+            f"{m}: invalid tiered_source '{sr['tiered_source']}'"
+        assert 0 <= sr["tiered_pct_damage"] <= 100, \
+            f"{m}: tiered_pct out of range {sr['tiered_pct_damage']}"
+    print(f"  PASS: All {len(sev_results)} municipalities have tiered damage fields")
+
+
+def test_tiered_plausible_ratio_uses_ida_denom():
+    """Municipalities with plausible IDA/OSM ratio (0.7-1.3) use IDA denom."""
+    recs = load_ida()
+    apply_corrections(recs)
+    sinlaku = [r for r in recs if r["category"] == "Sinlaku"]
+    pcm = load_pcodes()
+    for r in sinlaku:
+        info, mt = match_pc(r["municipality"], pcm)
+        r["official"] = info["name"] if info else r["municipality"]
+    osm_counts = load_osm_building_counts()
+    _, sev_results = compute_severity(sinlaku, osm_counts=osm_counts)
+    ida_count = 0
+    for m, sr in sev_results.items():
+        if sr["tiered_ratio"] and TIERED_RATIO_LOW <= sr["tiered_ratio"] <= TIERED_RATIO_HIGH:
+            assert sr["tiered_source"] == "ida", \
+                f"{m}: ratio={sr['tiered_ratio']} is plausible but source={sr['tiered_source']}"
+            ida_count += 1
+    if ida_count > 0:
+        print(f"  PASS: {ida_count} municipalities with plausible ratio use IDA denominator")
+    else:
+        print("  PASS: No municipalities with plausible ratio (all use OSM)")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# TEST 8: IDA Population Policy
+# ══════════════════════════════════════════════════════════════════════════════
+
+def test_severity_uses_ida_population():
+    """Severity must use IDA-assessed population, not census estimates."""
+    recs = load_ida()
+    apply_corrections(recs)
+    sinlaku = [r for r in recs if r["category"] == "Sinlaku"]
+    pcm = load_pcodes()
+    for r in sinlaku:
+        info, mt = match_pc(r["municipality"], pcm)
+        r["official"] = info["name"] if info else r["municipality"]
+    osm_counts = load_osm_building_counts()
+    _, sev_results = compute_severity(sinlaku, osm_counts=osm_counts)
+    for m, sr in sev_results.items():
+        assert sr["population_source"] == "IDA assessed", \
+            f"{m}: population_source should be 'IDA assessed', got '{sr['population_source']}'"
+        # IDA pop must match sum of IDA records
+        ida_pop = sum(si(x["pop"]) or 0 for x in sinlaku
+                       if (x.get("official") or x["municipality"]) == m)
+        assert sr["agg"]["pop"] == ida_pop, \
+            f"{m}: severity pop ({sr['agg']['pop']}) != IDA sum ({ida_pop})"
+    print(f"  PASS: All {len(sev_results)} municipalities use IDA population for severity")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# TEST 9: Municipality Rename — Wonei → Onie
+# ══════════════════════════════════════════════════════════════════════════════
+
+def test_onie_in_pcodes():
+    """Onie (formerly Wonei) must be in pcodes after COD-AB rename."""
+    pcm = load_pcodes()
+    assert "onie" in pcm, f"'onie' not in pcodes. Available: {sorted(pcm.keys())}"
+    assert pcm["onie"]["pcode"] == "FM213", \
+        f"Expected FM213, got {pcm['onie']['pcode']}"
+    print("  PASS: Onie (FM213) found in pcodes (renamed from Wonei)")
+
+
+def test_onei_alias_resolves_to_onie():
+    """KoBo 'Onei' must resolve to 'Onie' via alias."""
+    pcm = load_pcodes()
+    info, mt = match_pc("Onei", pcm)
+    assert info is not None, "Onei did not match any municipality"
+    assert info["name"] == "Onie", f"Expected Onie, got {info['name']}"
+    assert mt == "alias", f"Expected alias match, got {mt}"
+    print("  PASS: Onei → Onie alias resolves correctly")
+
+
+def test_wonei_alias_resolves_to_onie():
+    """Legacy 'Wonei' must also resolve to 'Onie' via alias."""
+    pcm = load_pcodes()
+    info, mt = match_pc("Wonei", pcm)
+    assert info is not None, "Wonei did not match any municipality"
+    assert info["name"] == "Onie", f"Expected Onie, got {info['name']}"
+    print("  PASS: Wonei → Onie alias resolves correctly")
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # RUNNER
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -319,6 +453,19 @@ def main():
             test_all_municipalities_have_valid_phase,
             test_municipality_count,
             test_no_negative_values,
+        ]),
+        ("Tiered % Damage Severity", [
+            test_tiered_severity_uses_osm_for_udot,
+            test_tiered_severity_results_have_tiered_fields,
+            test_tiered_plausible_ratio_uses_ida_denom,
+        ]),
+        ("IDA Population Policy", [
+            test_severity_uses_ida_population,
+        ]),
+        ("Municipality Rename (Wonei → Onie)", [
+            test_onie_in_pcodes,
+            test_onei_alias_resolves_to_onie,
+            test_wonei_alias_resolves_to_onie,
         ]),
     ]
 

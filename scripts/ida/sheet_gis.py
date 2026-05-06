@@ -56,6 +56,10 @@ HEADERS = [
     "houses_destroyed",
     "houses_total",
     "pct_houses_damaged",
+    "tiered_pct_houses_damaged",
+    "tiered_denominator",
+    "tiered_denominator_source",
+    "tiered_ida_osm_ratio",
     "displaced_pop",
     "pct_displaced",
     "water_unsafe_records",
@@ -166,6 +170,9 @@ HEADERS = [
     # Pipeline metadata
     "data_downloaded",
     "analysis_date",
+    # Affected population (Central scenario)
+    "affected_pop_central",
+    "affected_pop_fraction",
 ]
 
 
@@ -280,7 +287,7 @@ def _load_severity_csv():
 
 
 def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
-          cop_agg=None, wfp_agg=None):
+          cop_agg=None, wfp_agg=None, affected_pop_data=None):
     """Write a standalone GIS Export Excel file with full admin hierarchy.
 
     Every ADM2 municipality from the severity/population data is included,
@@ -295,6 +302,7 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
     out_path : Path, optional – override output path
     cop_agg : dict, optional – Copernicus per-municipality satellite aggregation
     wfp_agg : dict, optional – WFP per-municipality satellite aggregation
+    affected_pop_data : list, optional – affected pop results from sheet_affected_pop
 
     Returns
     -------
@@ -308,6 +316,12 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
     pop_csv = _load_population_csv()
     adm1_centroids = _load_adm1_centroids()
     adm2_centroids = _load_adm2_centroids()
+
+    # Index affected pop data by pcode for quick lookup
+    _aff_pop_by_pcode = {}
+    if affected_pop_data:
+        for ap in affected_pop_data:
+            _aff_pop_by_pcode[ap["pcode"]] = ap
 
     # Collect GPS centroids AND section-level aggregates per municipality
     gps = defaultdict(lambda: {"lats": [], "lons": []})
@@ -371,8 +385,8 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
         if lat is not None and lon is not None:
             gps[m]["lats"].append(lat)
             gps[m]["lons"].append(lon)
-            # Also track only valid (in-FSM) GPS points
-            if _in_fsm_bbox(lat, lon):
+            # Only track GPS points validated by dedup (not Weno defaults, etc.)
+            if r.get("gps_valid", True) and _in_fsm_bbox(lat, lon):
                 if "valid_lats" not in gps[m]:
                     gps[m]["valid_lats"] = []
                     gps[m]["valid_lons"] = []
@@ -526,29 +540,29 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
         med_unavail = sev_agg.get("med_unavail", 0) or 0
         food_worst = sev_agg.get("food_worst", "")
 
-        # Coordinates — original (raw GPS average, may include bad values)
+        # Coordinates — original (raw GPS average, kept for reference only)
         lat_orig = _mean(gps[muni_key]["lats"]) if muni_key in gps else None
         lon_orig = _mean(gps[muni_key]["lons"]) if muni_key in gps else None
 
-        # Coordinates — validated (only FSM-bbox GPS, then ADM2/ADM1 fallback)
-        g = gps.get(muni_key, {})
-        lat = _mean(g.get("valid_lats", [])) if g.get("valid_lats") else None
-        lon = _mean(g.get("valid_lons", [])) if g.get("valid_lons") else None
-        centroid_source = "gps" if lat is not None else None
+        # Coordinates — prefer COD-AB polygon centroids over IDA GPS.
+        # IDA GPS is unreliable: surveyors often submit from Weno or wrong
+        # locations, contaminating municipality-level averages.
+        lat, lon, centroid_source = None, None, None
 
-        if lat is None and pcode in adm2_centroids:
+        if pcode in adm2_centroids:
             lat = adm2_centroids[pcode]["lat"]
             lon = adm2_centroids[pcode]["lon"]
-            centroid_source = "adm2_polygon"
-        if lat is None and adm1_name in adm1_centroids:
+            centroid_source = "cod_ab_adm2"
+        elif adm1_name in adm1_centroids:
             lat = adm1_centroids[adm1_name]["lat"]
             lon = adm1_centroids[adm1_name]["lon"]
-            centroid_source = "adm1_polygon"
-
-        # Flag if original GPS was corrected (outside FSM bbox)
-        if (lat_orig is not None and lon_orig is not None
-                and not _in_fsm_bbox(lat_orig, lon_orig)):
-            centroid_source = (centroid_source or "") + "_corrected"
+            centroid_source = "cod_ab_adm1"
+        else:
+            # Last resort: validated IDA GPS (only if no COD-AB available)
+            g = gps.get(muni_key, {})
+            lat = _mean(g.get("valid_lats", [])) if g.get("valid_lats") else None
+            lon = _mean(g.get("valid_lons", [])) if g.get("valid_lons") else None
+            centroid_source = "gps" if lat is not None else None
 
         # Use empty string for zero-valued IDA fields (no data, not "0")
         def _or_blank(v):
@@ -578,6 +592,10 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
             _or_blank(h_dst),
             _or_blank(houses_total),
             _pct(h_maj + h_dst, houses_total) if houses_total else "",
+            sr.get("tiered_pct_damage", "") if sr else "",
+            _or_blank(sr.get("tiered_denom", "")) if sr else "",
+            sr.get("tiered_source", "") if sr else "",
+            sr.get("tiered_ratio", "") if sr else "",
             _or_blank(disp),
             _pct(disp, pop_assessed) if pop_assessed else "",
             _or_blank(water_no),
@@ -711,6 +729,9 @@ def write(sinlaku, pcm, muni_agg, sev_results, out_path=None,
             # Pipeline metadata
             _download_ts,
             _analysis_ts,
+            # Affected population (Central scenario)
+            _aff_pop_by_pcode.get(pcode, {}).get("affected", ""),
+            _aff_pop_by_pcode.get(pcode, {}).get("fraction", ""),
         ])
 
         for ci, v in enumerate(vals, 1):

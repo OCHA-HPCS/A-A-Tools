@@ -160,7 +160,14 @@ def chart_pillar_comparison(chart_data, group_label, output_dir):
     for i, pillar in enumerate(PILLAR_NAMES):
         vals = pillar_data.get(pillar, [0] * len(labels))
         offset = (i - n_pillars / 2 + 0.5) * width
-        ax.bar(x + offset, vals, width, label=pillar, color=pillar_colors[i % len(pillar_colors)])
+        bars = ax.bar(x + offset, vals, width, label=pillar, color=pillar_colors[i % len(pillar_colors)])
+        # Data labels on each bar
+        for bar in bars:
+            val = bar.get_height()
+            if val > 0:
+                ax.text(bar.get_x() + bar.get_width() / 2, val + 0.05,
+                        f"{val:.1f}", ha="center", va="bottom",
+                        fontsize=6, fontweight="bold")
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=45, ha="right")
@@ -201,11 +208,20 @@ def chart_housing_stacked(chart_data, output_dir):
 
     _add_stacked_labels(ax, x, [minor, moderate, significant, destroyed])
 
+    # Add total labels on top of each stacked bar
+    totals = np.array(minor) + np.array(moderate) + np.array(significant) + np.array(destroyed)
+    for i, total in enumerate(totals):
+        if total > 0:
+            ax.text(x[i], total + max(totals) * 0.02, f"{int(total)}",
+                    ha="center", va="bottom", fontsize=8, fontweight="bold")
+
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=45, ha="right")
     ax.set_ylabel("Number of Houses")
     ax.set_title(title)
-    ax.legend(loc="upper right")
+    ax.set_ylim(0, max(totals) * 1.15 if len(totals) and max(totals) > 0 else 10)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8,
+              borderaxespad=0, framealpha=0.9)
 
     d = _ensure_dir(output_dir)
     return _save(fig, d / f"housing_stacked{suffix}.png")
@@ -250,14 +266,18 @@ def chart_health_casualties(chart_data, output_dir):
     x = np.arange(len(labels))
     w = 0.25
 
-    ax.bar(x - w, dead, w, label="Dead", color="#E53935")
-    ax.bar(x, injured, w, label="Injured", color="#FB8C00")
-    ax.bar(x + w, missing, w, label="Missing", color="#8E24AA")
+    bars_d = ax.bar(x - w, dead, w, label="Dead", color="#E53935")
+    bars_i = ax.bar(x, injured, w, label="Injured", color="#FB8C00")
+    bars_m = ax.bar(x + w, missing, w, label="Missing", color="#8E24AA")
+
+    _add_bar_labels(ax, bars_d, fontsize=7)
+    _add_bar_labels(ax, bars_i, fontsize=7)
+    _add_bar_labels(ax, bars_m, fontsize=7)
 
     ax.set_xticks(x)
     ax.set_xticklabels(labels, rotation=45, ha="right")
     ax.set_ylabel("Count")
-    ax.set_title("Human Impact — Casualties by Area")
+    ax.set_title("Human Impact -- Casualties by Area")
     ax.legend()
 
     d = _ensure_dir(output_dir)
@@ -312,11 +332,12 @@ def chart_food_garden_damage(damage_dist, output_dir):
     values = [damage_dist[k] for k in labels]
     colors = ["#C6E0B4", "#FFE082", "#FFB74D", "#E65100"][:len(labels)]
 
-    bars = ax.bar(labels, values, color=colors, edgecolor="white")
+    bars = ax.bar(range(len(labels)), values, color=colors, edgecolor="white")
     _add_bar_labels(ax, bars)
+    ax.set_xticks(range(len(labels)))
+    ax.set_xticklabels(labels, rotation=30, ha="right")
     ax.set_ylabel("Number of Communities")
     ax.set_title("Food Garden Damage Distribution")
-    ax.set_xticklabels(labels, rotation=30, ha="right")
 
     d = _ensure_dir(output_dir)
     return _save(fig, d / "food_garden_damage.png")
@@ -337,8 +358,21 @@ def chart_infrastructure(chart_data, output_dir):
     fig, ax = plt.subplots(figsize=(8, max(3, len(labels) * 0.5)))
     y = range(len(labels))
 
-    ax.barh(y, total, color="#D6EAF8", edgecolor="white", label="Total checked")
-    ax.barh(y, destroyed, color="#E65100", edgecolor="white", label="Destroyed/inaccessible")
+    bars_t = ax.barh(y, total, color="#D6EAF8", edgecolor="white", label="Total checked")
+    bars_d = ax.barh(y, destroyed, color="#E65100", edgecolor="white", label="Destroyed/inaccessible")
+
+    # Data labels
+    for bar in bars_t:
+        val = bar.get_width()
+        if val > 0:
+            ax.text(val + 0.2, bar.get_y() + bar.get_height() / 2,
+                    f"{val:.0f}", va="center", fontsize=7)
+    for bar in bars_d:
+        val = bar.get_width()
+        if val > 0:
+            ax.text(val + 0.2, bar.get_y() + bar.get_height() / 2,
+                    f"{val:.0f}", va="center", fontsize=7, color="#E65100",
+                    fontweight="bold")
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=7)
@@ -349,3 +383,125 @@ def chart_infrastructure(chart_data, output_dir):
 
     d = _ensure_dir(output_dir)
     return _save(fig, d / "infrastructure.png")
+
+
+# ── Population assessed by ward ──
+
+def chart_population_by_ward(severity_rows, output_dir):
+    """Horizontal bar chart of population assessed by ward, coloured by phase."""
+    if not severity_rows:
+        return None
+
+    sorted_rows = sorted(severity_rows, key=lambda x: x["population_assessed"])
+    labels = [r["ward"] for r in sorted_rows]
+    pops = [r["population_assessed"] for r in sorted_rows]
+    phases = [r["severity_phase"] for r in sorted_rows]
+    colors = [_phase_color(p) for p in phases]
+
+    fig, ax = plt.subplots(figsize=(8, max(4, len(labels) * 0.4)))
+    bars = ax.barh(range(len(labels)), pops, color=colors, edgecolor="white",
+                   height=0.7)
+
+    for bar, pop in zip(bars, pops):
+        if pop > 0:
+            ax.text(bar.get_width() + max(pops) * 0.01,
+                    bar.get_y() + bar.get_height() / 2,
+                    f"{pop:,}", va="center", fontsize=7)
+
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels(labels, fontsize=7)
+    ax.set_xlabel("Population Assessed")
+    ax.set_title("Population Assessed by Ward")
+
+    d = _ensure_dir(output_dir)
+    return _save(fig, d / "population_by_ward.png")
+
+
+# ── Records by collection date ──
+
+def chart_records_timeline(recs, output_dir):
+    """Line chart of cumulative records over collection dates."""
+    from collections import Counter
+    from datetime import datetime
+
+    dates = []
+    for r in recs:
+        ds = r.get("date_assessment") or r.get("submission_date", "")
+        if ds:
+            try:
+                dt = datetime.strptime(ds[:10], "%Y-%m-%d")
+                dates.append(dt)
+            except (ValueError, TypeError):
+                pass
+
+    if len(dates) < 2:
+        return None
+
+    date_counts = Counter(d.strftime("%Y-%m-%d") for d in dates)
+    sorted_dates = sorted(date_counts.keys())
+    daily = [date_counts[d] for d in sorted_dates]
+    cumulative = []
+    total = 0
+    for v in daily:
+        total += v
+        cumulative.append(total)
+
+    fig, ax1 = plt.subplots(figsize=(10, 4))
+    x_labels = [d[5:] for d in sorted_dates]  # MM-DD format
+
+    ax1.bar(range(len(x_labels)), daily, color="#D6EAF8", edgecolor="white",
+            label="Daily records", alpha=0.7)
+    ax1.set_ylabel("Daily Records", color="#2196F3")
+    ax1.tick_params(axis="y", labelcolor="#2196F3")
+
+    ax2 = ax1.twinx()
+    ax2.plot(range(len(x_labels)), cumulative, color="#E65100",
+             linewidth=2, marker="o", markersize=3, label="Cumulative")
+    ax2.set_ylabel("Cumulative Records", color="#E65100")
+    ax2.tick_params(axis="y", labelcolor="#E65100")
+
+    # Data labels on cumulative line (last point)
+    ax2.text(len(x_labels) - 1, cumulative[-1],
+             f"  {cumulative[-1]}", fontsize=8, fontweight="bold",
+             color="#E65100", va="center")
+
+    ax1.set_xticks(range(len(x_labels)))
+    ax1.set_xticklabels(x_labels, rotation=45, ha="right", fontsize=7)
+    ax1.set_title("Data Collection Timeline")
+    ax1.set_xlabel("Date")
+
+    fig.tight_layout()
+    d = _ensure_dir(output_dir)
+    return _save(fig, d / "records_timeline.png")
+
+
+# ── Ward coverage (records per ward) ──
+
+def chart_records_by_ward(severity_rows, output_dir):
+    """Horizontal bar of IDA records per ward."""
+    if not severity_rows:
+        return None
+
+    sorted_rows = sorted(severity_rows, key=lambda x: x.get("n_records", 0))
+    labels = [r["ward"] for r in sorted_rows]
+    counts = [r.get("n_records", 0) for r in sorted_rows]
+    phases = [r["severity_phase"] for r in sorted_rows]
+    colors = [_phase_color(p) for p in phases]
+
+    fig, ax = plt.subplots(figsize=(8, max(4, len(labels) * 0.4)))
+    bars = ax.barh(range(len(labels)), counts, color=colors,
+                   edgecolor="white", height=0.7)
+
+    for bar, cnt in zip(bars, counts):
+        if cnt > 0:
+            ax.text(bar.get_width() + max(counts) * 0.01,
+                    bar.get_y() + bar.get_height() / 2,
+                    str(cnt), va="center", fontsize=7)
+
+    ax.set_yticks(range(len(labels)))
+    ax.set_yticklabels(labels, fontsize=7)
+    ax.set_xlabel("Number of IDA Records")
+    ax.set_title("Assessment Records by Ward")
+
+    d = _ensure_dir(output_dir)
+    return _save(fig, d / "records_by_ward.png")

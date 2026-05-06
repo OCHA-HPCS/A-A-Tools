@@ -1,14 +1,14 @@
 # Onboarding Context — project
 
 ## Project Overview
-- Files: 172
-- Languages: python(172)
-- Components: 96
-- Graph density: 0.39%
+- Files: 185
+- Languages: python(185)
+- Components: 101
+- Graph density: 0.37%
 - Drift score: 0.0/100
 
 ## Key Modules (start here)
-- scripts/test_housing_scenarios.py (centrality: 0.001)
+- scripts/test_housing_scenarios.py (centrality: 0.002)
 - scripts/analyze_ida.py (centrality: 0.001)
 - scripts/process_copernicus.py (centrality: 0.000)
 - scripts/report/core.py (centrality: 0.000)

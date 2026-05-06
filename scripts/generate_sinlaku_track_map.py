@@ -85,7 +85,7 @@ MUNICIPALITY_SEVERITY = {
     "Weno": 5, "PiisPenau": 4, "Fono": 4, "Tonoas": 5,
     "Fefen": 4, "Siis": 4, "Uman": 5, "Parem": 5,
     "Eot": 4, "Udot": 4, "Romanum": 4, "Fanapanges": 5,
-    "Wonei": 4, "Paata": 4, "Tol": 4, "Polle": 4,
+    "Onie": 4, "Paata": 4, "Tol": 4, "Polle": 4,
     "Nema": 3, "Losap": 3, "PiisEmwar": 3, "Namoluk": 3,
     "Ettal": 3, "Lekinoch": 3, "Oneop": 3, "Satowan": 3,
     "Kuttu": 3, "Moch": 3, "Ta": 3,

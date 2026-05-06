@@ -4,6 +4,13 @@ Thresholds, weights, and confidence rules are loaded from
 ``config/ida_severity_policy.json``.  If the file is missing or
 malformed the module falls back to built-in defaults so the pipeline
 never breaks.
+
+Policy decisions (Government/IOM, 2026-05-01):
+  - Population: IDA-assessed population (from KoBo field data) is used as the
+    main population for all severity calculations, not census estimates.
+  - Housing damage: Uses Tiered % Damage — the housing damage denominator is
+    selected via IDA/OSM plausibility ratio (0.7–1.3 = plausible → IDA;
+    outside range → OSM). This corrects for over- or under-reporting.
 """
 
 import csv
@@ -11,7 +18,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from .core import si, SEV_PATH, SEV_CSV_OUT
+from .core import si, SEV_PATH, SEV_CSV_OUT, TIERED_RATIO_LOW, TIERED_RATIO_HIGH
 
 # ── Policy loading ──
 
@@ -85,13 +92,22 @@ def _rate_score(rate, pillar):
     return 1
 
 
-def _housing_score(a):
+def _housing_score(a, tiered_denom=None):
+    """Score housing damage using Tiered % Damage.
+
+    If ``tiered_denom`` is provided, it overrides the IDA housing total
+    as the denominator (selected via IDA/OSM plausibility ratio).
+    Numerator is always (destroyed + major) from IDA field data.
+    """
     h_ok = a.get("h_ok", 0); h_mn = a.get("h_min", 0)
     h_mj = a.get("h_maj", 0); h_ds = a.get("h_dst", 0)
-    total = h_ok + h_mn + h_mj + h_ds
-    if total == 0:
+    ida_total = h_ok + h_mn + h_mj + h_ds
+    denom = tiered_denom if tiered_denom and tiered_denom > 0 else ida_total
+    if denom == 0:
         return 1
-    pct = (h_ds + h_mj) / total * 100
+    pct = (h_ds + h_mj) / denom * 100
+    # Cap at 100% when OSM denominator is smaller than IDA damage count
+    pct = min(pct, 100.0)
     return _pct_score(pct, "Housing")
 
 
@@ -150,12 +166,26 @@ def _mortality_score(a):
     return _rate_score(rate, "Mortality")
 
 
-def compute_severity(sinlaku):
+def compute_severity(sinlaku, osm_counts=None):
     """Aggregate IDA data per municipality and compute pillar-based severity.
 
+    Parameters
+    ----------
+    sinlaku : list[dict]
+        Deduplicated Sinlaku-category IDA records.
+    osm_counts : dict, optional
+        OSM building counts per municipality name (from load_osm_building_counts).
+        Used for Tiered % Damage denominator selection.
+
     Returns (sev_agg, sev_results) where sev_results maps municipality name
-    to {pillars, weighted, derived, agg}.
+    to {pillars, weighted, derived, agg, tiered_info}.
+
+    Policy notes (Government/IOM, 2026-05-01):
+      - Population: IDA-assessed population used for all severity calculations.
+      - Housing: Tiered % Damage — denominator selected via IDA/OSM ratio.
     """
+    osm = osm_counts or {}
+
     sev_agg = defaultdict(lambda: {
         "n": 0, "pop": 0, "disp": 0, "dead": 0, "miss": 0,
         "h_ok": 0, "h_min": 0, "h_maj": 0, "h_dst": 0,
@@ -190,8 +220,32 @@ def compute_severity(sinlaku):
 
     sev_results = {}
     for m, a in sev_agg.items():
+        # Tiered denominator selection for Housing pillar
+        ida_total = a["h_ok"] + a["h_min"] + a["h_maj"] + a["h_dst"]
+        osm_count = osm.get(m, 0)
+        tiered_denom = None
+        tiered_source = "ida"
+        tiered_ratio = None
+
+        if osm_count > 0 and ida_total > 0:
+            tiered_ratio = ida_total / osm_count
+            if TIERED_RATIO_LOW <= tiered_ratio <= TIERED_RATIO_HIGH:
+                tiered_denom = ida_total
+                tiered_source = "ida"
+            else:
+                tiered_denom = osm_count
+                tiered_source = "osm"
+        elif ida_total > 0:
+            tiered_denom = ida_total
+            tiered_source = "ida"
+
+        # Compute tiered % damage for reporting
+        dmg = a["h_dst"] + a["h_maj"]
+        denom = tiered_denom if tiered_denom and tiered_denom > 0 else ida_total
+        tiered_pct = min(dmg / denom * 100, 100.0) if denom > 0 else 0.0
+
         pillars = {
-            "Housing":       _housing_score(a),
+            "Housing":       _housing_score(a, tiered_denom=tiered_denom),
             "Displacement":  _displacement_score(a),
             "WASH":          _water_score(a),
             "Food Security": _food_score(a),
@@ -223,7 +277,14 @@ def compute_severity(sinlaku):
                           "confidence": confidence,
                           "sample_size_flag": a["n"] < ind["min_records"],
                           "population_flag": population < ind["min_pop"],
-                          "notes": notes}
+                          "notes": notes,
+                          "tiered_pct_damage": round(tiered_pct, 1),
+                          "tiered_denom": tiered_denom,
+                          "tiered_source": tiered_source,
+                          "tiered_ratio": round(tiered_ratio, 2) if tiered_ratio else None,
+                          "osm_count": osm_count,
+                          "ida_housing_total": ida_total,
+                          "population_source": "IDA assessed"}
 
     return sev_agg, sev_results
 
@@ -400,12 +461,15 @@ def override_severity(sev_results, pcm, sinlaku):
             r["phase"] = pcm[key]["phase"]
 
 
-def write_severity_csv(pcm, merged=None):
+def write_severity_csv(pcm, merged=None, affected_pop_data=None):
     """Write updated severity back to severity CSV (Chuuk + Yap).
 
     If ``merged`` is provided (from merge_severity), uses the 3-tier
     source_type, source, and justification.  Otherwise falls back to
     phase-only update (legacy behaviour).
+
+    If ``affected_pop_data`` is provided, adds/updates the
+    affected_pop_central column.
     """
     phase_labels = {
         1: "Phase 1 – Minimal impact / adequate conditions",
@@ -414,10 +478,20 @@ def write_severity_csv(pcm, merged=None):
         4: "Phase 4 – High impact",
         5: "Phase 5 – Extreme impact / critical conditions",
     }
+
+    # Build affected pop lookup by pcode
+    aff_by_pcode = {}
+    if affected_pop_data:
+        for ap in affected_pop_data:
+            aff_by_pcode[ap["pcode"]] = ap["affected"]
+
     sev_rows = []
     with open(SEV_PATH, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
-        fieldnames = reader.fieldnames
+        fieldnames = list(reader.fieldnames)
+        # Add affected_pop_central column if not already present
+        if "affected_pop_central" not in fieldnames:
+            fieldnames.append("affected_pop_central")
         for row in reader:
             nm = row["adm2_name"].strip().lower()
             if nm in pcm:
@@ -436,6 +510,10 @@ def write_severity_csv(pcm, merged=None):
                     if mg["justification_suffix"] is not None:
                         row["justification"] = mg["justification_suffix"]
                     row["date_assigned"] = _today_str()
+
+            # Add affected pop
+            pcode = row.get("adm2_pcode", "")
+            row["affected_pop_central"] = aff_by_pcode.get(pcode, "")
 
             sev_rows.append(row)
     with open(SEV_PATH, "w", newline="", encoding="utf-8-sig") as f:

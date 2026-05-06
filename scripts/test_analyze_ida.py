@@ -1,7 +1,7 @@
 """Tests for analyze_ida.py — validate data loading, categorization, P-code
 matching, aggregations, and Excel output correctness.
 
-Updated for the 2026-04-29 IDA extract (137 valid records, 41 Sinlaku)."""
+Updated for the 2026-05-01 IDA extract (138 valid records, 42 Sinlaku)."""
 
 import csv
 import sys
@@ -50,7 +50,7 @@ class TestLoadIDA:
         return load_ida()
 
     def test_total_records(self, records):
-        assert len(records) == 137, f"Expected 137 records, got {len(records)}"
+        assert len(records) == 138, f"Expected 138 records, got {len(records)}"
 
     def test_all_have_category(self, records):
         for r in records:
@@ -62,7 +62,7 @@ class TestLoadIDA:
         cats = Counter(r["category"] for r in records)
         assert cats["Training/Test"] == 35, \
             f"Training: {cats['Training/Test']}"
-        assert cats["Sinlaku"] == 41, f"Sinlaku: {cats['Sinlaku']}"
+        assert cats["Sinlaku"] == 42, f"Sinlaku: {cats['Sinlaku']}"
         assert cats["Other Event"] == 61, \
             f"Other: {cats['Other Event']}"
 
@@ -79,7 +79,7 @@ class TestLoadIDA:
     def test_state_counts(self, records):
         sc = Counter(r["state_clean"] for r in records)
         assert sc["Pohnpei"] == 70
-        assert sc["Chuuk"] == 50
+        assert sc["Chuuk"] == 51
         assert sc["Yap"] == 9
         assert sc["Kosrae"] == 8
 
@@ -103,11 +103,11 @@ class TestLoadIDA:
         expected = {
             "Eot", "Ettal", "Fananu", "Fanapanges", "Fefen", "Fono",
             "Houk", "Kuttu", "Lamotrek", "Lekinoch", "Losap", "Makur",
-            "Moch", "Murillo", "Namoluk", "Nomwin", "Onei", "Oneop",
-            "Onou", "Onoun", "Paata", "Parem", "Piherech", "PiisEmwar",
-            "PiisPenau", "Pollap", "Polle", "Polowat", "Romanum",
-            "Ruo", "Satawal", "Satowan", "Siis", "Ta", "Tamatam",
-            "Tol", "Tonoas", "Udot", "Uman", "Unanu", "Weno",
+            "Moch", "Murillo", "Namoluk", "Nema", "Nomwin", "Onei",
+            "Oneop", "Onou", "Onoun", "Paata", "Parem", "Piherech",
+            "PiisEmwar", "PiisPenau", "Pollap", "Polle", "Polowat",
+            "Romanum", "Ruo", "Satawal", "Satowan", "Siis", "Ta",
+            "Tamatam", "Tol", "Tonoas", "Udot", "Uman", "Unanu", "Weno",
         }
         assert munis == expected, f"Mismatch: got {munis}"
 
@@ -138,7 +138,7 @@ class TestPcodes:
         return load_pcodes()
 
     def test_40_municipalities(self, pcm):
-        assert len(pcm) == 40
+        assert len(pcm) == 42
 
     def test_all_have_required_fields(self, pcm):
         for name, info in pcm.items():
@@ -292,10 +292,12 @@ class TestExcelOutput:
         wb = load_workbook(OUT_PATH, read_only=True)
         expected = [
             "Dashboard", "IDA All Data - Sinlaku", "Sinlaku Detail",
-            "Coverage", "Data Quality", "Housing Analysis",
+            "Coverage", "Data Quality",
+            "Severity Derivation",
+            "Affected Population",
+            "Housing Analysis",
             "WASH Analysis", "Food Security", "Displacement",
             "Health & Wellbeing", "Cross Tabulations",
-            "Severity Derivation",
             "Metadata & Methodology",
             "Satellite Comparison",
             "Sat Imagery All Data",
@@ -316,7 +318,7 @@ class TestExcelOutput:
         ws = wb["IDA All Data - Sinlaku"]
         rows = list(ws.iter_rows(min_row=2, max_col=1, values_only=True))
         non_empty = [r for r in rows if r[0] is not None]
-        assert len(non_empty) == 41, \
+        assert len(non_empty) == 42, \
             f"IDA All Data - Sinlaku has {len(non_empty)} rows"
         wb.close()
 
@@ -326,7 +328,7 @@ class TestExcelOutput:
         ws = wb["Sinlaku Detail"]
         rows = list(ws.iter_rows(min_row=4, max_col=1, values_only=True))
         non_empty = [r for r in rows if r[0] is not None]
-        assert len(non_empty) == 41, \
+        assert len(non_empty) == 42, \
             f"Sinlaku Detail has {len(non_empty)} rows"
         wb.close()
 
@@ -337,7 +339,7 @@ class TestExcelOutput:
         rows = list(ws.iter_rows(min_row=4, max_col=1, values_only=True))
         pcodes = [r for r in rows
                   if r[0] and str(r[0]).startswith("FM")]
-        assert len(pcodes) == 40, \
+        assert len(pcodes) == 42, \
             f"Coverage has {len(pcodes)} pcodes"
         wb.close()
 
@@ -459,6 +461,63 @@ class TestExcelOutput:
         assert found, "Methodology section not found"
         wb.close()
 
+    # ── Affected Population sheet ──
+
+    def test_affected_pop_sheet_exists(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        assert "Affected Population" in wb.sheetnames
+        wb.close()
+
+    def test_affected_pop_total_35977(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["Affected Population"]
+        # Summary row has "TOTAL" in col A, affected pop in col I (9th)
+        total_found = False
+        for row in ws.iter_rows(min_row=6, max_col=9, values_only=True):
+            if row[0] and "TOTAL" in str(row[0]).upper():
+                assert row[8] == 35977, f"Expected 35977, got {row[8]}"
+                total_found = True
+                break
+        assert total_found, "Total row not found in Affected Population sheet"
+        wb.close()
+
+    def test_affected_pop_no_floor_column(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["Affected Population"]
+        # Check header row (row 4 typically)
+        headers = [c.value for c in ws[4] if c.value]
+        for h in headers:
+            assert "floor" not in str(h).lower(), f"Floor column found: {h}"
+        wb.close()
+
+    def test_affected_pop_has_42_municipalities(self):
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        ws = wb["Affected Population"]
+        # Count data rows (non-empty pcode in column 1, skip header/title rows)
+        count = 0
+        for row in ws.iter_rows(min_row=5, max_col=1, values_only=True):
+            if row[0] and str(row[0]).startswith("FM"):
+                count += 1
+        assert count == 42, f"Expected 42 municipalities, got {count}"
+        wb.close()
+
+    def test_severity_before_housing(self):
+        """Severity Derivation and Affected Pop come before Housing Analysis."""
+        from openpyxl import load_workbook
+        wb = load_workbook(OUT_PATH, read_only=True)
+        names = wb.sheetnames
+        sev_idx = names.index("Severity Derivation")
+        aff_idx = names.index("Affected Population")
+        housing_idx = names.index("Housing Analysis")
+        quality_idx = names.index("Data Quality")
+        # Order: Data Quality < Severity < Affected Pop < Housing
+        assert quality_idx < sev_idx < aff_idx < housing_idx
+        wb.close()
+
 
 # ── Spot-check: Sinlaku aggregate totals against raw CSV ──
 
@@ -471,13 +530,13 @@ class TestSinlakuTotals:
         return [r for r in recs if r["category"] == "Sinlaku"]
 
     def test_sinlaku_count(self, sinlaku):
-        assert len(sinlaku) == 41
+        assert len(sinlaku) == 42
 
     def test_total_population(self, sinlaku):
-        assert sum(si(r["pop"]) or 0 for r in sinlaku) == 54597
+        assert sum(si(r["pop"]) or 0 for r in sinlaku) == 54857
 
     def test_total_households(self, sinlaku):
-        assert sum(si(r["hh"]) or 0 for r in sinlaku) == 10140
+        assert sum(si(r["hh"]) or 0 for r in sinlaku) == 10183
 
     def test_total_dead(self, sinlaku):
         assert sum(si(r["dead"]) or 0 for r in sinlaku) == 9
@@ -492,16 +551,16 @@ class TestSinlakuTotals:
         assert sum(si(r["missing"]) or 0 for r in sinlaku) == 1
 
     def test_total_houses_ok(self, sinlaku):
-        assert sum(si(r["h_ok"]) or 0 for r in sinlaku) == 610
+        assert sum(si(r["h_ok"]) or 0 for r in sinlaku) == 1135
 
     def test_total_houses_minor(self, sinlaku):
-        assert sum(si(r["h_minor"]) or 0 for r in sinlaku) == 1776
+        assert sum(si(r["h_minor"]) or 0 for r in sinlaku) == 1786
 
     def test_total_houses_major(self, sinlaku):
         assert sum(si(r["h_major"]) or 0 for r in sinlaku) == 2930
 
     def test_total_houses_destroyed(self, sinlaku):
-        assert sum(si(r["h_destroyed"]) or 0 for r in sinlaku) == 2808
+        assert sum(si(r["h_destroyed"]) or 0 for r in sinlaku) == 2283
 
     def test_total_displaced_pop(self, sinlaku):
         assert sum(si(r["disp_pop"]) or 0 for r in sinlaku) == 13148
@@ -535,7 +594,7 @@ class TestSpotCheckRecords:
         assert si(r["hh"]) == 655
         assert si(r["pop"]) == 3000
         assert si(r["dead"]) == 2
-        assert si(r["h_destroyed"]) == 655
+        assert si(r["h_destroyed"]) == 130
 
     def test_romanum_record(self, recs):
         """Romanum: houses destroyed data."""
@@ -694,10 +753,10 @@ class TestPcodeMatchingSpotChecks:
         assert mt == "exact"
         assert info["pcode"] == "FM220"
 
-    def test_onei_alias_to_wonei(self, pcm):
+    def test_onei_exact_match(self, pcm):
         info, mt = match_pc("Onei", pcm)
-        assert mt == "alias"
-        assert info["name"] == "Wonei"
+        assert mt == "exact"
+        assert info["name"] == "Onei"
 
 
 # ── Data quality flag tests ──

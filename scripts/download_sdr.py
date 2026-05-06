@@ -52,14 +52,21 @@ def rw_api_post(endpoint, payload):
         return json.loads(resp.read())
 
 
-def fetch_reports(disaster_id, limit=100):
-    """Fetch all reports for a ReliefWeb disaster, including attachment URLs."""
+def fetch_reports(event_cfg, limit=100):
+    """Fetch all reports for a ReliefWeb disaster, including attachment URLs.
+
+    Uses disaster.glide for precise filtering when available, falling back to
+    disaster.name (which may match multiple events with the same storm name).
+    """
+    glide = event_cfg.get("glide", "")
+    if glide:
+        filter_spec = {"field": "disaster.glide", "value": glide}
+    else:
+        filter_spec = {"field": "disaster.name", "value": event_cfg["name"]}
+
     payload = {
         "limit": limit,
-        "filter": {
-            "field": "disaster.name",
-            "value": disaster_id
-        },
+        "filter": filter_spec,
         "fields": {
             "include": [
                 "title", "date.original", "source.name", "format.name",
@@ -135,7 +142,7 @@ def process_event(slug, event_cfg, dry_run=False):
     print(f"ReliefWeb: {event_cfg['reliefweb']['disaster_url']}")
     print(f"{'='*60}")
 
-    reports = fetch_reports(event_cfg["name"])
+    reports = fetch_reports(event_cfg)
     print(f"Found {len(reports)} reports on ReliefWeb")
 
     downloaded, skipped, failed = 0, 0, 0

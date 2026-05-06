@@ -28,7 +28,7 @@ def test_severity_csv_integrity():
     """Verify severity CSV has correct structure and no missing fields."""
     from report.core import load_severity
     rows = load_severity("sinlaku-fsm")
-    assert len(rows) == 40, f"Expected 40 municipalities, got {len(rows)}"
+    assert len(rows) == 42, f"Expected 42 municipalities, got {len(rows)}"
 
     required_fields = [
         "adm2_name", "adm2_pcode", "region", "sub_group", "main_outer",
