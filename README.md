@@ -1,6 +1,8 @@
-# A-A-Tools — Situation Analysis Templates
+# A-A-Tools — Situation Analysis Toolkit
 
-Structured toolkit for producing humanitarian Situation Analysis (SA) documents for tropical cyclone events in the Pacific. Combines LLM-assisted drafting with verified data from GDACS, JTWC, ReliefWeb, and IOM/OCHA sources.
+Assessment data processing, severity analysis, mapping and report visualisation tools for humanitarian Situation Analysis products.
+
+> **New here?** Start with the [Workflow Guide](docs/WORKFLOWS.md) for step-by-step operational instructions.
 
 ## Active Events
 
@@ -181,3 +183,17 @@ Queryable database with tables:
 - **Boundaries**: `data/boundaries/{iso3-lower}/` organized by territory
 - **Scripts**: Production scripts have no prefix; utilities prefixed with `_`
 - **Output**: Organized by event slug with `maps/`, `reports/`, `text/`, `archive/` subdirs
+
+---
+
+## Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [`docs/WORKFLOWS.md`](docs/WORKFLOWS.md) | **Start here** — step-by-step operator guide for all workflows |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System architecture and folder structure |
+| [`docs/SPECS.md`](docs/SPECS.md) | File naming, event schema, data contracts |
+| [`docs/SCRIPT_INVENTORY.md`](docs/SCRIPT_INVENTORY.md) | Classification of every script (production, test, diagnostic) |
+| [`docs/CURRENT_SYSTEM_ANALYSIS.md`](docs/CURRENT_SYSTEM_ANALYSIS.md) | Post-emergency technical analysis and lessons |
+| [`docs/RESTRUCTURING_ROADMAP.md`](docs/RESTRUCTURING_ROADMAP.md) | Future refactoring plan |
+| [`docs/modules/`](docs/modules/) | Module-by-module restructuring specs |

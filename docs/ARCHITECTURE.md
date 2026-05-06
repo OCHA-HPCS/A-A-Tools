@@ -1,6 +1,6 @@
 # A-A-Tools — Architecture
 
-> Last updated: 28 April 2026
+> Last updated: 6 May 2026
 
 ## Overview
 
@@ -8,6 +8,8 @@ A-A Cell Tools is a toolkit for producing humanitarian Situation Analysis (SA) d
 
 During the Sinlaku and Maila response cycles, the repository grew into an operational disaster-analysis toolkit with IDA analysis, quality checks, severity scoring, satellite triangulation, affected-population scenarios, mapping, Excel/GIS exports, and DOCX/PDF reporting. The current-state analysis, file/module map, and future restructuring plan are documented in:
 
+- `docs/WORKFLOWS.md` — Operator handbook (start here for new team members)
+- `docs/CREDENTIALS.md` — API credentials and setup
 - `docs/CURRENT_SYSTEM_ANALYSIS.md`
 - `docs/MODULE_MAP.md`
 - `docs/SCRIPT_INVENTORY.md`
@@ -50,6 +52,8 @@ A-A-Tools/
 │
 ├── docs/
 │   ├── ARCHITECTURE.md              # This file — system architecture
+│   ├── WORKFLOWS.md                 # Operator handbook (start here)
+│   ├── CREDENTIALS.md               # API credentials reference (shareable)
 │   ├── SPECS.md                     # File conventions, naming, workflow specs
 │   ├── events/{event-slug}/         # LLM prompts + SA templates per event
 │   │   ├── llm-prompt.md            #   LLM generation instructions
@@ -69,15 +73,26 @@ A-A-Tools/
 ├── scripts/                         # Python automation
 │   ├── download_sdr.py              #   ReliefWeb API document downloader
 │   ├── download_boundaries.py       #   HDX/geoBoundaries boundary fetcher
+│   ├── download_kobo.py             #   KoBo needs-assessment downloader
 │   ├── init_db.py                   #   SQLite database builder
-│   ├── analyze_ida.py               #   IDA damage analysis → Excel
+│   ├── analyze_ida.py               #   IDA damage analysis → Excel (Sinlaku)
+│   ├── analyze_ida_maila.py         #   IDA damage analysis → Excel (Maila)
+│   ├── export_docx.py               #   Markdown SA → OCHA-branded Word document
 │   ├── export_excel.py              #   CSV → formatted XLSX exports
 │   ├── generate_*_maps.py           #   Map generators (per event/territory)
-│   ├── improve_report.py            #   Clean/format docx + insert maps
+│   ├── affected_pop_analysis.py     #   Affected-population scenario engine
 │   ├── update_severity_from_sdr.py  #   Enrich severity from SitRep evidence
-│   └── test_*.py                    #   Unit + API connectivity tests
+│   ├── ida/                         #   Sinlaku IDA sub-modules
+│   ├── ida_maila/                   #   Maila IDA sub-modules
+│   ├── report/                      #   Report generation sub-modules
+│   ├── mapping/                     #   Shared mapping utilities
+│   ├── affected_pop/                #   Affected-population sub-modules
+│   └── _*.py                        #   Diagnostic/one-off scripts (prefixed)
 │
-├── .env                             # API credentials (not committed)
+├── tests/                           # All pytest test files
+│   └── test_*.py
+│
+├── .env                             # API credentials (not committed — see docs/CREDENTIALS.md)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
