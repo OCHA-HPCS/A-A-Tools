@@ -92,3 +92,16 @@ Register event
 | Tests | Script-oriented | Add contract tests for schemas and products |
 | CLI | Many scripts | Add one command surface for event/product runs |
 
+## Current Vs Dynamic Target
+
+The dynamic event target is specified in `docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`. The key shift is from manually curated event operations to a configured event intelligence pipeline.
+
+| Area | Actual now | Target |
+|---|---|---|
+| New event creation | Operator adds event metadata to `config/events.json` | GDACS/ADAM/IBTrACS/ReliefWeb discovery creates candidate events, then confirmed records enter `events.json` |
+| Exposure | Track and severity are event-specific; no shared historical exposure table | ADAM, GDACS, and CHD exposure estimates stored side by side by wind threshold and admin level |
+| SDR | ReliefWeb downloader plus manual evidence folders | Unified `source_index.json` with documents, datasets, extracted text, checksums, citations, and relevance |
+| Initial impact | Produced through manual analysis and event-specific scripts | Automatic confidence-scored initial impact output from track, exposure, early SDR, and historical analogues |
+| IDA/assessment | Strong Sinlaku and Maila pipelines, duplicated by event | Common assessment runner with external form mappings and product profiles |
+| Mapping | Shared helpers plus event-specific map scripts | Config-driven map profiles for track, exposure, initial impact, severity, coverage, and affected population |
+| Analysis/SA | Repo holds prompts/templates and report products | Repo emits structured analysis packs; separate OCHA RAG system generates SA narrative |

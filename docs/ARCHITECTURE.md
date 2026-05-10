@@ -248,3 +248,20 @@ The operational code now has several module families beyond the original templat
 - **SQLite** — Queryable event database
 - **OpenAI API** (planned) — Automated SA generation via Responses API
 - **Requests** — API access (ReliefWeb, GDACS, geoBoundaries)
+
+---
+
+## Dynamic Event Target
+
+The next architecture target is documented in `docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`. In that target, `config/events.json` remains the registry for confirmed events, but new candidate typhoon/cyclone events are discovered automatically from GDACS, ADAM, IBTrACS/ATCF/JTWC, GLIDE, and ReliefWeb source signals.
+
+The future system should separate responsibilities as:
+
+- `event_discovery`: find and merge candidate events.
+- `source_ingestion` and SDR: download/index ReliefWeb, government, UN, NGO, manual, exposure, track, satellite, and assessment sources.
+- `storm_harmonisation`: normalize GDACS, ADAM, CHD, IBTrACS, ATCF, JTWC, GLIDE, and ReliefWeb identifiers.
+- `exposure`: store ADAM, GDACS, and CHD exposure estimates side by side by threshold and admin level.
+- `initial_impact`: produce a fast confidence-scored impact estimate before field assessments mature.
+- `assessment`, `severity`, `affected_population`, `mapping`, and `analysis`: consume structured inputs and emit products.
+
+Final SA drafting should be handled by the separate OCHA RAG system. This repository should provide the structured analysis pack, source text, citations, maps, and data gaps that the RAG system consumes.

@@ -255,6 +255,7 @@ The active codebase contains working event-specific pipelines that should not be
 - **Source document index:** title, source, date, URL, local path, disaster relevance, and citation notes for every SDR item.
 - **Product contracts:** required inputs and outputs for workbook, GIS export, maps, affected-population scenarios, analytical report, and situation analysis.
 - **Script classification:** production, diagnostic, test, deprecated, or one-off.
+- **Dynamic event system:** automated cyclone event discovery, source ingestion, exposure harmonisation, initial impact, SDR/source indexing, mapping updates, and analysis packs are specified in `docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`.
 
 Known inconsistencies to resolve after the current cycle:
 
@@ -262,3 +263,25 @@ Known inconsistencies to resolve after the current cycle:
 - `need-assessment` and `needs-assessment` both exist.
 - Several report, IDA, and mapping modules duplicate concepts across Sinlaku and Maila.
 - Many scripts still hardcode event slugs or geography.
+
+---
+
+## 9. Dynamic Event Target
+
+The next target is a dynamic event system for new typhoons and cyclones. The repository should detect candidate events, harmonise identifiers across GDACS, ADAM, CHD, IBTrACS/ATCF/JTWC, GLIDE, and ReliefWeb, then run configured products without adding event-specific scripts.
+
+The target product sequence is:
+
+```text
+event discovery
+  -> source ingestion and SDR index
+  -> storm identity harmonisation
+  -> track and exposure harmonisation
+  -> initial impact
+  -> IDA/assessment when available
+  -> severity and affected-population scenarios
+  -> mapping
+  -> analysis pack for OCHA RAG SA generation
+```
+
+The final SA narrative is out of scope for this repository. This repo should produce structured evidence packs, source text, citations, maps, and data gaps for the separate OCHA RAG system.

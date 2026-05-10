@@ -196,4 +196,8 @@ Queryable database with tables:
 | [`docs/SCRIPT_INVENTORY.md`](docs/SCRIPT_INVENTORY.md) | Classification of every script (production, test, diagnostic) |
 | [`docs/CURRENT_SYSTEM_ANALYSIS.md`](docs/CURRENT_SYSTEM_ANALYSIS.md) | Post-emergency technical analysis and lessons |
 | [`docs/RESTRUCTURING_ROADMAP.md`](docs/RESTRUCTURING_ROADMAP.md) | Future refactoring plan |
+| [`docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`](docs/DYNAMIC_EVENT_SYSTEM_SPEC.md) | Target spec for automatic cyclone event discovery, source harmonisation, initial impact, SDR, mapping, and analysis packs |
+| [`docs/INITIAL_IMPACT_ROADMAP.md`](docs/INITIAL_IMPACT_ROADMAP.md) | Build roadmap for the first initial-impact worker |
+| [`docs/modules/initial-impact/`](docs/modules/initial-impact/) | Developer-level specs linked to the initial-impact roadmap work-package IDs |
+| [`docs/research/epic-initial-impact-review.md`](docs/research/epic-initial-impact-review.md) | Review of EPIC patterns to reuse for initial impact estimation |
 | [`docs/modules/`](docs/modules/) | Module-by-module restructuring specs |

@@ -1,9 +1,0 @@
-{
-  "overallScore": 0,
-  "circularDepPenalty": 0,
-  "layerViolationPenalty": 0,
-  "churnConcentration": 0,
-  "interfaceStability": 0,
-  "schemaVolatility": 0,
-  "timestamp": "2026-05-02T10:40:30.440Z"
-}
