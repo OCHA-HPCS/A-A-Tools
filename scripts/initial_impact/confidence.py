@@ -4,7 +4,7 @@ Scores each impact estimate based on evidence quality — NOT humanitarian
 severity. Factors include population data recency, hazard geometry type,
 admin boundary source, infrastructure availability, and COD-PS adjustment.
 
-Roadmap ID: II-09.02
+Roadmap IDs: II-09.02, II-HR4.02
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from typing import Any
 from .overlay import ExposureRecord, BAND_PRIORITY
 from .population import PopulationExposure
 from .infrastructure import InfraExposure
+from .schemas import DataGap, EvidenceMetadata, SourceDisagreementState
 
 logger = logging.getLogger(__name__)
 
@@ -28,16 +29,23 @@ class ConfidenceResult:
     score: float = 0.0  # 0.0 to 1.0
     factors: dict[str, dict[str, Any]] = field(default_factory=dict)
     data_gaps: list[str] = field(default_factory=list)
-    source_disagreement: str = "unknown"  # low | medium | high | unknown
+    structured_gaps: list[dict] = field(default_factory=list)
+    source_disagreement: str = "unknown"  # low | medium | high | unknown | no_external_estimate
+    evidence: dict = field(default_factory=dict)
 
     def to_dict(self) -> dict:
-        return {
+        result = {
             "overall_confidence": self.overall,
             "confidence_score": round(self.score, 2),
             "factors": self.factors,
             "data_gaps": self.data_gaps,
             "source_disagreement": self.source_disagreement,
         }
+        if self.structured_gaps:
+            result["structured_data_gaps"] = self.structured_gaps
+        if self.evidence:
+            result["evidence"] = self.evidence
+        return result
 
 
 # Factor weights (sum to 1.0)
@@ -57,6 +65,7 @@ def compute_confidence(
     geometry_mode: str = "unknown",
     has_codps: bool = False,
     comparison_ratio: float | None = None,
+    evidence: EvidenceMetadata | None = None,
 ) -> ConfidenceResult:
     """Compute confidence score for an initial impact estimate.
 
@@ -65,14 +74,27 @@ def compute_confidence(
         pop_results: Population exposure results (None = missing).
         infra_results: Infrastructure exposure results (None = missing).
         geometry_mode: "observed", "best_track", "forecast", or "unknown".
+            Overridden by evidence.geometry_type if evidence is provided.
         has_codps: Whether COD-PS dasymetric adjustment was applied.
-        comparison_ratio: AA/GDACS ratio if available (for source disagreement).
+            Overridden by evidence.codps_applied if evidence is provided.
+        comparison_ratio: AA/GDACS ratio if available.
+            Overridden by evidence.comparison_ratio if evidence is provided.
+        evidence: Explicit evidence metadata (II-HR4.02). When provided,
+            overrides the boolean flags above for more accurate scoring.
 
     Returns:
         ConfidenceResult with overall level, score, factors, and gaps.
     """
+    # Use evidence metadata when available (HR4.02)
+    if evidence:
+        geometry_mode = evidence.geometry_type or geometry_mode
+        has_codps = evidence.codps_applied
+        if evidence.comparison_ratio is not None:
+            comparison_ratio = evidence.comparison_ratio
+
     factors: dict[str, dict[str, Any]] = {}
     gaps: list[str] = []
+    structured_gaps: list[dict] = []
 
     # 1. Geometry type factor
     geom_scores = {"observed": 1.0, "best_track": 0.9, "forecast": 0.5, "unknown": 0.3}
@@ -82,10 +104,22 @@ def compute_confidence(
         "score": geom_score,
         "weight": _WEIGHTS["geometry_type"],
     }
+    if evidence:
+        factors["geometry_type"]["source"] = evidence.geometry_source
     if geometry_mode == "forecast":
-        gaps.append("Forecast-only geometry — positions and intensities may change")
+        gap_msg = "Forecast-only geometry — positions and intensities may change"
+        gaps.append(gap_msg)
+        structured_gaps.append(DataGap(
+            source="hazard_geometry", status="forecast_only",
+            message=gap_msg, confidence_penalty=0.15,
+        ).to_dict())
     elif geometry_mode == "unknown":
-        gaps.append("Geometry source type unknown")
+        gap_msg = "Geometry source type unknown"
+        gaps.append(gap_msg)
+        structured_gaps.append(DataGap(
+            source="hazard_geometry", status="unknown",
+            message=gap_msg, confidence_penalty=0.10,
+        ).to_dict())
 
     # 2. Population data factor
     pop_score = 0.0
@@ -95,8 +129,10 @@ def compute_confidence(
         if has_pop:
             pop_score = 0.8
             pop_info["available"] = True
-            # Check year recency
+            # Check year recency — prefer evidence metadata
             years = [p.raster_year for p in pop_results if p.raster_year > 0]
+            if evidence and evidence.worldpop_year:
+                years = [evidence.worldpop_year]
             if years:
                 latest = max(years)
                 pop_info["latest_year"] = latest
@@ -106,19 +142,38 @@ def compute_confidence(
                     pop_score = 0.8
                 else:
                     pop_score = 0.6
-                    gaps.append(f"Population data from {latest} — may be outdated")
+                    gap_msg = f"Population data from {latest} — may be outdated"
+                    gaps.append(gap_msg)
+                    structured_gaps.append(DataGap(
+                        source="worldpop", status="stale",
+                        message=gap_msg, confidence_penalty=0.05,
+                    ).to_dict())
+            if evidence and evidence.worldpop_resolution:
+                pop_info["resolution"] = evidence.worldpop_resolution
             # Check coverage
             countries_with_pop = {p.iso3 for p in pop_results if sum(p.population_by_band.values()) > 0}
             countries_total = {r.iso3 for r in exposure_records}
             missing_pop = countries_total - countries_with_pop
             if missing_pop:
                 pop_score *= 0.7
-                gaps.append(f"No population raster for: {', '.join(sorted(missing_pop))}")
+                gap_msg = f"No population raster for: {', '.join(sorted(missing_pop))}"
+                gaps.append(gap_msg)
+                for iso3 in sorted(missing_pop):
+                    structured_gaps.append(DataGap(
+                        source="worldpop", status="unavailable",
+                        message=f"No WorldPop raster available for {iso3}",
+                        iso3=iso3, confidence_penalty=0.10,
+                    ).to_dict())
                 pop_info["missing_countries"] = sorted(missing_pop)
         else:
             gaps.append("Population rasters loaded but returned zero values")
     else:
-        gaps.append("No population data — exposure is area-only")
+        gap_msg = "No population data — exposure is area-only"
+        gaps.append(gap_msg)
+        structured_gaps.append(DataGap(
+            source="worldpop", status="unavailable",
+            message=gap_msg, confidence_penalty=0.25,
+        ).to_dict())
 
     factors["population_data"] = {
         "score": pop_score,
@@ -133,7 +188,9 @@ def compute_confidence(
     has_admin = len(exposure_records) > 0 and any(r.admin_pcode for r in exposure_records)
     if has_admin:
         admin_score = 0.8
-        admin_info["source"] = "cod-ab"
+        admin_info["source"] = evidence.cod_ab_source if evidence and evidence.cod_ab_source else "cod-ab"
+        if evidence and evidence.cod_ab_level:
+            admin_info["level"] = evidence.cod_ab_level
         # Check for pcode completeness
         missing_pcode = [r for r in exposure_records if not r.admin_pcode]
         if missing_pcode:
@@ -145,9 +202,20 @@ def compute_confidence(
         if exposure_records:
             admin_score = 0.4
             admin_info["source"] = "geoboundaries_or_fallback"
-            gaps.append("Admin boundaries may be from fallback source (not COD-AB)")
+            gap_msg = "Admin boundaries may be from fallback source (not COD-AB)"
+            gaps.append(gap_msg)
+            structured_gaps.append(DataGap(
+                source="cod_ab", status="unavailable",
+                message=gap_msg, confidence_penalty=0.10,
+                fallback_used="geoboundaries",
+            ).to_dict())
         else:
-            gaps.append("No admin boundary data available")
+            gap_msg = "No admin boundary data available"
+            gaps.append(gap_msg)
+            structured_gaps.append(DataGap(
+                source="cod_ab", status="unavailable",
+                message=gap_msg, confidence_penalty=0.20,
+            ).to_dict())
 
     factors["admin_boundaries"] = {
         "score": admin_score,
@@ -166,21 +234,35 @@ def compute_confidence(
         if has_infra:
             infra_score = 0.8
             infra_info["available"] = True
-            # Check which layers have data
-            layers_present = set()
-            for i in infra_results:
-                for layer, count in (i.total_facilities or {}).items():
-                    if count > 0:
-                        layers_present.add(layer)
-                if i.total_road_km > 0:
-                    layers_present.add("roads")
-            infra_info["layers"] = sorted(layers_present)
-            if len(layers_present) >= 3:
+            if evidence and evidence.infrastructure_source:
+                infra_info["source"] = evidence.infrastructure_source
+            if evidence and evidence.infrastructure_layers:
+                infra_info["layers"] = evidence.infrastructure_layers
+            else:
+                # Detect from results
+                layers_present = set()
+                for i in infra_results:
+                    for layer, count in (i.total_facilities or {}).items():
+                        if count > 0:
+                            layers_present.add(layer)
+                    if i.total_road_km > 0:
+                        layers_present.add("roads")
+                infra_info["layers"] = sorted(layers_present)
+            if len(infra_info.get("layers", [])) >= 3:
                 infra_score = 1.0
         else:
             gaps.append("Infrastructure data loaded but no features found in affected area")
     else:
-        gaps.append("No infrastructure exposure data")
+        gap_msg = "No infrastructure exposure data"
+        gaps.append(gap_msg)
+        # Determine status from evidence
+        infra_status = "unavailable"
+        if evidence and evidence.infrastructure_source is None:
+            infra_status = "unavailable"
+        structured_gaps.append(DataGap(
+            source="osm", status=infra_status,
+            message=gap_msg, confidence_penalty=0.10,
+        ).to_dict())
 
     factors["infrastructure"] = {
         "score": infra_score,
@@ -194,6 +276,8 @@ def compute_confidence(
     if has_codps:
         codps_score = 1.0
         codps_info["note"] = "Census-calibrated dasymetric adjustment applied"
+        if evidence and evidence.codps_countries:
+            codps_info["countries_applied"] = evidence.codps_countries
     else:
         # Not a hard gap — many countries don't need it
         sids_in_event = countries_in_records & {
@@ -202,10 +286,16 @@ def compute_confidence(
         }
         if sids_in_event:
             codps_score = 0.3
-            gaps.append(
+            gap_msg = (
                 f"SIDS countries without COD-PS adjustment: {', '.join(sorted(sids_in_event))} "
                 "— population may be undercounted"
             )
+            gaps.append(gap_msg)
+            structured_gaps.append(DataGap(
+                source="cod_ps", status="unavailable",
+                message=gap_msg, confidence_penalty=0.15,
+                fallback_used="worldpop_raw",
+            ).to_dict())
         else:
             codps_score = 0.7  # OK for non-SIDS
 
@@ -221,9 +311,13 @@ def compute_confidence(
         for k in _WEIGHTS
     )
 
-    # Source disagreement
+    # Source disagreement — use evidence state model if available (HR4.02)
     disagreement = "unknown"
-    if comparison_ratio is not None:
+    if evidence and evidence.source_disagreement != "unknown":
+        disagreement = evidence.source_disagreement
+        if evidence.chd_status == "no_external_estimate":
+            disagreement = SourceDisagreementState.NO_EXTERNAL_ESTIMATE.value
+    elif comparison_ratio is not None:
         if 0.7 <= comparison_ratio <= 1.5:
             disagreement = "low"
         elif 0.4 <= comparison_ratio <= 2.5:
@@ -233,6 +327,12 @@ def compute_confidence(
             gaps.append(
                 f"High source disagreement: AA/GDACS ratio = {comparison_ratio:.2f}"
             )
+
+    # Include evidence-reported data gaps
+    if evidence and evidence.data_gaps:
+        for eg in evidence.data_gaps:
+            if eg not in structured_gaps:
+                structured_gaps.append(eg)
 
     # Map score to level
     if total >= 0.80:
@@ -247,5 +347,7 @@ def compute_confidence(
         score=total,
         factors=factors,
         data_gaps=gaps,
+        structured_gaps=structured_gaps,
         source_disagreement=disagreement,
+        evidence=evidence.to_dict() if evidence else {},
     )

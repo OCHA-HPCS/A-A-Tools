@@ -90,6 +90,14 @@ class Relevance(str, Enum):
     ARCHIVE = "archive"
 
 
+class SourceDisagreementState(str, Enum):
+    """State of source disagreement for external exposure estimates."""
+    MATCHED = "matched"
+    NO_EXTERNAL_ESTIMATE = "no_external_estimate"
+    NOT_COMPARABLE = "not_comparable"
+    CONFLICT = "conflict"
+
+
 class MergeConfidence(str, Enum):
     EXACT_GLIDE = "exact_glide"
     EXACT_GDACS_ID = "exact_gdacs_id"
@@ -413,6 +421,89 @@ class BaselineIndex:
 
     @classmethod
     def from_dict(cls, data: dict) -> BaselineIndex:
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+# --- Data Gap and Source Status (II-HR2.01) ---
+
+
+@dataclass
+class DataGap:
+    """A structured data-gap record for missing or degraded sources.
+
+    Used in output JSON to give analysts machine-readable information
+    about what data was unavailable and how it affected the estimate.
+    """
+
+    source: str  # e.g. "cod_ps", "osm", "chd", "worldpop", "cod_ab", "sdr"
+    status: str  # e.g. "unavailable", "timeout", "partial", "stale", "not_applicable"
+    message: str  # Human-readable analyst message
+    iso3: str | None = None  # Country affected (if applicable)
+    confidence_penalty: float = 0.0  # Score deduction (0.0 to 0.3)
+    fallback_used: str | None = None  # What was used instead (if any)
+    retry_attempted: bool = False
+
+    def to_dict(self) -> dict:
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "DataGap":
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class SourceStatus:
+    """Per-source status block for output JSON.
+
+    Records whether each data source was available, what was used,
+    and any associated data gaps.
+    """
+
+    source: str  # e.g. "worldpop", "cod_ps", "osm", "chd", "cod_ab", "sdr"
+    available: bool = True
+    used: bool = False
+    status: str = "ok"  # ok, unavailable, partial, timeout, stale
+    message: str = ""
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "SourceStatus":
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+@dataclass
+class EvidenceMetadata:
+    """Actual evidence metadata for confidence scoring (II-HR4.02).
+
+    Instead of boolean flags, confidence scoring now receives explicit
+    evidence about what was actually used/applied during the run.
+    """
+
+    geometry_source: str = "unknown"  # "gdacs_kml", "gdacs_geojson", "ibtracs", "jtwc", "manual"
+    geometry_type: str = "unknown"  # "observed", "best_track", "forecast", "unknown"
+    worldpop_resolution: str | None = None  # "100m", "1km", None
+    worldpop_year: int | None = None
+    codps_applied: bool = False
+    codps_countries: list[str] = field(default_factory=list)  # ISO3s where actually applied
+    codps_factors: dict[str, float] = field(default_factory=dict)  # admin1->factor
+    cod_ab_source: str | None = None  # "hdx_cod_ab", "geoboundaries", None
+    cod_ab_level: int | None = None  # admin level used
+    infrastructure_source: str | None = None  # "osm", "cod_ps", None
+    infrastructure_layers: list[str] = field(default_factory=list)
+    sdr_status: str = "not_attempted"  # "downloaded", "no_reports_found", "failed", "not_attempted"
+    chd_status: str = "not_attempted"  # "available", "no_external_estimate", "failed", "not_attempted"
+    source_disagreement: str = "unknown"  # SourceDisagreementState value
+    comparison_ratio: float | None = None
+    data_gaps: list[dict] = field(default_factory=list)  # List of DataGap.to_dict()
+
+    def to_dict(self) -> dict:
+        return _to_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "EvidenceMetadata":
         return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
 
 

@@ -394,8 +394,20 @@ def cmd_download_sdr(args) -> int:
         append_to_source_index(slug, downloaded_sources)
 
     msg = f"{len(updated_sources)} reports: {downloaded} downloaded, {skipped} skipped, {failed} failed"
-    update_stage_status(slug, "03-download-sdr", StageState.COMPLETED,
-                        message=msg, outputs=[str(manifest_path)])
+
+    # HR2.04: Use completed_with_warnings when some downloads failed
+    if failed > 0 and downloaded > 0:
+        update_stage_status(slug, "03-download-sdr", StageState.COMPLETED_WITH_WARNINGS,
+                            message=msg, outputs=[str(manifest_path)])
+    elif failed > 0 and downloaded == 0 and len(updated_sources) == 0:
+        # No reports found at all — still complete, just note it
+        update_stage_status(slug, "03-download-sdr", StageState.COMPLETED,
+                            message="No SDR reports found for this event",
+                            outputs=[str(manifest_path)])
+    else:
+        update_stage_status(slug, "03-download-sdr", StageState.COMPLETED,
+                            message=msg, outputs=[str(manifest_path)])
+
     print(f"SDR: {msg}")
     print(f"Manifest: {manifest_path}")
     return 0
@@ -669,6 +681,7 @@ def cmd_run_exposure(args) -> int:
     # Load existing exposure records (need intersection geometries)
     from .overlay import ExposureRecord, BAND_PRIORITY
     from .impact_writer import write_initial_impact, write_full_exposure_csv
+    from .schemas import DataGap, EvidenceMetadata
 
     # Check exposure CSV exists (overlay must have run first)
     csv_path = paths.exposure_admin_csv(slug)
@@ -708,19 +721,75 @@ def cmd_run_exposure(args) -> int:
         print("No exposure records found.")
         return 0
 
+    # Track warnings and evidence for confidence scoring
+    warnings: list[str] = []
+    data_gaps: list[dict] = []
+    evidence = EvidenceMetadata(
+        geometry_source=hazard_geometry.source_provider or "gdacs",
+        geometry_type=hazard_geometry.geometry_type or "unknown",
+    )
+
     # Population exposure
     pop_results = None
+    codps_actually_applied = False
     if not skip_pop:
         from .population import compute_population_exposure
         apply_codps = not getattr(args, "no_codps", False)
         print("  Computing population exposure...")
+
+        # HR2.03: COD-PS graceful fallback
         if apply_codps:
-            print("    COD-PS dasymetric adjustment: enabled")
+            try:
+                from .baseline.codps_adjust import get_codps
+                # Check if any selected country has COD-PS data
+                countries_in_records = {r.iso3 for r in records}
+                countries_with_codps = [c for c in countries_in_records if get_codps(c)]
+                if countries_with_codps:
+                    print(f"    COD-PS dasymetric adjustment: enabled for {', '.join(countries_with_codps)}")
+                    codps_actually_applied = True
+                    evidence.codps_countries = countries_with_codps
+                else:
+                    print("    COD-PS: no data available for selected countries — using WorldPop directly")
+                    apply_codps = False
+                    gap = DataGap(
+                        source="cod_ps", status="unavailable",
+                        message="No COD-PS census data available for any selected country. "
+                                "Using WorldPop raster estimates directly.",
+                        confidence_penalty=0.10,
+                        fallback_used="worldpop_raw",
+                    )
+                    data_gaps.append(gap.to_dict())
+                    warnings.append(gap.message)
+            except ImportError:
+                apply_codps = False
+                gap = DataGap(
+                    source="cod_ps", status="unavailable",
+                    message="COD-PS module not available — using WorldPop directly.",
+                    confidence_penalty=0.10,
+                    fallback_used="worldpop_raw",
+                )
+                data_gaps.append(gap.to_dict())
+                warnings.append(gap.message)
+
         pop_results = compute_population_exposure(records, apply_codps=apply_codps)
         pop_total = sum(sum(p.population_by_band.values()) for p in pop_results)
         print(f"  Population exposed: {pop_total:,}")
 
-    # Infrastructure exposure
+        # Record evidence
+        evidence.codps_applied = codps_actually_applied
+        if pop_results:
+            years = [p.raster_year for p in pop_results if p.raster_year > 0]
+            if years:
+                evidence.worldpop_year = max(years)
+    else:
+        gap = DataGap(
+            source="worldpop", status="not_attempted",
+            message="Population exposure skipped by user request.",
+            confidence_penalty=0.25,
+        )
+        data_gaps.append(gap.to_dict())
+
+    # Infrastructure exposure — HR2.04: OSM partial-failure handling
     infra_results = None
     if not skip_infra:
         from .infrastructure import compute_infra_exposure, features_from_osm_elements
@@ -733,8 +802,27 @@ def cmd_run_exposure(args) -> int:
             features = features_from_osm_elements(osm_data)
             print(f"  OSM features: {len(features)}")
             infra_results = compute_infra_exposure(records, features)
+            evidence.infrastructure_source = "osm"
+            evidence.infrastructure_layers = list({f.layer for f in features})
         except Exception as e:
-            print(f"  Warning: Infrastructure analysis failed: {e}")
+            # HR2.04: Infrastructure failure is not fatal — continue with warning
+            gap_msg = f"Infrastructure analysis failed: {e}"
+            print(f"  Warning: {gap_msg}")
+            gap = DataGap(
+                source="osm", status="timeout" if "timeout" in str(e).lower() else "unavailable",
+                message=gap_msg,
+                confidence_penalty=0.10,
+                retry_attempted=True,
+            )
+            data_gaps.append(gap.to_dict())
+            warnings.append(gap_msg)
+    else:
+        gap = DataGap(
+            source="osm", status="not_attempted",
+            message="Infrastructure exposure skipped by user request.",
+            confidence_penalty=0.10,
+        )
+        data_gaps.append(gap.to_dict())
 
     # Building exposure
     building_results = None
@@ -747,16 +835,24 @@ def cmd_run_exposure(args) -> int:
             bldg_total = sum(b.buildings_total for b in building_results)
             print(f"  Buildings exposed: {bldg_total:,}")
         except Exception as e:
-            print(f"  Warning: Building exposure failed: {e}")
+            gap_msg = f"Building exposure failed: {e}"
+            print(f"  Warning: {gap_msg}")
+            warnings.append(gap_msg)
 
-    # Compute confidence scoring
+    # HR2.02: CHD/OCHA optional — record status without blocking
+    evidence.chd_status = "not_attempted"
+    evidence.source_disagreement = "no_external_estimate"
+
+    # Finalize evidence with accumulated data gaps
+    evidence.data_gaps = data_gaps
+
+    # Compute confidence scoring with evidence metadata (HR4.02)
     from .confidence import compute_confidence
-    apply_codps = not getattr(args, "no_codps", False)
     confidence = compute_confidence(
         records,
         pop_results=pop_results,
         infra_results=infra_results,
-        has_codps=apply_codps and pop_results is not None,
+        evidence=evidence,
     )
     print(f"  Confidence: {confidence.overall} ({confidence.score:.2f})")
     if confidence.data_gaps:
@@ -775,6 +871,21 @@ def cmd_run_exposure(args) -> int:
     )
     print(f"  initial_impact.json: {impact_path}")
     print(f"  exposure_full.csv: {csv_full_path}")
+
+    # HR2.04: Use completed_with_warnings when there are non-fatal issues
+    if warnings:
+        update_stage_status(
+            slug, "07-run-exposure", StageState.COMPLETED_WITH_WARNINGS,
+            message=f"Completed with {len(warnings)} warning(s): {'; '.join(warnings[:3])}",
+            outputs=[str(impact_path), str(csv_full_path)],
+        )
+        print(f"\n  Stage completed with {len(warnings)} warning(s).")
+    else:
+        update_stage_status(
+            slug, "07-run-exposure", StageState.COMPLETED,
+            message="Exposure analysis complete",
+            outputs=[str(impact_path), str(csv_full_path)],
+        )
 
     return 0
 
