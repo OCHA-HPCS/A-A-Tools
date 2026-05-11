@@ -1,0 +1,207 @@
+{
+  "event_id": 1001234,
+  "event_name": "FUNG-WONG-25",
+  "iso3_list": [
+    "CHN",
+    "FSM",
+    "JPN",
+    "PHL",
+    "TWN"
+  ],
+  "bands": [
+    {
+      "band_id": "wind_64kt",
+      "population_exclusive": 19524560,
+      "area_km2": 657152.06
+    },
+    {
+      "band_id": "wind_50kt",
+      "population_exclusive": 0,
+      "area_km2": 0.0
+    },
+    {
+      "band_id": "wind_34kt",
+      "population_exclusive": 46582903,
+      "area_km2": 797325.7
+    }
+  ],
+  "total_population": 66107463,
+  "population_by_band": {
+    "wind_64kt": 19524560,
+    "wind_50kt": 0,
+    "wind_34kt": 46582903
+  },
+  "population_by_country": {
+    "PHL": {
+      "wind_64kt": 19524560,
+      "wind_34kt": 46582903,
+      "total": 66107463
+    }
+  },
+  "population_by_admin1": [
+    {
+      "iso3": "PHL",
+      "admin1_name": "CAR",
+      "admin1_pcode": "36201628B92932511992503",
+      "band_id": "wind_64kt",
+      "population": 1741560,
+      "population_raw": 1741560,
+      "codps_factor": 1.0,
+      "area_km2": 13089.06
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Ilocos Region",
+      "admin1_pcode": "36201628B64564033926366",
+      "band_id": "wind_64kt",
+      "population": 5371210,
+      "population_raw": 5371210,
+      "codps_factor": 1.0,
+      "area_km2": 10030.35
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Cagayan Valley",
+      "admin1_pcode": "36201628B63748016552864",
+      "band_id": "wind_64kt",
+      "population": 2431004,
+      "population_raw": 2431004,
+      "codps_factor": 1.0,
+      "area_km2": 15270.18
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Central Luzon",
+      "admin1_pcode": "36201628B47630810559445",
+      "band_id": "wind_64kt",
+      "population": 6488112,
+      "population_raw": 6488112,
+      "codps_factor": 1.0,
+      "area_km2": 15655.71
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Calabarzon",
+      "admin1_pcode": "36201628B13373758884154",
+      "band_id": "wind_64kt",
+      "population": 271756,
+      "population_raw": 271756,
+      "codps_factor": 1.0,
+      "area_km2": 2291.37
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Bicol Region",
+      "admin1_pcode": "36201628B13149248482964",
+      "band_id": "wind_64kt",
+      "population": 3128773,
+      "population_raw": 3128773,
+      "codps_factor": 1.0,
+      "area_km2": 8472.78
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Eastern Visayas",
+      "admin1_pcode": "36201628B29919658129037",
+      "band_id": "wind_64kt",
+      "population": 92145,
+      "population_raw": 92145,
+      "codps_factor": 1.0,
+      "area_km2": 294.48
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "CAR",
+      "admin1_pcode": "36201628B92932511992503",
+      "band_id": "wind_34kt",
+      "population": 215605,
+      "population_raw": 215605,
+      "codps_factor": 1.0,
+      "area_km2": 5082.62
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "NCR",
+      "admin1_pcode": "36201628B69282955287113",
+      "band_id": "wind_34kt",
+      "population": 15154545,
+      "population_raw": 15154545,
+      "codps_factor": 1.0,
+      "area_km2": 598.72
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Ilocos Region",
+      "admin1_pcode": "36201628B64564033926366",
+      "band_id": "wind_34kt",
+      "population": 356466,
+      "population_raw": 356466,
+      "codps_factor": 1.0,
+      "area_km2": 2266.14
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Cagayan Valley",
+      "admin1_pcode": "36201628B63748016552864",
+      "band_id": "wind_34kt",
+      "population": 1466014,
+      "population_raw": 1466014,
+      "codps_factor": 1.0,
+      "area_km2": 9961.16
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Central Luzon",
+      "admin1_pcode": "36201628B47630810559445",
+      "band_id": "wind_34kt",
+      "population": 7360978,
+      "population_raw": 7360978,
+      "codps_factor": 1.0,
+      "area_km2": 5633.4
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Calabarzon",
+      "admin1_pcode": "36201628B13373758884154",
+      "band_id": "wind_34kt",
+      "population": 15083766,
+      "population_raw": 15083766,
+      "codps_factor": 1.0,
+      "area_km2": 10827.29
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Mimaropa",
+      "admin1_pcode": "36201628B45254163682963",
+      "band_id": "wind_34kt",
+      "population": 186796,
+      "population_raw": 186796,
+      "codps_factor": 1.0,
+      "area_km2": 753.04
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Bicol Region",
+      "admin1_pcode": "36201628B13149248482964",
+      "band_id": "wind_34kt",
+      "population": 3370317,
+      "population_raw": 3370317,
+      "codps_factor": 1.0,
+      "area_km2": 8387.65
+    },
+    {
+      "iso3": "PHL",
+      "admin1_name": "Eastern Visayas",
+      "admin1_pcode": "36201628B29919658129037",
+      "band_id": "wind_34kt",
+      "population": 3388416,
+      "population_raw": 3388416,
+      "codps_factor": 1.0,
+      "area_km2": 16139.48
+    }
+  ],
+  "wind_radii_source": "gdacs_kml",
+  "population_source": "worldpop_100m_constrained",
+  "calculated_at": "2026-05-11T05:47:47.878286+00:00",
+  "warnings": []
+}

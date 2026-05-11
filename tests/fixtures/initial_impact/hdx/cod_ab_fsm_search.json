@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "result": {
+    "count": 1,
+    "results": [
+      {
+        "name": "cod-ab-fsm",
+        "title": "Federated States of Micronesia - Subnational Administrative Boundaries",
+        "metadata_modified": "2024-11-15T10:30:00.000000",
+        "organization": {
+          "name": "ocha-roap",
+          "title": "OCHA Regional Office for Asia Pacific"
+        },
+        "tags": [
+          {"name": "administrative boundaries - cod"},
+          {"name": "cod-standard"}
+        ],
+        "resources": [
+          {
+            "id": "res-gpkg-001",
+            "name": "fsm_adm_boundaries.gpkg",
+            "format": "GPKG",
+            "url": "https://data.humdata.org/dataset/cod-ab-fsm/resource/res-gpkg-001/download/fsm_adm_boundaries.gpkg",
+            "size": 2456789,
+            "last_modified": "2024-11-15T10:25:00.000000"
+          },
+          {
+            "id": "res-shp-001",
+            "name": "fsm_adm_boundaries_shp.zip",
+            "format": "SHP",
+            "url": "https://data.humdata.org/dataset/cod-ab-fsm/resource/res-shp-001/download/fsm_adm_boundaries_shp.zip",
+            "size": 3456789,
+            "last_modified": "2024-11-15T10:25:00.000000"
+          },
+          {
+            "id": "res-geojson-001",
+            "name": "fsm_adm_boundaries.geojson",
+            "format": "GeoJSON",
+            "url": "https://data.humdata.org/dataset/cod-ab-fsm/resource/res-geojson-001/download/fsm_adm_boundaries.geojson",
+            "size": 1234567,
+            "last_modified": "2024-11-15T10:25:00.000000"
+          }
+        ]
+      }
+    ]
+  }
+}

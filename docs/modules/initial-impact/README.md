@@ -1,6 +1,6 @@
 # Initial Impact Detailed Specs
 
-> Last updated: 10 May 2026
+> Last updated: 11 May 2026
 
 These specs expand `docs/INITIAL_IMPACT_ROADMAP.md` into developer-ready work packages. Each file maps to the numbered roadmap IDs and borrows practical design patterns from the EPIC repository reviewed under `external_research/epic/`.
 
@@ -18,6 +18,7 @@ These specs expand `docs/INITIAL_IMPACT_ROADMAP.md` into developer-ready work pa
 | `07-population-buildings.md` | II-07.* | WorldPop population and building exposure |
 | `08-infrastructure-exposure.md` | II-08.* | COD-PS and OSM infrastructure exposure |
 | `09-impact-products-confidence.md` | II-09.* | Initial impact outputs, confidence, maps, source comparison |
+| `../../reviews/initial-impact-hardening-review-2026-05-11.md` | II-HR.* | Code review findings, testing gaps, missing-data rules, and hardening rounds |
 
 ## EPIC Patterns Used
 

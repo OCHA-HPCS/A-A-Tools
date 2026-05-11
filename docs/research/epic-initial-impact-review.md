@@ -200,7 +200,7 @@ The first small project should be `initial-impact-python`, not the full activati
 - GDACS event discovery and details.
 - GDACS KML/GeoJSON hazard polygons.
 - JTWC/ATCF track if available.
-- OCHA-DAP/ADAM/GDACS/CHD exposure estimates if available.
+- OCHA CHD/ADAM/GDACS exposure estimates if available.
 - COD-AB and COD-PS for operator-selected impacted countries.
 - WorldPop population and building rasters.
 - OSM infrastructure or cached extracts.

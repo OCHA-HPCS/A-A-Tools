@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>TC SINLAKU-26 (episode 16)</name>
+    <description>GDACS hazard geometry for TC 1001270 episode 16</description>
+
+    <!-- Track points -->
+    <Placemark>
+      <name>Position 2026-04-09T00:00:00</name>
+      <description>Category 1, wind 65 kt</description>
+      <Point>
+        <coordinates>148.5,7.8,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <Placemark>
+      <name>Position 2026-04-10T06:00:00</name>
+      <description>Category 2, wind 85 kt</description>
+      <Point>
+        <coordinates>147.2,9.1,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <!-- Track segment -->
+    <Placemark>
+      <name>Track</name>
+      <description>Forecast track line</description>
+      <LineString>
+        <coordinates>148.5,7.8,0 147.2,9.1,0 146.0,10.5,0</coordinates>
+      </LineString>
+    </Placemark>
+
+    <!-- Wind radii 34kt (closed LineString) -->
+    <Placemark>
+      <name>WindRadii_34kt</name>
+      <description>34 knot wind radius</description>
+      <LineString>
+        <coordinates>
+          149.5,6.8,0 149.5,8.8,0 147.5,8.8,0 147.5,6.8,0 149.5,6.8,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+
+    <!-- Wind radii 50kt (Polygon) -->
+    <Placemark>
+      <name>Wind50kt</name>
+      <description>50 knot wind radius</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              149.0,7.3,0 149.0,8.3,0 148.0,8.3,0 148.0,7.3,0 149.0,7.3,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Wind radii 64kt (closed LineString) -->
+    <Placemark>
+      <name>WindRadii_64kt</name>
+      <description>64 knot wind radius</description>
+      <LineString>
+        <coordinates>
+          148.8,7.5,0 148.8,8.1,0 148.2,8.1,0 148.2,7.5,0 148.8,7.5,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+
+    <!-- Cone of uncertainty -->
+    <Placemark>
+      <name>Forecast Cone</name>
+      <description>5-day uncertainty cone</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              150.0,6.0,0 145.0,6.0,0 144.0,11.0,0 150.0,11.0,0 150.0,6.0,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Alert envelope (Green zone) -->
+    <Placemark>
+      <name>Green Alert Zone</name>
+      <description>Green alert zone envelope</description>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              152.0,4.0,0 143.0,4.0,0 143.0,13.0,0 152.0,13.0,0 152.0,4.0,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+
+    <!-- Degenerate polygon (should be filtered) -->
+    <Placemark>
+      <name>Degenerate</name>
+      <description>Only 2 unique points</description>
+      <LineString>
+        <coordinates>
+          148.0,7.0,0 148.0,7.0,0 148.5,7.5,0 148.0,7.0,0
+        </coordinates>
+      </LineString>
+    </Placemark>
+
+  </Document>
+</kml>

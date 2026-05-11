@@ -94,11 +94,36 @@ Low confidence:
 Where available, compare against:
 
 - GDACS provider exposure;
-- OCHA-DAP public harmonised JSON;
+- OCHA CHD public harmonised JSON;
 - WFP ADAM;
 - CHD/IBTrACS historical exposure.
 
 Store source-specific values side by side. Do not overwrite modelled exposure with external estimates.
+
+Source comparison is optional. If OCHA CHD, GDACS exposure, WFP ADAM, or any other external estimate is unavailable, the initial impact run must still produce local exposure outputs when hazard geometry, COD-AB, and WorldPop are available.
+
+Use these source comparison states:
+
+| State | Meaning |
+|---|---|
+| `matched` | External estimate exists and can be compared to local output |
+| `no_external_estimate` | No CHD/GDACS/ADAM-style estimate exists for the event |
+| `not_comparable` | External estimate exists but uses incompatible geography, metric, or timestamp |
+| `conflict` | External and local estimates differ materially and need analyst review |
+
+## Required Data Gaps
+
+`data_gaps` must include machine-readable entries for missing optional sources:
+
+- `chd_estimate_missing`;
+- `codps_missing`;
+- `osm_unavailable`;
+- `reliefweb_sdr_missing`;
+- `worldpop_fallback_used`;
+- `worldpop_missing`;
+- `codab_missing`.
+
+Missing CHD/OCHA estimates, COD-PS, OSM, or ReliefWeb SDR should reduce confidence but should not fail the full event workflow when core exposure data exists. Missing COD-AB or WorldPop for a selected country blocks admin-level population exposure for that country.
 
 ## Map
 
@@ -114,4 +139,6 @@ The first map should show:
 - JSON validates against schema.
 - Admin CSV and JSON totals reconcile.
 - Data gaps are explicit.
+- Missing external comparison estimates do not block local exposure output.
+- Missing COD-PS falls back to WorldPop and is visible in confidence/data gaps.
 - Map is generated from structured outputs, not a separate manual script.

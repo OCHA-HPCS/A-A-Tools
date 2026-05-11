@@ -204,7 +204,7 @@ m.save("output/maila_interactive_map.html")
 | **OCHA icons** | `ocha-humanitarian-icons-for-gis` — official humanitarian map symbology (21 stars) |
 | **Relevance** | Professional humanitarian cartography standards; useful for map styling conventions |
 
-### E. OCHA-DAP (Humanitarian Data Exchange)
+### E. OCHA CHD (Centre for Humanitarian Data)
 
 | Aspect | Detail |
 |---|---|
@@ -316,6 +316,6 @@ GeoPandas + Matplotlib + COD-AB shapefiles from HDX
 - Fully scriptable — one Python script can generate all maps
 - Reproducible for future cyclone events (just update severity data + boundaries)
 - GeoPandas is the de-facto standard for geospatial Python work
-- MapAction and OCHA-DAP both use GeoPandas in their tools
+- MapAction and OCHA CHD both use GeoPandas in their tools
 
 **Next step:** Download the COD-AB shapefiles and build the mapping script.

@@ -1,6 +1,6 @@
 # Initial Impact Roadmap
 
-> Last updated: 10 May 2026
+> Last updated: 11 May 2026
 
 ## Decision
 
@@ -82,41 +82,44 @@ Detailed technical specs are stored under `docs/modules/initial-impact/`. The ro
 
 | ID | Priority | Work package | Depends on | Main output | Status |
 |---|---|---|---|---|---|
-| II-00.01 | P0 | Repo package skeleton and config paths | none | `scripts/initial_impact/` | not-started |
-| II-00.02 | P0 | Core schemas and JSON validators | II-00.01 | `schemas.py`, schema tests | not-started |
-| II-00.03 | P0 | Fixture strategy and sample event files | II-00.01 | `tests/fixtures/initial_impact/` | not-started |
-| II-01.01 | P0 | Provider base interfaces | II-00.02 | `providers/base.py` | not-started |
-| II-01.02 | P0 | Candidate registry writer | II-00.02 | `data/events/_registry/candidates.json` | not-started |
-| II-01.03 | P0 | GDACS event provider | II-01.01 | candidate records with GDACS IDs | not-started |
-| II-01.04 | P0 | ReliefWeb event provider | II-01.01 | candidate records with ReliefWeb IDs | not-started |
-| II-01.05 | P0 | Candidate merge and provenance | II-01.02, II-01.03, II-01.04 | merged candidate records | not-started |
-| II-01.06 | P0 | Event selection workspace | II-01.05 | `data/events/{slug}/` folders | not-started |
-| II-01.07 | P0 | A&A Cell activation gate | II-01.06 | `activation.json`, stage checklist | not-started |
-| II-02.01 | P0 | Stage runner and status files | II-01.07 | `stage_status.json` | not-started |
-| II-02.02 | P0 | Analyst CLI shell | II-02.01 | `cli.py list-stages/status/run-stage` | not-started |
-| II-03.01 | P0 | Source index writer | II-01.06 | `source_index.json` | not-started |
-| II-03.02 | P0 | ReliefWeb SDR downloader | II-03.01, II-01.04 | `data/sdr/{slug}/manifest.json` | not-started |
-| II-04.01 | P0 | GDACS hazard product downloader | II-01.03 | raw KML/GeoJSON files | not-started |
-| II-04.02 | P0 | GDACS geometry parser | II-04.01, II-00.03 | `hazard_geometry.json` | not-started |
-| II-05.01 | P0 | ADM0 candidate country detection | II-04.02 | candidate ISO3 list | not-started |
-| II-05.02 | P0 | Operator country selection | II-05.01 | `country_selection.json` | not-started |
-| II-06.01 | P0 | Baseline registry | II-00.02 | `baseline_index.json` | not-started |
-| II-06.02 | P0 | HDX dataset search/download helper | II-06.01 | HDX metadata records | not-started |
-| II-06.03 | P0 | COD-AB baseline adapter | II-06.02, II-05.02 | processed admin boundaries | not-started |
-| II-06.04 | P1 | Hazard/admin overlay and disjoint bands | II-04.02, II-06.03 | `exposure_admin.csv` geometry fields | not-started |
-| II-07.01 | P1 | WorldPop baseline adapter | II-06.01, II-05.02 | population raster index | not-started |
-| II-07.02 | P1 | Population exposure by admin/band | II-06.04, II-07.01 | population columns in outputs | not-started |
-| II-07.03 | P2 | Building exposure | II-07.02 | building exposure columns | not-started |
-| II-08.01 | P1 | COD-PS baseline adapter | II-06.02, II-05.02 | processed COD-PS layers | not-started |
-| II-08.02 | P1 | OSM fallback adapter | II-06.01, II-05.02 | OSM infrastructure cache | not-started |
-| II-08.03 | P1 | Infrastructure exposure | II-06.04, II-08.01 | health, education, road exposure | not-started |
-| II-09.01 | P1 | Initial impact result writer | II-07.02, II-08.03 | `initial_impact.json` | not-started |
-| II-09.02 | P1 | Confidence and data-gap scoring | II-09.01 | confidence fields | not-started |
-| II-09.03 | P2 | Map output profile | II-09.01 | `initial_impact.png` | not-started |
-| II-09.04 | P2 | OCHA-DAP/GDACS/ADAM comparison adapter | II-09.01 | source disagreement report | not-started |
-| II-10.01 | P3 | Historical event validation run 1 | II-09.02 | validation notes | not-started |
-| II-10.02 | P3 | Historical event validation run 2 | II-10.01 | extraction decision input | not-started |
-| II-10.03 | P3 | Rust boundary evaluation | II-10.02 | performance recommendation | not-started |
+| II-00.01 | P0 | Repo package skeleton and config paths | none | `scripts/initial_impact/` | done |
+| II-00.02 | P0 | Core schemas and JSON validators | II-00.01 | `schemas.py`, schema tests | done |
+| II-00.03 | P0 | Fixture strategy and sample event files | II-00.01 | `tests/fixtures/initial_impact/` | done |
+| II-01.01 | P0 | Provider base interfaces | II-00.02 | `providers/base.py` | done |
+| II-01.02 | P0 | Candidate registry writer | II-00.02 | `data/events/_registry/candidates.json` | done |
+| II-01.03 | P0 | GDACS event provider | II-01.01 | candidate records with GDACS IDs | done |
+| II-01.04 | P0 | ReliefWeb event provider | II-01.01 | candidate records with ReliefWeb IDs | done |
+| II-01.05 | P0 | Candidate merge and provenance | II-01.02, II-01.03, II-01.04 | merged candidate records | done |
+| II-01.06 | P0 | Event selection workspace | II-01.05 | `data/events/{slug}/` folders | done |
+| II-01.07 | P0 | A&A Cell activation gate | II-01.06 | `activation.json`, stage checklist | done |
+| II-02.01 | P0 | Stage runner and status files | II-01.07 | `stage_status.json` | done |
+| II-02.02 | P0 | Analyst CLI shell | II-02.01 | `cli.py list-stages/status/run-stage` | done |
+| II-03.01 | P0 | Source index writer | II-01.06 | `source_index.json` | done |
+| II-03.02 | P0 | ReliefWeb SDR downloader | II-03.01, II-01.04 | `data/sdr/{slug}/manifest.json` | done |
+| II-04.01 | P0 | GDACS hazard product downloader | II-01.03 | raw KML/GeoJSON files | done |
+| II-04.02 | P0 | GDACS geometry parser | II-04.01, II-00.03 | `hazard_geometry.json` | done |
+| II-05.01 | P0 | ADM0 candidate country detection | II-04.02 | candidate ISO3 list | done |
+| II-05.02 | P0 | Operator country selection | II-05.01 | `country_selection.json` | done |
+| II-06.01 | P0 | Baseline registry | II-00.02 | `baseline_index.json` | done |
+| II-06.02 | P0 | HDX dataset search/download helper | II-06.01 | HDX metadata records | done |
+| II-06.03 | P0 | COD-AB baseline adapter | II-06.02, II-05.02 | processed admin boundaries | done |
+| II-06.04 | P1 | Hazard/admin overlay and disjoint bands | II-04.02, II-06.03 | `exposure_admin.csv` geometry fields | done |
+| II-07.01 | P1 | WorldPop baseline adapter | II-06.01, II-05.02 | population raster index | done |
+| II-07.02 | P1 | Population exposure by admin/band | II-06.04, II-07.01 | population columns in outputs | done |
+| II-07.03 | P2 | Building exposure | II-07.02 | building exposure columns | done |
+| II-07.04 | P1 | WorldPop 100m constrained raster upgrade | II-07.02 | 100m population exposure | done |
+| II-07.05 | P1 | COD-PS dasymetric population adjustment | II-07.04 | census-calibrated SIDS exposure | done |
+| II-08.01 | P1 | COD-PS baseline adapter | II-06.02, II-05.02 | processed COD-PS layers | done |
+| II-08.02 | P1 | OSM fallback adapter | II-06.01, II-05.02 | OSM infrastructure cache | done |
+| II-08.03 | P1 | Infrastructure exposure | II-06.04, II-08.01 | health, education, road exposure | done |
+| II-09.01 | P1 | Initial impact result writer | II-07.02, II-08.03 | `initial_impact.json` | done |
+| II-09.02 | P1 | Confidence and data-gap scoring | II-09.01 | confidence fields | done |
+| II-09.03 | P2 | Map output profile | II-09.01 | `initial_impact.png` | done |
+| II-09.04 | P2 | GDACS exposure comparison adapter | II-09.01 | A&A Cell vs GDACS comparison | done |
+| II-10.01 | P2 | GDACS historical TC event collector | II-09.01 | `data/events/_historical/` archive | done |
+| II-10.02 | P2 | A&A Cell model validation run | II-10.01, II-07.04 | validation report, per-event comparison | done |
+| II-10.03 | P2 | Confidence calibration from historical data | II-10.02 | calibrated confidence scoring | done |
+| II-10.04 | P3 | Rust boundary evaluation | II-10.03 | performance recommendation | not-started |
 
 ## Detailed Technical Spec Links
 
@@ -132,8 +135,52 @@ Detailed technical specs are stored under `docs/modules/initial-impact/`. The ro
 | Population and buildings | II-07.* | `docs/modules/initial-impact/07-population-buildings.md` |
 | Infrastructure exposure | II-08.* | `docs/modules/initial-impact/08-infrastructure-exposure.md` |
 | Impact outputs, confidence, maps | II-09.* | `docs/modules/initial-impact/09-impact-products-confidence.md` |
+| Historical exposure & model validation | II-10.* | `docs/modules/initial-impact/10-historical-exposure-model.md` |
+| Validation results (SINLAKU/FUNG-WONG) | II-10.02 | `docs/VALIDATION_RESULTS.md` |
+| Implementation hardening review | II-HR.* | `docs/reviews/initial-impact-hardening-review-2026-05-11.md` |
 
 Developer rule: every implementation PR should reference at least one roadmap ID and one detailed spec file.
+
+## Hardening Rounds Before Platform Extraction
+
+These rounds should happen before Rust optimization, PostGIS persistence, NATS workers, or broader A&A Cell Activation API extraction. The code is already beyond the first prototype stages; the next risk is operational reliability.
+
+| ID | Priority | Work package | Depends on | Main output | Status |
+|---|---|---|---|---|---|
+| II-HR0.01 | P0 | Progress and repo hygiene reality sync | II-10.03 | updated progress docs, ignored/generated artifact policy | not-started |
+| II-HR0.02 | P0 | Stale command and encoding cleanup | II-HR0.01 | corrected examples, normalized docs | not-started |
+| II-HR1.01 | P0 | Output path contract alignment | II-04.02, II-05.02 | canonical path tests for geometry and country selection | not-started |
+| II-HR1.02 | P0 | Stage status integrity | II-02.01, II-09.01 | accurate stage transitions and warning states | not-started |
+| II-HR1.03 | P0 | Complete `run-stage` workflow wiring | II-HR1.02 | every canonical stage runnable by stage ID | not-started |
+| II-HR2.01 | P0 | Missing-data fallback policy | II-09.02 | source status and data-gap schema updates | not-started |
+| II-HR2.02 | P0 | CHD/OCHA estimate optional path | II-HR2.01 | exposure run continues without external estimate | not-started |
+| II-HR2.03 | P0 | COD-PS unavailable fallback to WorldPop TIFF | II-HR2.01, II-07.04 | population exposure without COD-PS adjustment | not-started |
+| II-HR2.04 | P0 | COD-AB, OSM, SDR partial-failure handling | II-HR2.01 | completed-with-warnings and clear analyst messages | not-started |
+| II-HR2.05 | P1 | Provider retry, cache, and rate-limit behavior | II-HR2.01 | deterministic fallback tests | not-started |
+| II-HR3.01 | P1 | Non-Pacific cyclone fixture expansion | II-HR1.01 | Indian Ocean, Caribbean, SE Asia fixtures | not-started |
+| II-HR3.02 | P1 | Antimeridian, small-island, and multi-country geometry tests | II-HR3.01 | geospatial edge-case test suite | not-started |
+| II-HR3.03 | P1 | Real small TIFF raster tests | II-HR3.01 | CRS, nodata, footprint, and pixel-edge validation | not-started |
+| II-HR4.01 | P0 | Move COD-PS adjustment out of validation package | II-07.05 | production-owned COD-PS scale-factor module | not-started |
+| II-HR4.02 | P0 | Confidence evidence accuracy | II-HR2.01, II-HR4.01 | confidence uses actual geometry/source/COD-PS metadata | not-started |
+| II-HR4.03 | P1 | Source disagreement state model | II-HR4.02 | matched/no-estimate/not-comparable/conflict states | not-started |
+| II-HR5.01 | P1 | End-to-end analyst workflow test | II-HR1.03, II-HR2.04 | one full offline event run from selection to map | not-started |
+| II-HR5.02 | P1 | Operational status and next-action UX | II-HR5.01 | analyst-readable status command improvements | not-started |
+| II-HR6.01 | P2 | Database sink specification only | II-HR4.02, II-HR5.01 | PostGIS-ready activation/exposure schema draft | not-started |
+
+### Missing-Data Operating Rules
+
+The module must assume source gaps are normal, especially outside the Pacific. A run should fail only when the required minimum data for the requested stage is absent.
+
+| Data source unavailable | Required behavior |
+|---|---|
+| OCHA CHD or other external exposure estimate | Continue with local exposure estimate; mark source comparison as `no_external_estimate` |
+| COD-PS | Use WorldPop TIFF directly; set COD-PS adjustment to not applied; add a data gap |
+| COD-AB | Try alternate HDX resource/cache; if no admin boundary exists, fail admin exposure for that country with a clear status |
+| OSM/Overpass | Continue population exposure; mark infrastructure layers unavailable and keep retry/cache metadata |
+| ReliefWeb SDR | Continue with `sdr.status = no_reports_found`; preserve query metadata |
+| WorldPop TIFF | Try configured fallback year/resolution; if no raster exists, fail population exposure for that country |
+
+Acceptance for II-HR2: missing optional sources must produce analyst-readable messages, machine-readable data gaps, and confidence penalties without crashing the full event workflow.
 
 ## Milestones
 
@@ -324,7 +371,7 @@ Goal: produce outputs useful for activation decisions.
 Tasks:
 
 - Add confidence scoring.
-- Compare against OCHA-DAP/GDACS/ADAM exposure estimates where available.
+- Compare against OCHA CHD/GDACS/ADAM exposure estimates where available.
 - Write `initial_impact.json`.
 - Generate first `initial_impact.png` map.
 - Add source index records for datasets used, including ReliefWeb SDR, COD, WorldPop, OSM/COD-PS, and hazard geometry.
@@ -459,18 +506,18 @@ Suggested PR checklist:
 | P0 | GDACS KML parser |
 | P0 | Hazard geometry output schema |
 | P0 | Country candidate selection |
-| P1 | JTWC/ATCF provider |
-| P1 | Admin overlay and disjoint bands |
-| P1 | WorldPop exposure |
-| P1 | WorldPop baseline adapter |
-| P1 | OSM baseline adapter |
-| P2 | ADAM/OCHA-DAP exposure adapter |
-| P2 | IBTrACS historical/backfill adapter |
+| P1 | ~~JTWC/ATCF provider~~ (Sprint 8) |
+| P1 | ~~Admin overlay and disjoint bands~~ (Sprint 6) |
+| P1 | ~~WorldPop exposure~~ (Sprint 6) |
+| P1 | ~~WorldPop baseline adapter~~ (Sprint 5) |
+| P1 | ~~OSM baseline adapter~~ (Sprint 5) |
+| P2 | ~~ADAM/OCHA CHD exposure adapter~~ (Sprint 8) |
+| P2 | ~~IBTrACS historical/backfill adapter~~ (Sprint 8) |
 | P2 | National/RSMC advisory adapter |
-| P2 | Building raster exposure |
-| P2 | COD-PS/OSM infrastructure exposure |
+| P2 | ~~Building raster exposure~~ (Sprint 7) |
+| P2 | ~~COD-PS/OSM infrastructure exposure~~ (Sprint 6) |
 | P2 | Source disagreement scoring |
-| P2 | Initial-impact map profile |
+| P2 | ~~Initial-impact map profile~~ (Sprint 7) |
 | P3 | PostGIS schema |
 | P3 | NATS worker wrapper |
 | P3 | Rust overlay engine evaluation |

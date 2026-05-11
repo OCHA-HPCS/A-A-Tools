@@ -10,9 +10,9 @@ The immediate target is tropical cyclone and typhoon events. The design should s
 
 ## Research Baseline
 
-### OCHA-DAP Storm Harmonisation
+### OCHA CHD Storm Harmonisation
 
-The OCHA-DAP storm impact harmonisation dashboard at `https://ocha-dap.github.io/ds-storm-impact-harmonisation/` is a static client dashboard backed by two public JSON files:
+The OCHA CHD storm impact harmonisation dashboard at `https://ocha-dap.github.io/ds-storm-impact-harmonisation/` is a static client dashboard backed by two public JSON files:
 
 - `assets/exposure_data.json`: country-level storm exposure records.
 - `assets/adm1_exposure_data.json`: admin-1 storm exposure records.
@@ -30,7 +30,7 @@ The public dashboard fields include:
 - Geography: `iso3`, `country_name`, and for admin-1 `adm1_name`, `adm1_type`, `fips_admin`, `gmi_admin`.
 - Exposure estimates: `pop_34kt_*`, `pop_50kt_*`, `pop_64kt_*`, where source suffixes are `adam`, `gdacs`, and `chd`.
 
-The OCHA-DAP GitHub `main` branch only exposes a minimal README and license, but the `gdacs-adam-data` branch contains the relevant pipeline design. The branch README says the workflow runs:
+The OCHA CHD GitHub `main` branch only exposes a minimal README and license, but the `gdacs-adam-data` branch contains the relevant pipeline design. The branch README says the workflow runs:
 
 ```text
 adam_historical_exposure.py
@@ -271,7 +271,7 @@ candidate_event:
 
 ## Exposure Harmonisation Spec
 
-Exposure records should follow the OCHA-DAP pattern: source-specific values remain separate, and the analysis layer chooses how to interpret them.
+Exposure records should follow the OCHA CHD pattern: source-specific values remain separate, and the analysis layer chooses how to interpret them.
 
 ### Exposure Record
 
@@ -761,7 +761,7 @@ Extend `config/events.json` toward this shape:
 - Add candidate event queue file under `data/events/_registry/candidates.json`.
 - Add selected-event activation record under `data/events/{slug}/activation.json`.
 - Add source index writer for existing `data/sdr` and manual files.
-- Add exposure data contracts and parser for public OCHA-DAP dashboard JSON.
+- Add exposure data contracts and parser for public OCHA CHD dashboard JSON.
 - Add tests for exposure schema and event identity merge logic.
 
 ### Phase 2 - Dynamic Source Ingestion

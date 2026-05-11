@@ -1,0 +1,49 @@
+{
+  "href": "https://api.reliefweb.int/v2/disasters",
+  "totalCount": 2,
+  "count": 2,
+  "data": [
+    {
+      "id": "58901",
+      "score": 1.0,
+      "fields": {
+        "name": "Typhoon Sinlaku - Apr 2026",
+        "glide": "TC-2026-000050-FSM",
+        "status": "current",
+        "date": {
+          "created": "2026-04-10T12:00:00+00:00",
+          "event": "2026-04-09"
+        },
+        "country": [
+          {"iso3": "FSM", "name": "Micronesia (Federated States of)"},
+          {"iso3": "GUM", "name": "Guam"},
+          {"iso3": "MNP", "name": "Northern Mariana Islands"}
+        ],
+        "type": [
+          {"id": 4611, "name": "Tropical Cyclone", "code": "TC"}
+        ],
+        "url": "https://reliefweb.int/disaster/tc-2026-000050-fsm"
+      }
+    },
+    {
+      "id": "58950",
+      "score": 0.8,
+      "fields": {
+        "name": "Tropical Cyclone Maila - May 2026",
+        "glide": "TC-2026-000065-SLB",
+        "status": "current",
+        "date": {
+          "created": "2026-05-02T08:00:00+00:00",
+          "event": "2026-05-01"
+        },
+        "country": [
+          {"iso3": "SLB", "name": "Solomon Islands"}
+        ],
+        "type": [
+          {"id": 4611, "name": "Tropical Cyclone", "code": "TC"}
+        ],
+        "url": "https://reliefweb.int/disaster/tc-2026-000065-slb"
+      }
+    }
+  ]
+}

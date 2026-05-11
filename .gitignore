@@ -65,5 +65,13 @@ external_research/
 Thumbs.db
 ~$*
 
+# Generated validation outputs (large rasters and comparison JSONs)
+data/validation/worldpop_cache/
+data/validation/boundary_cache/
+data/validation/*/comparison.json
+
+# Debug scratch scripts (should be converted to tests)
+_debug_*.py
+
 # Logs (pipeline output)
 logs/*.log

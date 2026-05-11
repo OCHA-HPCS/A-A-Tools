@@ -44,7 +44,7 @@ Status record:
 ```yaml
 stage_status:
   stage_id: string
-  status: pending|running|completed|failed|skipped
+  status: pending|running|completed|completed_with_warnings|failed|skipped
   started_at: datetime|null
   completed_at: datetime|null
   message: string
@@ -75,6 +75,19 @@ stage_status:
 - Support `--replace` only where overwriting is safe and explicit.
 - Fail with a useful message when dependencies are missing.
 - Record failures in `stage_status.json`.
+- Treat missing optional data as `completed_with_warnings`, not silent success.
+- Treat missing required data as `failed` with the missing source, country, and stage recorded.
+
+## Missing-Data Status Rules
+
+| Condition | Stage status | Analyst message |
+|---|---|---|
+| Optional comparison source missing, such as CHD/OCHA estimate | `completed_with_warnings` | "External comparison estimate unavailable; local exposure estimate produced." |
+| COD-PS missing but WorldPop TIFF available | `completed_with_warnings` | "COD-PS unavailable; WorldPop population used without dasymetric adjustment." |
+| OSM/Overpass unavailable | `completed_with_warnings` | "Infrastructure exposure incomplete; population exposure produced." |
+| ReliefWeb SDR has no matching reports | `completed_with_warnings` | "No SDR documents found for query; event analysis can continue." |
+| COD-AB missing for selected country | `failed` for admin/exposure stage | "Admin boundaries unavailable for ISO3; cannot aggregate exposure." |
+| WorldPop TIFF missing for selected country and no fallback year/resolution exists | `failed` for population exposure | "Population raster unavailable for ISO3; population exposure not produced." |
 
 ## Acceptance
 
@@ -82,3 +95,4 @@ stage_status:
 - `status {slug}` reads event status without running analysis.
 - `run-stage {slug} 07-run-exposure` runs only one stage after dependency checks.
 - Failed stages are visible to analysts and rerunnable.
+- Partial success stages show warnings and data gaps in both CLI output and `stage_status.json`.

@@ -32,9 +32,9 @@ This spec covers:
 | WFP/Vantor | AI damage points | `data/events/{slug}/sat-imagery/processed/` |
 | Manual documents | Government/UNDAC/WHO/IOM notes | `data/SDR/{slug}/{territory}/` |
 
-## OCHA-DAP Harmonisation Pattern
+## OCHA CHD Harmonisation Pattern
 
-The OCHA-DAP storm impact harmonisation dashboard keeps source-specific exposure estimates rather than collapsing them into one value. Its public dashboard JSON exposes country and admin-1 records with storm identifiers (`sid`, `storm_id`, `atcf_id`, GDACS `event_id` and `episode_id`), geography (`iso3`, country/admin names), and source-specific exposure fields such as `pop_34kt_adam`, `pop_34kt_gdacs`, and `pop_34kt_chd`.
+The OCHA CHD storm impact harmonisation dashboard keeps source-specific exposure estimates rather than collapsing them into one value. Its public dashboard JSON exposes country and admin-1 records with storm identifiers (`sid`, `storm_id`, `atcf_id`, GDACS `event_id` and `episode_id`), geography (`iso3`, country/admin names), and source-specific exposure fields such as `pop_34kt_adam`, `pop_34kt_gdacs`, and `pop_34kt_chd`.
 
 The relevant upstream branch, `gdacs-adam-data`, runs separate ADAM and GDACS historical exposure pipelines and then joins ADAM, GDACS, and CHD outputs. A-A-Tools should follow the same principle: preserve each source estimate, record source availability and confidence, and let the analysis layer decide how to use disagreements.
 

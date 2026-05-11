@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+  xmlns:gdacs="http://www.gdacs.org"
+  xmlns:geo="http://www.w3.org/2003/01/geo/wgs84_pos#"
+  xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>GDACS - Tropical Cyclones</title>
+    <item>
+      <title>Tropical Cyclone SINLAKU-26</title>
+      <link>https://gdacs.org/report.aspx?eventid=1001270&amp;episodeid=16&amp;eventtype=TC</link>
+      <gdacs:eventtype>TC</gdacs:eventtype>
+      <gdacs:eventid>1001270</gdacs:eventid>
+      <gdacs:episodeid>16</gdacs:episodeid>
+      <gdacs:alertlevel>Red</gdacs:alertlevel>
+      <gdacs:severity>Category 5 (Saffir-Simpson scale)</gdacs:severity>
+      <gdacs:country>FSM, GUM, MNP</gdacs:country>
+      <gdacs:glide>TC-2026-000050-FSM</gdacs:glide>
+      <gdacs:fromdate>2026-04-09T00:00:00Z</gdacs:fromdate>
+      <geo:lat>7.45</geo:lat>
+      <geo:long>151.85</geo:long>
+    </item>
+    <item>
+      <title>Tropical Cyclone MAILA-26</title>
+      <link>https://gdacs.org/report.aspx?eventid=1001285&amp;episodeid=8&amp;eventtype=TC</link>
+      <gdacs:eventtype>TC</gdacs:eventtype>
+      <gdacs:eventid>1001285</gdacs:eventid>
+      <gdacs:episodeid>8</gdacs:episodeid>
+      <gdacs:alertlevel>Orange</gdacs:alertlevel>
+      <gdacs:severity>Category 2 (Saffir-Simpson scale)</gdacs:severity>
+      <gdacs:country>SLB</gdacs:country>
+      <gdacs:glide>TC-2026-000065-SLB</gdacs:glide>
+      <gdacs:fromdate>2026-05-01T00:00:00Z</gdacs:fromdate>
+      <geo:lat>-9.42</geo:lat>
+      <geo:long>160.03</geo:long>
+    </item>
+  </channel>
+</rss>

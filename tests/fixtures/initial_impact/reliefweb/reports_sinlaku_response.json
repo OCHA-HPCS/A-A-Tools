@@ -1,0 +1,77 @@
+{
+  "href": "https://api.reliefweb.int/v2/reports",
+  "totalCount": 3,
+  "count": 3,
+  "data": [
+    {
+      "id": "4200001",
+      "fields": {
+        "title": "Micronesia: Typhoon Sinlaku - Situation Report No. 1",
+        "date": {
+          "created": "2026-04-12T10:00:00+00:00",
+          "original": "2026-04-12"
+        },
+        "source": [
+          {"name": "OCHA"}
+        ],
+        "country": [
+          {"iso3": "FSM", "name": "Micronesia (Federated States of)"}
+        ],
+        "url": "https://reliefweb.int/report/micronesia/typhoon-sinlaku-sitrep-1",
+        "file": [
+          {
+            "url": "https://reliefweb.int/attachments/sinlaku-sitrep1.pdf",
+            "filename": "sinlaku-sitrep1.pdf",
+            "mimetype": "application/pdf"
+          }
+        ],
+        "format": [{"name": "Situation Report"}]
+      }
+    },
+    {
+      "id": "4200002",
+      "fields": {
+        "title": "Micronesia: Typhoon Sinlaku - Flash Update No. 1",
+        "date": {
+          "created": "2026-04-10T16:00:00+00:00",
+          "original": "2026-04-10"
+        },
+        "source": [
+          {"name": "OCHA"}
+        ],
+        "country": [
+          {"iso3": "FSM", "name": "Micronesia (Federated States of)"},
+          {"iso3": "GUM", "name": "Guam"}
+        ],
+        "url": "https://reliefweb.int/report/micronesia/typhoon-sinlaku-flash-1",
+        "file": [
+          {
+            "url": "https://reliefweb.int/attachments/sinlaku-flash1.pdf",
+            "filename": "sinlaku-flash1.pdf",
+            "mimetype": "application/pdf"
+          }
+        ],
+        "format": [{"name": "Flash Update"}]
+      }
+    },
+    {
+      "id": "4200003",
+      "fields": {
+        "title": "Micronesia: Typhoon Sinlaku - Impact Assessment Map",
+        "date": {
+          "created": "2026-04-15T09:00:00+00:00",
+          "original": "2026-04-15"
+        },
+        "source": [
+          {"name": "MapAction"}
+        ],
+        "country": [
+          {"iso3": "FSM", "name": "Micronesia (Federated States of)"}
+        ],
+        "url": "https://reliefweb.int/map/micronesia/typhoon-sinlaku-map-1",
+        "file": [],
+        "format": [{"name": "Map"}]
+      }
+    }
+  ]
+}

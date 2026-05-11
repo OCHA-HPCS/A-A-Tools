@@ -314,7 +314,7 @@ Merge rules:
 | GDACS event API/KML | Event details, forecast/observed polygons, track | Required |
 | ReliefWeb disaster/report API | Event/disaster confirmation, GLIDE/disaster ID, source documents | Required as second event source |
 | JTWC/ATCF | Best-track and advisory geometry | Next after GDACS/ReliefWeb |
-| OCHA-DAP exposure JSON | Cross-source exposure comparison | Optional in MVP |
+| OCHA CHD exposure JSON | Cross-source exposure comparison | Optional in MVP |
 | ADAM | Exposure estimates | Later/auth-dependent |
 | CHD/IBTrACS exposure | Historical analogue and comparison | Later/data-dependent |
 | National/RSMC advisories | Event confirmation and local warning context | Later/source-specific |
@@ -611,7 +611,7 @@ Minimum tests before using operationally:
 16. Add OSM/COD-PS infrastructure exposure.
 17. Write `initial_impact.json` and `initial_impact_admin.csv`.
 18. Add map generation profile.
-19. Compare against OCHA-DAP/GDACS/ADAM exposure estimates when available.
+19. Compare against OCHA CHD/GDACS/ADAM exposure estimates when available.
 
 ## Future Rust Boundary
 
