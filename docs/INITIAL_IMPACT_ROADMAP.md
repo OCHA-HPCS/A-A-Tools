@@ -137,6 +137,7 @@ Detailed technical specs are stored under `docs/modules/initial-impact/`. The ro
 | Impact outputs, confidence, maps | II-09.* | `docs/modules/initial-impact/09-impact-products-confidence.md` |
 | Historical exposure & model validation | II-10.* | `docs/modules/initial-impact/10-historical-exposure-model.md` |
 | Validation results (SINLAKU/FUNG-WONG) | II-10.02 | `docs/VALIDATION_RESULTS.md` |
+| Database sink specification | II-HR6.01 | `docs/modules/initial-impact/11-database-sink.md` |
 | Implementation hardening review | II-HR.* | `docs/reviews/initial-impact-hardening-review-2026-05-11.md` |
 
 Developer rule: every implementation PR should reference at least one roadmap ID and one detailed spec file.
@@ -152,20 +153,20 @@ These rounds should happen before Rust optimization, PostGIS persistence, NATS w
 | II-HR1.01 | P0 | Output path contract alignment | II-04.02, II-05.02 | canonical path tests for geometry and country selection | done |
 | II-HR1.02 | P0 | Stage status integrity | II-02.01, II-09.01 | accurate stage transitions and warning states | done |
 | II-HR1.03 | P0 | Complete `run-stage` workflow wiring | II-HR1.02 | every canonical stage runnable by stage ID | done |
-| II-HR2.01 | P0 | Missing-data fallback policy | II-09.02 | source status and data-gap schema updates | not-started |
-| II-HR2.02 | P0 | CHD/OCHA estimate optional path | II-HR2.01 | exposure run continues without external estimate | not-started |
-| II-HR2.03 | P0 | COD-PS unavailable fallback to WorldPop TIFF | II-HR2.01, II-07.04 | population exposure without COD-PS adjustment | not-started |
-| II-HR2.04 | P0 | COD-AB, OSM, SDR partial-failure handling | II-HR2.01 | completed-with-warnings and clear analyst messages | not-started |
-| II-HR2.05 | P1 | Provider retry, cache, and rate-limit behavior | II-HR2.01 | deterministic fallback tests | not-started |
-| II-HR3.01 | P1 | Non-Pacific cyclone fixture expansion | II-HR1.01 | Indian Ocean, Caribbean, SE Asia fixtures | not-started |
-| II-HR3.02 | P1 | Antimeridian, small-island, and multi-country geometry tests | II-HR3.01 | geospatial edge-case test suite | not-started |
-| II-HR3.03 | P1 | Real small TIFF raster tests | II-HR3.01 | CRS, nodata, footprint, and pixel-edge validation | not-started |
+| II-HR2.01 | P0 | Missing-data fallback policy | II-09.02 | source status and data-gap schema updates | done |
+| II-HR2.02 | P0 | CHD/OCHA estimate optional path | II-HR2.01 | exposure run continues without external estimate | done |
+| II-HR2.03 | P0 | COD-PS unavailable fallback to WorldPop TIFF | II-HR2.01, II-07.04 | population exposure without COD-PS adjustment | done |
+| II-HR2.04 | P0 | COD-AB, OSM, SDR partial-failure handling | II-HR2.01 | completed-with-warnings and clear analyst messages | done |
+| II-HR2.05 | P1 | Provider retry, cache, and rate-limit behavior | II-HR2.01 | deterministic fallback tests | done |
+| II-HR3.01 | P1 | Non-Pacific cyclone fixture expansion | II-HR1.01 | Indian Ocean, Caribbean, SE Asia fixtures | done |
+| II-HR3.02 | P1 | Antimeridian, small-island, and multi-country geometry tests | II-HR3.01 | geospatial edge-case test suite | done |
+| II-HR3.03 | P1 | Real small TIFF raster tests | II-HR3.01 | CRS, nodata, footprint, and pixel-edge validation | done |
 | II-HR4.01 | P0 | Move COD-PS adjustment out of validation package | II-07.05 | production-owned COD-PS scale-factor module | done |
-| II-HR4.02 | P0 | Confidence evidence accuracy | II-HR2.01, II-HR4.01 | confidence uses actual geometry/source/COD-PS metadata | not-started |
-| II-HR4.03 | P1 | Source disagreement state model | II-HR4.02 | matched/no-estimate/not-comparable/conflict states | not-started |
-| II-HR5.01 | P1 | End-to-end analyst workflow test | II-HR1.03, II-HR2.04 | one full offline event run from selection to map | not-started |
-| II-HR5.02 | P1 | Operational status and next-action UX | II-HR5.01 | analyst-readable status command improvements | not-started |
-| II-HR6.01 | P2 | Database sink specification only | II-HR4.02, II-HR5.01 | PostGIS-ready activation/exposure schema draft | not-started |
+| II-HR4.02 | P0 | Confidence evidence accuracy | II-HR2.01, II-HR4.01 | confidence uses actual geometry/source/COD-PS metadata | done |
+| II-HR4.03 | P1 | Source disagreement state model | II-HR4.02 | matched/no-estimate/not-comparable/conflict states | done |
+| II-HR5.01 | P1 | End-to-end analyst workflow test | II-HR1.03, II-HR2.04 | one full offline event run from selection to map | done |
+| II-HR5.02 | P1 | Operational status and next-action UX | II-HR5.01 | analyst-readable status command improvements | done |
+| II-HR6.01 | P2 | Database sink specification only | II-HR4.02, II-HR5.01 | PostGIS-ready activation/exposure schema draft | done |
 
 ### Missing-Data Operating Rules
 

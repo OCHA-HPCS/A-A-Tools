@@ -1,0 +1,88 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-61.50, 14.60]
+      },
+      "properties": {
+        "eventname": "BERYL-24",
+        "eventid": 1001100,
+        "episodeid": 7,
+        "eventtype": "TC",
+        "alertlevel": "Red",
+        "severity": "Category 5",
+        "country": "GRD, VCT, BRB, JAM",
+        "glide": "TC-2024-000080-GRD",
+        "fromdate": "2024-06-28",
+        "todate": "2024-07-09",
+        "class": "track_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-65.20, 15.10]
+      },
+      "properties": {
+        "class": "track_point",
+        "wind_speed_kt": 160,
+        "timestamp": "2024-07-01T18:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-54.00, 11.00],
+          [-58.00, 12.50],
+          [-61.50, 14.60],
+          [-65.20, 15.10],
+          [-70.00, 16.50],
+          [-76.00, 17.80],
+          [-82.00, 19.00]
+        ]
+      },
+      "properties": {
+        "class": "track_line"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-67.0, 13.0], [-59.0, 13.0], [-59.0, 17.0], [-67.0, 17.0], [-67.0, 13.0]]]
+      },
+      "properties": {
+        "class": "wind_34kt",
+        "wind_threshold_kt": 34
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-65.5, 13.5], [-60.5, 13.5], [-60.5, 16.5], [-65.5, 16.5], [-65.5, 13.5]]]
+      },
+      "properties": {
+        "class": "wind_50kt",
+        "wind_threshold_kt": 50
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-64.0, 14.0], [-62.0, 14.0], [-62.0, 16.0], [-64.0, 16.0], [-64.0, 14.0]]]
+      },
+      "properties": {
+        "class": "wind_64kt",
+        "wind_threshold_kt": 64
+      }
+    }
+  ]
+}

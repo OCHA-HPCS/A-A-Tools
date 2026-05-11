@@ -1,0 +1,113 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [179.50, -17.80]
+      },
+      "properties": {
+        "eventname": "YASA-20",
+        "eventid": 1000800,
+        "episodeid": 5,
+        "eventtype": "TC",
+        "alertlevel": "Red",
+        "severity": "Category 5",
+        "country": "FJI",
+        "glide": "TC-2020-000200-FJI",
+        "fromdate": "2020-12-14",
+        "todate": "2020-12-18",
+        "class": "track_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-179.80, -16.90]
+      },
+      "properties": {
+        "class": "track_point",
+        "wind_speed_kt": 145,
+        "timestamp": "2020-12-17T00:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [175.00, -14.50],
+          [177.00, -16.00],
+          [179.50, -17.80],
+          [-179.80, -16.90],
+          [-178.00, -15.50]
+        ]
+      },
+      "properties": {
+        "class": "track_line"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[177.0, -20.0], [180.0, -20.0], [180.0, -15.0], [177.0, -15.0], [177.0, -20.0]]]
+      },
+      "properties": {
+        "class": "wind_34kt",
+        "wind_threshold_kt": 34,
+        "_note": "Eastern half of 34kt band (western hemisphere portion in separate feature)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-180.0, -20.0], [-177.0, -20.0], [-177.0, -15.0], [-180.0, -15.0], [-180.0, -20.0]]]
+      },
+      "properties": {
+        "class": "wind_34kt",
+        "wind_threshold_kt": 34,
+        "_note": "Western half of 34kt band crossing antimeridian"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[178.0, -19.0], [180.0, -19.0], [180.0, -16.0], [178.0, -16.0], [178.0, -19.0]]]
+      },
+      "properties": {
+        "class": "wind_50kt",
+        "wind_threshold_kt": 50,
+        "_note": "Eastern half of 50kt band"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-180.0, -19.0], [-179.0, -19.0], [-179.0, -16.0], [-180.0, -16.0], [-180.0, -19.0]]]
+      },
+      "properties": {
+        "class": "wind_50kt",
+        "wind_threshold_kt": 50,
+        "_note": "Western half of 50kt band crossing antimeridian"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[179.0, -18.5], [180.0, -18.5], [180.0, -16.5], [179.0, -16.5], [179.0, -18.5]]]
+      },
+      "properties": {
+        "class": "wind_64kt",
+        "wind_threshold_kt": 64,
+        "_note": "64kt band near antimeridian (eastern side)"
+      }
+    }
+  ]
+}

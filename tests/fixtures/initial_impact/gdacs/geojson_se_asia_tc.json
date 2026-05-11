@@ -1,0 +1,88 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [124.80, 11.20]
+      },
+      "properties": {
+        "eventname": "RAI-21",
+        "eventid": 1000850,
+        "episodeid": 12,
+        "eventtype": "TC",
+        "alertlevel": "Red",
+        "severity": "Category 5",
+        "country": "PHL",
+        "glide": "TC-2021-000190-PHL",
+        "fromdate": "2021-12-14",
+        "todate": "2021-12-20",
+        "class": "track_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [123.50, 9.80]
+      },
+      "properties": {
+        "class": "track_point",
+        "wind_speed_kt": 155,
+        "timestamp": "2021-12-16T06:00:00Z"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [130.00, 7.00],
+          [128.00, 8.50],
+          [126.00, 9.80],
+          [124.80, 11.20],
+          [123.50, 9.80],
+          [120.00, 10.50],
+          [116.00, 11.00]
+        ]
+      },
+      "properties": {
+        "class": "track_line"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[121.0, 8.0], [127.0, 8.0], [127.0, 13.0], [121.0, 13.0], [121.0, 8.0]]]
+      },
+      "properties": {
+        "class": "wind_34kt",
+        "wind_threshold_kt": 34
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[122.0, 9.0], [126.0, 9.0], [126.0, 12.0], [122.0, 12.0], [122.0, 9.0]]]
+      },
+      "properties": {
+        "class": "wind_50kt",
+        "wind_threshold_kt": 50
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[123.0, 10.0], [125.5, 10.0], [125.5, 11.5], [123.0, 11.5], [123.0, 10.0]]]
+      },
+      "properties": {
+        "class": "wind_64kt",
+        "wind_threshold_kt": 64
+      }
+    }
+  ]
+}
