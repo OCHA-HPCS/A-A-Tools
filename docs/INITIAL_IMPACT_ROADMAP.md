@@ -147,11 +147,11 @@ These rounds should happen before Rust optimization, PostGIS persistence, NATS w
 
 | ID | Priority | Work package | Depends on | Main output | Status |
 |---|---|---|---|---|---|
-| II-HR0.01 | P0 | Progress and repo hygiene reality sync | II-10.03 | updated progress docs, ignored/generated artifact policy | not-started |
-| II-HR0.02 | P0 | Stale command and encoding cleanup | II-HR0.01 | corrected examples, normalized docs | not-started |
-| II-HR1.01 | P0 | Output path contract alignment | II-04.02, II-05.02 | canonical path tests for geometry and country selection | not-started |
-| II-HR1.02 | P0 | Stage status integrity | II-02.01, II-09.01 | accurate stage transitions and warning states | not-started |
-| II-HR1.03 | P0 | Complete `run-stage` workflow wiring | II-HR1.02 | every canonical stage runnable by stage ID | not-started |
+| II-HR0.01 | P0 | Progress and repo hygiene reality sync | II-10.03 | updated progress docs, ignored/generated artifact policy | done |
+| II-HR0.02 | P0 | Stale command and encoding cleanup | II-HR0.01 | corrected examples, normalized docs | done |
+| II-HR1.01 | P0 | Output path contract alignment | II-04.02, II-05.02 | canonical path tests for geometry and country selection | done |
+| II-HR1.02 | P0 | Stage status integrity | II-02.01, II-09.01 | accurate stage transitions and warning states | done |
+| II-HR1.03 | P0 | Complete `run-stage` workflow wiring | II-HR1.02 | every canonical stage runnable by stage ID | done |
 | II-HR2.01 | P0 | Missing-data fallback policy | II-09.02 | source status and data-gap schema updates | not-started |
 | II-HR2.02 | P0 | CHD/OCHA estimate optional path | II-HR2.01 | exposure run continues without external estimate | not-started |
 | II-HR2.03 | P0 | COD-PS unavailable fallback to WorldPop TIFF | II-HR2.01, II-07.04 | population exposure without COD-PS adjustment | not-started |
@@ -160,7 +160,7 @@ These rounds should happen before Rust optimization, PostGIS persistence, NATS w
 | II-HR3.01 | P1 | Non-Pacific cyclone fixture expansion | II-HR1.01 | Indian Ocean, Caribbean, SE Asia fixtures | not-started |
 | II-HR3.02 | P1 | Antimeridian, small-island, and multi-country geometry tests | II-HR3.01 | geospatial edge-case test suite | not-started |
 | II-HR3.03 | P1 | Real small TIFF raster tests | II-HR3.01 | CRS, nodata, footprint, and pixel-edge validation | not-started |
-| II-HR4.01 | P0 | Move COD-PS adjustment out of validation package | II-07.05 | production-owned COD-PS scale-factor module | not-started |
+| II-HR4.01 | P0 | Move COD-PS adjustment out of validation package | II-07.05 | production-owned COD-PS scale-factor module | done |
 | II-HR4.02 | P0 | Confidence evidence accuracy | II-HR2.01, II-HR4.01 | confidence uses actual geometry/source/COD-PS metadata | not-started |
 | II-HR4.03 | P1 | Source disagreement state model | II-HR4.02 | matched/no-estimate/not-comparable/conflict states | not-started |
 | II-HR5.01 | P1 | End-to-end analyst workflow test | II-HR1.03, II-HR2.04 | one full offline event run from selection to map | not-started |
@@ -446,7 +446,7 @@ python scripts/initial_impact/cli.py status sinlaku-fsm
 The same workflow should also support a single-stage rerun:
 
 ```bash
-python scripts/initial_impact/cli.py run-stage sinlaku-fsm 07-exposure
+python scripts/initial_impact/cli.py run-stage sinlaku-fsm 07-run-exposure
 ```
 
 ## Progress Tracking Template
