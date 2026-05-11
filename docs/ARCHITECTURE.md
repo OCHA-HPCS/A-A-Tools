@@ -1,20 +1,123 @@
 # A-A-Tools — Architecture
 
-> Last updated: 6 May 2026
+> Last updated: 11 May 2026
 
 ## Overview
 
-A-A Cell Tools is a toolkit for producing humanitarian Situation Analysis (SA) documents for tropical cyclone events in the Pacific. It combines LLM-assisted drafting with verified data from GDACS, JTWC, ReliefWeb, IOM/OCHA, and local media sources.
+A-A-Tools is a humanitarian Situation Analysis toolkit organized as **three projects** in a shared repository:
 
-During the Sinlaku and Maila response cycles, the repository grew into an operational disaster-analysis toolkit with IDA analysis, quality checks, severity scoring, satellite triangulation, affected-population scenarios, mapping, Excel/GIS exports, and DOCX/PDF reporting. The current-state analysis, file/module map, and future restructuring plan are documented in:
+| Project | Purpose | Status |
+|---------|---------|--------|
+| **Initial Impact** | Automated initial impact estimation for any TC event | Active development |
+| **Sinlaku** | IDA analysis, mapping, reports for Typhoon Sinlaku (FSM) | SA complete |
+| **Maila** | IDA analysis, mapping, reports for Cyclone Maila (SLB) | SA complete |
 
-- `docs/WORKFLOWS.md` — Operator handbook (start here for new team members)
-- `docs/CREDENTIALS.md` — API credentials and setup
-- `docs/CURRENT_SYSTEM_ANALYSIS.md`
-- `docs/MODULE_MAP.md`
-- `docs/SCRIPT_INVENTORY.md`
-- `docs/RESTRUCTURING_ROADMAP.md`
-- `docs/modules/README.md`
+The projects share common infrastructure (data downloaders, mapping, validation, database) but have separate analysis pipelines, test suites, and documentation.
+
+### Key Documents
+
+- [`docs/WORKFLOWS.md`](WORKFLOWS.md) — Operator handbook (start here for new team members)
+- [`docs/CREDENTIALS.md`](CREDENTIALS.md) — API credentials and setup
+- [`docs/SPECS.md`](SPECS.md) — File conventions, naming, workflow specs
+- [`docs/SCRIPT_INVENTORY.md`](SCRIPT_INVENTORY.md) — Classification of every script
+- [`docs/MODULE_MAP.md`](MODULE_MAP.md) — Module/file map
+- [`docs/CURRENT_SYSTEM_ANALYSIS.md`](CURRENT_SYSTEM_ANALYSIS.md) — Post-emergency technical analysis
+- [`docs/RESTRUCTURING_ROADMAP.md`](RESTRUCTURING_ROADMAP.md) — Future refactoring plan
+
+---
+
+## Project Separation
+
+### 1. Initial Impact
+
+Automated initial impact estimation for tropical cyclone events worldwide. Discovers events from GDACS, overlays hazard geometry with admin boundaries, produces population/infrastructure exposure estimates with confidence scoring.
+
+```
+scripts/initial_impact/         # Core module (providers, stages, schemas, CLI)
+tests/test_initial_impact.py    # Unit tests (providers, CLI, schemas)
+tests/test_hardening_*.py       # Hardening tests (geography, edge cases, workflow)
+tests/test_validation.py        # Validation framework tests
+tests/fixtures/initial_impact/  # Test fixtures (GDACS, HDX, ReliefWeb samples)
+docs/INITIAL_IMPACT_ROADMAP.md  # Build roadmap
+docs/INITIAL_IMPACT_PROGRESS.md # Progress tracker
+docs/modules/initial-impact/    # 12 detailed specs (00–11)
+```
+
+**Data flow:**
+```
+GDACS/ReliefWeb → Event Discovery → Country Detection → Baseline Overlay
+  → Population Exposure → Building/Infra → Impact Products + Confidence
+```
+
+### 2. Sinlaku (sinlaku-fsm)
+
+IDA damage analysis for Typhoon Sinlaku, GLIDE `TC-2026-000050-FSM`. Covers FSM (Chuuk, Yap, Pohnpei, Kosrae), Guam, CNMI.
+
+```
+scripts/ida/                    # IDA analysis module (25+ sheet generators)
+scripts/report/                 # DOCX/PDF report generation
+scripts/affected_pop/           # Affected-population scenarios
+scripts/mapping/                # FSM map generation
+scripts/analyze_ida.py          # Entry point
+scripts/generate_sinlaku_*.py   # Map generators
+scripts/generate_chuuk_*.py     # Chuuk map generators
+scripts/generate_report.py      # Report generator
+scripts/diagnostics/sinlaku/    # 44 diagnostic scripts
+tests/test_analyze_ida.py       # IDA analysis tests
+tests/test_ida_module.py        # IDA unit tests
+tests/test_report_sinlaku.py    # Report tests
+tests/test_gps_bounds.py        # GPS coordinate validation
+data/events/sinlaku-fsm/        # Event data (track, severity, IDA, satellite)
+data/boundaries/fsm/            # FSM admin boundaries
+data/SDR/sinlaku-fsm/           # Situation documents
+output/sinlaku-fsm/             # Generated maps, reports, text
+docs/events/sinlaku-fsm/        # SA templates, LLM prompts
+```
+
+### 3. Maila (maila-slb)
+
+IDA damage analysis for Cyclone Maila, GLIDE `TC-2026-000051-SLB`. Covers PNG and Solomon Islands.
+
+```
+scripts/ida_maila/              # IDA analysis module (21+ sheet generators)
+scripts/report_maila/           # DOCX/PDF report generation
+scripts/affected_pop_maila/     # Affected-population scenarios
+scripts/mapping_slb/            # SLB map generation
+scripts/analyze_ida_maila.py    # Entry point
+scripts/generate_maila_*.py     # Map generators
+scripts/generate_report_maila.py # Report generator
+scripts/diagnostics/maila/      # 7 diagnostic scripts
+tests/test_ida_maila.py         # IDA analysis tests
+tests/test_ida_maila_consistency.py # Consistency checks
+tests/test_report_accuracy.py   # Report accuracy tests
+tests/test_data_accuracy.py     # Data accuracy tests
+data/events/maila-slb/          # Event data
+data/boundaries/slb/            # SLB admin boundaries
+data/SDR/maila-slb/             # Situation documents
+output/maila-slb/               # Generated outputs
+docs/events/maila-slb/          # SA templates, LLM prompts
+```
+
+### Shared Infrastructure
+
+```
+scripts/validation/             # Validation framework (boundaries, population, GDACS)
+scripts/download_sdr.py         # ReliefWeb document downloader
+scripts/download_boundaries.py  # HDX/geoBoundaries boundary fetcher
+scripts/download_kobo*.py       # KoBo export downloaders
+scripts/init_db.py              # SQLite database builder
+scripts/export_excel.py         # Formatted Excel export
+scripts/export_docx.py          # DOCX export
+scripts/improve_report.py       # DOCX post-processor
+scripts/process_copernicus.py   # Copernicus EMS processor
+scripts/update_severity_from_sdr.py # Severity enrichment
+scripts/diagnostics/shared/     # 8 generic diagnostic utilities
+config/events.json              # Central event registry
+db/sa_events.db                 # SQLite database
+tests/conftest.py               # Shared pytest configuration
+tests/test_mapping.py           # Mapping framework tests
+tests/test_copernicus.py        # Copernicus tests
+```
 
 ---
 
@@ -22,80 +125,151 @@ During the Sinlaku and Maila response cycles, the repository grew into an operat
 
 ```
 A-A-Tools/
-├── archive/                         # Deprecated pre-standardization files (read-only)
-│   ├── data/
-│   │   ├── boundaries/              #   Old event-named boundary folders
-│   │   └── needs-assessment/        #   Root-level IDA data (→ data/events/{slug}/)
-│   ├── docs/
-│   │   ├── cyclone-maila/           #   → docs/events/maila-slb/
-│   │   ├── cyclone-sinlaku/         #   → docs/events/sinlaku-fsm/
-│   │   └── cyclone-sinlaku-Chuuk/   #   → docs/events/sinlaku-fsm/chuuk/
-│   └── output/
-│       ├── maps/                    #   → output/{slug}/maps/
-│       ├── output-maila/            #   → output/maila-slb/
-│       └── output-sinlaku/          #   → output/sinlaku-fsm/
-│
 ├── config/
-│   └── events.json                  # Central event registry (single source of truth)
+│   ├── events.json                  # Central event registry (single source of truth)
+│   ├── ida_severity_policy.json     # IDA severity and dedup policy
+│   └── post_kobo_corrections.json   # KoBo post-collection corrections
 │
 ├── data/
 │   ├── boundaries/{territory}/      # Admin boundary files (GeoJSON, shapefile)
+│   │   ├── fsm/                     #   FSM: ADM0-2 (Sinlaku)
+│   │   ├── slb/                     #   Solomon Islands: ADM0-1 (Maila)
+│   │   └── png/                     #   Papua New Guinea: ADM0-3
 │   ├── events/{event-slug}/         # Per-event structured data
 │   │   ├── track/                   #   Storm track CSV + XLSX
-│   │   ├── severity/                #   Municipality/province severity (JIAF phases)
-│   │   ├── needs-assessment/        #   IDA/KoBo damage assessment data
-│   │   └── sat-imagery/             #   Satellite imagery (pre/post-event)
-│   └── sdr/{event-slug}/            # Situation Document Repository (ReliefWeb downloads)
+│   │   ├── severity/                #   Municipality/province severity
+│   │   ├── needs-assessment/        #   IDA/KoBo data
+│   │   └── sat-imagery/             #   Satellite imagery
+│   ├── baseline/                    # FSM baseline data (infrastructure, fuel, distances)
+│   ├── SDR/{event-slug}/            # Situation Document Repository
+│   └── validation/                  # Validation cache (WorldPop, boundaries)
 │
 ├── db/
-│   └── sa_events.db                 # SQLite database (queryable event data)
+│   └── sa_events.db                 # SQLite database (tracks, severity, SDR metadata)
 │
 ├── docs/
-│   ├── ARCHITECTURE.md              # This file — system architecture
-│   ├── WORKFLOWS.md                 # Operator handbook (start here)
-│   ├── CREDENTIALS.md               # API credentials reference (shareable)
-│   ├── SPECS.md                     # File conventions, naming, workflow specs
+│   ├── ARCHITECTURE.md              # This file
+│   ├── WORKFLOWS.md                 # Operator handbook
+│   ├── SPECS.md                     # File conventions
+│   ├── CREDENTIALS.md               # API credentials reference
+│   ├── INITIAL_IMPACT_ROADMAP.md    # Initial Impact build roadmap
+│   ├── INITIAL_IMPACT_PROGRESS.md   # Initial Impact progress tracker
+│   ├── SCRIPT_INVENTORY.md          # Script classification
+│   ├── MODULE_MAP.md                # Module/file map
 │   ├── events/{event-slug}/         # LLM prompts + SA templates per event
-│   │   ├── llm-prompt.md            #   LLM generation instructions
-│   │   ├── sa-template.md           #   SA output template (with pre-filled data)
-│   │   └── {sub-analysis}/          #   Optional sub-analysis (e.g., chuuk/)
-│   │       ├── llm-prompt.md
-│   │       └── sa-template.md
-│   ├── mapping/                     # Mapping methodology & research
-│   └── research/                    # Technical research (API approaches, etc.)
+│   ├── modules/                     # Module-by-module specs
+│   │   └── initial-impact/          #   12 Initial Impact specs (00–11)
+│   ├── mapping/                     # Mapping methodology
+│   └── research/                    # Technical research
 │
 ├── output/{event-slug}/             # Generated outputs per event
 │   ├── maps/                        #   PNG map images
-│   ├── reports/                     #   Final/VF docx + PDF
-│   ├── text/                        #   Raw LLM output (markdown/text)
+│   ├── reports/                     #   Final DOCX + PDF
+│   ├── text/                        #   Raw LLM output
 │   └── archive/                     #   Earlier draft versions
 │
-├── scripts/                         # Python automation
-│   ├── download_sdr.py              #   ReliefWeb API document downloader
-│   ├── download_boundaries.py       #   HDX/geoBoundaries boundary fetcher
-│   ├── download_kobo.py             #   KoBo needs-assessment downloader
-│   ├── init_db.py                   #   SQLite database builder
-│   ├── analyze_ida.py               #   IDA damage analysis → Excel (Sinlaku)
-│   ├── analyze_ida_maila.py         #   IDA damage analysis → Excel (Maila)
-│   ├── export_docx.py               #   Markdown SA → OCHA-branded Word document
-│   ├── export_excel.py              #   CSV → formatted XLSX exports
-│   ├── generate_*_maps.py           #   Map generators (per event/territory)
-│   ├── affected_pop_analysis.py     #   Affected-population scenario engine
-│   ├── update_severity_from_sdr.py  #   Enrich severity from SitRep evidence
-│   ├── ida/                         #   Sinlaku IDA sub-modules
-│   ├── ida_maila/                   #   Maila IDA sub-modules
-│   ├── report/                      #   Report generation sub-modules
-│   ├── mapping/                     #   Shared mapping utilities
-│   ├── affected_pop/                #   Affected-population sub-modules
-│   └── _*.py                        #   Diagnostic/one-off scripts (prefixed)
+├── scripts/
+│   ├── initial_impact/              # Project 1: Initial Impact module
+│   ├── ida/                         # Project 2: Sinlaku IDA module
+│   ├── report/                      # Project 2: Sinlaku report module
+│   ├── affected_pop/                # Project 2: Sinlaku affected-pop module
+│   ├── mapping/                     # Project 2: FSM mapping (shared base)
+│   ├── ida_maila/                   # Project 3: Maila IDA module
+│   ├── report_maila/                # Project 3: Maila report module
+│   ├── affected_pop_maila/          # Project 3: Maila affected-pop module
+│   ├── mapping_slb/                 # Project 3: SLB mapping
+│   ├── validation/                  # Shared: Validation framework
+│   ├── diagnostics/                 # One-off diagnostic scripts
+│   │   ├── sinlaku/                 #   44 FSM-specific
+│   │   ├── maila/                   #    7 SLB-specific
+│   │   └── shared/                  #    8 generic utilities
+│   ├── analyze_ida.py               # Sinlaku IDA entry point
+│   ├── analyze_ida_maila.py         # Maila IDA entry point
+│   ├── generate_*.py                # Map/report generators
+│   ├── download_*.py                # Data downloaders
+│   └── init_db.py                   # Database builder
 │
-├── tests/                           # All pytest test files
-│   └── test_*.py
+├── tests/
+│   ├── conftest.py                  # Shared pytest configuration
+│   ├── test_initial_impact.py       # Initial Impact tests
+│   ├── test_hardening_*.py          # Hardening round tests
+│   ├── test_analyze_ida.py          # Sinlaku IDA tests
+│   ├── test_ida_maila.py            # Maila IDA tests
+│   ├── test_report_sinlaku.py       # Sinlaku report tests
+│   └── fixtures/                    # Test fixture data
 │
-├── .env                             # API credentials (not committed — see docs/CREDENTIALS.md)
+├── archive/                         # Deprecated pre-standardization files (read-only)
+├── external_research/               # Reference implementations (EPIC Rust codebase)
+├── .env                             # API credentials (not committed)
 ├── .gitignore
 ├── requirements.txt
 └── README.md
+```
+
+---
+
+## Data Flow
+
+### Event Tool Pipeline (Sinlaku / Maila)
+
+```
+                    ┌────────────────┐
+                    │ config/        │
+                    │ events.json    │  ← Single source of truth for event metadata
+                    └──────┬─────────┘
+                           │
+           ┌───────────────┼───────────────┐
+           ▼               ▼               ▼
+  ┌─────────────┐  ┌──────────────┐  ┌──────────────┐
+  │ download_   │  │ download_    │  │ init_db.py   │
+  │ sdr.py      │  │ boundaries.py│  │              │
+  └──────┬──────┘  └──────┬───────┘  └──────┬───────┘
+         ▼                ▼                  ▼
+  data/SDR/{slug}   data/boundaries/   db/sa_events.db
+         │                │                  │
+         │    ┌───────────┴──────────┐       │
+         │    ▼                      ▼       │
+         │  analyze_ida*.py   generate_*_maps.py
+         │    │                      │       │
+         │    ▼                      ▼       │
+         │  IDA_Analysis.xlsx  output/{slug}/maps/
+         │                                   │
+         ▼                                   ▼
+  ┌──────────────┐                  ┌──────────────────┐
+  │ LLM / API    │ ◄─────────────  │ docs/events/      │
+  │              │   prompt +       │ {slug}/           │
+  │              │   template       │  llm-prompt.md    │
+  └──────┬───────┘                  └──────────────────┘
+         ▼
+  output/{slug}/text/
+         │
+         ▼
+  improve_report.py  →  output/{slug}/reports/
+```
+
+### Initial Impact Pipeline
+
+```
+  GDACS API ──→ EventFinder ──→ Candidate Registry
+                                      │
+                  ┌───────────────────┼──────────────┐
+                  ▼                   ▼              ▼
+           Country Detect     Hazard Geometry   Baseline Data
+                  │                   │              │
+                  └───────────────────┼──────────────┘
+                                      ▼
+                              Admin-Hazard Overlay
+                                      │
+                         ┌────────────┼────────────┐
+                         ▼            ▼            ▼
+                    Population   Buildings   Infrastructure
+                         │            │            │
+                         └────────────┼────────────┘
+                                      ▼
+                          Impact Products + Confidence
+                                      │
+                                      ▼
+                            data/events/{slug}/impact.json
 ```
 
 ---
@@ -111,116 +285,58 @@ All per-event paths use a **`{cyclone-name}-{primary-territory}`** slug, lowerca
 | Typhoon Sinlaku | `sinlaku-fsm` | Federated States of Micronesia |
 | Cyclone Maila | `maila-slb` | Solomon Islands |
 
-The slug is the key into `config/events.json` and is used consistently across `data/events/`, `data/sdr/`, `docs/events/`, and `output/`.
+### Script Classification
+
+| Prefix/Location | Type | Example |
+|---|---|---|
+| `scripts/*.py` | Production scripts | `analyze_ida.py`, `generate_report.py` |
+| `scripts/{module}/` | Production modules | `scripts/ida/core.py` |
+| `scripts/diagnostics/{project}/` | One-off diagnostics | `diagnostics/sinlaku/_spot_check.py` |
 
 ### Sub-Analyses
 
-When an event has sub-analyses (e.g., Chuuk State detail for Sinlaku), they appear as subdirectories:
+When an event has sub-analyses (e.g., Chuuk State detail for Sinlaku):
 
 ```
 docs/events/sinlaku-fsm/
 ├── llm-prompt.md          # Regional (CNMI + Guam + FSM)
 ├── sa-template.md
 └── chuuk/                 # Sub-analysis
-    ├── llm-prompt.md      # Chuuk-specific
+    ├── llm-prompt.md
     └── sa-template.md
-```
-
-Sub-analyses are registered in `events.json` under `sub_analyses`.
-
-### Doc Files
-
-Within `docs/events/{slug}/`:
-- **`llm-prompt.md`** — Instructions for the LLM, including data sources, rules, search guidance
-- **`sa-template.md`** — The report template with pre-filled severity data and table structure
-
-These names are fixed. Do NOT use event-specific names like `LLM_Prompt_Chuuk_SA.md`.
-
----
-
-## Data Flow
-
-```
-                    ┌────────────────┐
-                    │ config/        │
-                    │ events.json    │  ← Single source of truth for event metadata
-                    └──────┬─────────┘
-                           │
-           ┌───────────────┼───────────────┐
-           ▼               ▼               ▼
-  ┌─────────────┐  ┌──────────────┐  ┌──────────────┐
-  │ download_   │  │ download_    │  │ init_db.py   │
-  │ sdr.py      │  │ boundaries.py│  │              │
-  └──────┬──────┘  └──────┬───────┘  └──────┬───────┘
-         ▼                ▼                  ▼
-  data/sdr/{slug}/  data/boundaries/   db/sa_events.db
-         │                │                  │
-         │                ▼                  │
-         │     ┌──────────────────┐          │
-         │     │ generate_*_maps  │          │
-         │     │ .py              │          │
-         │     └────────┬─────────┘          │
-         │              ▼                    │
-         │     output/{slug}/maps/           │
-         │                                   │
-         ▼                                   ▼
-  ┌──────────────┐                  ┌──────────────────┐
-  │ LLM / API    │ ◄───────────── │ docs/events/      │
-  │ (ChatGPT or  │    prompt +     │ {slug}/           │
-  │  Responses   │    template     │  llm-prompt.md    │
-  │  API)        │                 │  sa-template.md   │
-  └──────┬───────┘                 └──────────────────┘
-         ▼
-  output/{slug}/text/    (raw LLM markdown output)
-         │
-         ▼
-  ┌──────────────┐
-  │ improve_     │
-  │ report.py    │  ← Cleans artifacts, inserts maps, formats
-  └──────┬───────┘
-         ▼
-  output/{slug}/reports/  (final .docx + .pdf)
 ```
 
 ---
 
 ## Key Principles
 
-1. **Event-slug consistency** — Every path uses the same `{event-slug}` key from `events.json`. No alternative naming.
+1. **Three-project separation** — Initial Impact, Sinlaku, and Maila are distinct projects sharing infrastructure. Each has its own module, tests, data, and documentation.
 
-2. **`events.json` is the registry** — All event metadata (GLIDE codes, GDACS IDs, ReliefWeb IDs, boundary paths, data file paths, output paths) lives here.
+2. **Event-slug consistency** — Every path uses the same `{event-slug}` key from `events.json`.
 
-3. **Pre-filled severity** — SA templates contain pre-filled JIAF severity ratings. LLM prompts explicitly instruct the model NOT to modify them.
+3. **`events.json` is the registry** — All event metadata lives here.
 
-4. **Docs are living documents** — `llm-prompt.md` and `sa-template.md` are updated iteratively as new data arrives. They are not static.
+4. **Diagnostics are archived** — One-off analysis scripts are organized under `scripts/diagnostics/{project}/` and are not production code.
 
 5. **Output separation** — Raw text → `text/`, final reports → `reports/`, maps → `maps/`, old drafts → `archive/`.
 
-6. **No duplicate structures** — One canonical path per artifact. Old folder patterns (`docs/cyclone-{name}/`, `output/output-{name}/`, `output/maps/`) are deprecated and have been moved to `archive/`.
-
-7. **Archive is read-only** — `archive/` contains pre-standardization files preserved for reference. Do not add new content there. If you need data from archived files, copy it to the canonical location.
+6. **No duplicate structures** — One canonical path per artifact. Pre-standardization files live in `archive/` (read-only).
 
 ---
 
 ## Archived (Deprecated) Structure
 
-The `archive/` folder preserves files created before the naming convention was standardized. These files have canonical equivalents in the current structure:
+The `archive/` folder preserves files created before the naming convention was standardized:
 
 | Archived Path | Canonical Replacement |
 |---|---|
 | `archive/docs/cyclone-maila/` | `docs/events/maila-slb/` |
 | `archive/docs/cyclone-sinlaku/` | `docs/events/sinlaku-fsm/` |
 | `archive/docs/cyclone-sinlaku-Chuuk/` | `docs/events/sinlaku-fsm/chuuk/` |
-| `archive/output/output-maila/` | `output/maila-slb/` (text → `text/`, reports → `reports/`) |
-| `archive/output/output-sinlaku/` | `output/sinlaku-fsm/` (text → `text/`, reports → `reports/`) |
-| `archive/output/maps/cyclone-maila/` | `output/maila-slb/maps/` |
-| `archive/output/maps/typhoon-sinlaku/` | `output/sinlaku-fsm/maps/` |
+| `archive/output/output-maila/` | `output/maila-slb/` |
+| `archive/output/output-sinlaku/` | `output/sinlaku-fsm/` |
 | `archive/data/needs-assessment/` | `data/events/sinlaku-fsm/needs-assessment/` |
-| `archive/data/boundaries/maila/` | `data/boundaries/slb/` + `data/boundaries/png/` |
-| `archive/data/boundaries/sinlaku/` | `data/boundaries/fsm/` |
-| `archive/data/boundaries/sinlaku-chuuk/` | `data/boundaries/fsm/` (includes adm2 + population) |
-
-> **Note:** `archive/data/boundaries/sinlaku-chuuk/` contains FSM adm2 shapefiles and `fsm_population_adm2.csv` not yet migrated to `data/boundaries/fsm/`. Copy these if needed.
+| `archive/data/boundaries/*/` | `data/boundaries/{territory}/` |
 
 ---
 
@@ -230,38 +346,37 @@ The `archive/` folder preserves files created before the naming convention was s
 |---|---|---|---|
 | GDACS | Content API | Storm tracks, alerts, GeoJSON | `data/events/{slug}/track/` |
 | JTWC | Via GDACS | Best-track (1-min winds, radii) | `data/events/{slug}/track/` |
-| ReliefWeb | V2 REST API | SitReps, maps, PDFs | `data/sdr/{slug}/` |
+| ReliefWeb | V2 REST API | SitReps, maps, PDFs | `data/SDR/{slug}/` |
 | HDX | Direct download | COD-AB shapefiles | `data/boundaries/{territory}/` |
 | geoBoundaries | REST API | Guam/CNMI GeoJSON | `data/boundaries/{territory}/` |
 | IOM KoBo | Manual CSV export | IDA damage assessments | `data/events/{slug}/needs-assessment/` |
-| Google Drive | Manual link | Severity docs, PDC products | Referenced in `llm-prompt.md` |
 
 ---
 
 ## Technology Stack
 
-The operational code now has several module families beyond the original template workflow. `scripts/ida/` and `scripts/ida_maila/` own the active assessment pipelines; `scripts/report/` and `scripts/report_maila/` own analytical reporting; `scripts/affected_pop/` owns affected-population scenarios; and `scripts/mapping/` owns shared map helpers. The detailed module-by-module map is maintained in `docs/MODULE_MAP.md`.
-
-- **Python 3.10+** — All scripts
+- **Python 3.13+** — All scripts
 - **GeoPandas + Matplotlib** — Map generation
 - **python-docx** — Report formatting
 - **SQLite** — Queryable event database
-- **OpenAI API** (planned) — Automated SA generation via Responses API
 - **Requests** — API access (ReliefWeb, GDACS, geoBoundaries)
+
+Module families:
+- `scripts/ida/` and `scripts/ida_maila/` — Assessment pipelines
+- `scripts/report/` and `scripts/report_maila/` — Analytical reporting
+- `scripts/affected_pop/` and `scripts/affected_pop_maila/` — Affected-population scenarios
+- `scripts/mapping/` and `scripts/mapping_slb/` — Map generation
+- `scripts/validation/` — Data validation framework
+- `scripts/initial_impact/` — Automated initial impact estimation
 
 ---
 
 ## Dynamic Event Target
 
-The next architecture target is documented in `docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`. In that target, `config/events.json` remains the registry for confirmed events, but new candidate typhoon/cyclone events are discovered automatically from GDACS, ADAM, IBTrACS/ATCF/JTWC, GLIDE, and ReliefWeb source signals.
+The future architecture target is documented in [`docs/DYNAMIC_EVENT_SYSTEM_SPEC.md`](DYNAMIC_EVENT_SYSTEM_SPEC.md). The Initial Impact module (`scripts/initial_impact/`) is the first implementation toward this target, providing automated event discovery, hazard geometry processing, and confidence-scored impact estimates.
 
-The future system should separate responsibilities as:
-
-- `event_discovery`: find and merge candidate events.
-- `source_ingestion` and SDR: download/index ReliefWeb, government, UN, NGO, manual, exposure, track, satellite, and assessment sources.
-- `storm_harmonisation`: normalize GDACS, ADAM, CHD, IBTrACS, ATCF, JTWC, GLIDE, and ReliefWeb identifiers.
-- `exposure`: store ADAM, GDACS, and CHD exposure estimates side by side by threshold and admin level.
-- `initial_impact`: produce a fast confidence-scored impact estimate before field assessments mature.
-- `assessment`, `severity`, `affected_population`, `mapping`, and `analysis`: consume structured inputs and emit products.
-
-Final SA drafting should be handled by the separate OCHA RAG system. This repository should provide the structured analysis pack, source text, citations, maps, and data gaps that the RAG system consumes.
+Future system responsibilities:
+- `event_discovery`: Find and merge candidate events from GDACS, ADAM, IBTrACS
+- `source_ingestion`: Download/index sources from multiple providers
+- `initial_impact`: Fast confidence-scored impact estimate before field assessments
+- `assessment`, `severity`, `affected_population`, `mapping`: Consume structured inputs and emit products

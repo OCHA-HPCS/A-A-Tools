@@ -4,16 +4,28 @@
 
 ## Reality Check - 11 May 2026
 
-Current implementation is ahead of the early sprint narrative below. The active test baseline is:
+Current implementation is ahead of the early sprint narrative below. The active Initial Impact test baseline is:
 
 ```text
-pytest tests/test_initial_impact.py tests/test_validation.py -q
-268 passed, 536 warnings
+pytest tests/test_initial_impact.py tests/test_validation.py tests/test_hardening_hr3_hr5_hr6.py -q
+302 passed, 604 warnings
 ```
 
 The warnings come from the third-party `pytest_freezegun` package using deprecated `distutils` version helpers. They are not current application failures.
 
-Progress notes below still contain older sprint-level test counts and should be normalized during hardening round `II-HR0.01`. Treat the roadmap hardening section and `docs/reviews/initial-impact-hardening-review-2026-05-11.md` as the current source for next development sequencing.
+Progress notes below retain older sprint-level test counts as historical notes. Treat this reality check, the roadmap hardening section, and `docs/reviews/initial-impact-hardening-review-2026-05-11.md` as the current source for next development sequencing.
+
+## Hardening Update - 11 May 2026
+
+Verified hardening fixes:
+
+- HR-0 repo hygiene: generated validation caches and debug scratch scripts are ignored.
+- HR-1 contracts and stage integrity: `hazard_geometry.json` and `country_selection.json` now resolve under `data/events/{slug}/impact/`; `completed_with_warnings` is a valid dependency-satisfying stage state; automatable stages are wired into `run-stage`.
+- HR-4 dependency direction: COD-PS adjustment logic now lives in the production initial-impact baseline package, with validation importing through a compatibility shim.
+- HR-2 and HR-4 confidence hardening were pushed in `fa643a5`: structured data gaps, evidence metadata, graceful fallback behavior, optional CHD/OCHA comparison handling, COD-PS fallback to WorldPop, source disagreement states, and confidence evidence accuracy.
+- HR-3, HR-5, and HR-6 were pushed in `a7296f8`: non-Pacific fixtures, geospatial edge-case tests, end-to-end workflow/status tests, and the database sink specification.
+
+All documented Initial Impact hardening rounds `II-HR0.*` through `II-HR6.01` are now complete. Next work should move to implementation follow-up from the database sink spec, operational packaging, or new roadmap items beyond hardening.
 
 ## Sprint 1 — Completed
 

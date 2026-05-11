@@ -3,7 +3,7 @@
 
 ## Architecture Context
 - Project: project
-- Files: 295
+- Files: 296
 - Drift score: 4.0 (GREEN)
 - Circular dependencies: 0
 - Layer violations: 0
@@ -31,14 +31,14 @@
 - scripts/affected_pop_maila/export_excel.py: .core
 - scripts/affected_pop_maila/export_excel.py: .population_baseline
 - scripts/affected_pop_maila/export_severity.py: .core
-- ...and 141 more
+- ...and 142 more
 
 ## Risky Contracts (high-centrality modules)
-- scripts/_export_housing_scenarios.py (centrality: 0.001)
+- scripts/diagnostics/sinlaku/_export_housing_scenarios.py (centrality: 0.001)
 - scripts/analyze_ida.py (centrality: 0.000)
 - scripts/initial_impact/providers/gdacs.py (centrality: 0.000)
 - scripts/process_copernicus.py (centrality: 0.000)
 - scripts/report/core.py (centrality: 0.000)
 
-Generated at: 2026-05-11T09:37:22.578Z
+Generated at: 2026-05-11T11:31:22.533Z
 <!-- END PROJECTMEMORY -->

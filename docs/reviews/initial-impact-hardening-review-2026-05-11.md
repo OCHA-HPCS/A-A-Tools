@@ -7,14 +7,28 @@
 
 The Initial Impact project has moved well beyond the first three roadmap milestones. The repository now has event discovery, activation, SDR download, hazard geometry, country selection, COD-AB/COD-PS/WorldPop/OSM baseline adapters, exposure calculation, map output, GDACS comparison, historical collection, validation, and confidence calibration modules.
 
-The current unit and fixture suite passes:
+The current Initial Impact unit and fixture suite passes:
 
 ```text
-pytest tests/test_initial_impact.py tests/test_validation.py -q
-268 passed, 536 warnings
+pytest tests/test_initial_impact.py tests/test_validation.py tests/test_hardening_hr3_hr5_hr6.py -q
+302 passed, 604 warnings
 ```
 
 The main risk is not missing code volume. The risk is operational hardening: missing data should be treated as normal, stage status must reflect reality, output paths must match specs, tests need broader geography and provider edge cases, and confidence scoring must not overstate certainty when optional sources are absent.
+
+## Implementation Update - 11 May 2026
+
+The first hardening fixes have been implemented and verified with the focused test suite:
+
+- `hazard_geometry.json` and `country_selection.json` now resolve under `data/events/{slug}/impact/`.
+- `completed_with_warnings` is available as a stage state and satisfies dependencies.
+- Automatable stages are wired into `run-stage`; interactive stages now provide usage hints.
+- COD-PS adjustment logic moved from validation code into production initial-impact baseline code.
+- Generated validation caches and debug scratch files are covered by ignore rules.
+- Commit `fa643a5` adds the HR-2/HR-4.02 follow-up: structured data gaps, evidence metadata, graceful fallbacks, optional CHD/OCHA comparison handling, COD-PS fallback to WorldPop, source disagreement states, and confidence evidence accuracy.
+- Commit `a7296f8` completes HR-3, HR-5, and HR-6: non-Pacific fixtures, geospatial edge-case tests, end-to-end workflow/status tests, and the database sink specification.
+
+The findings below are retained as review history. All documented Initial Impact hardening rounds are now complete; future work should be tracked as new roadmap items rather than HR follow-up.
 
 ## Reality Check
 
@@ -127,7 +141,7 @@ Tasks:
 - Update progress documentation to current test count and actual completed modules.
 - Add ignore/commit policy for generated validation outputs.
 - Remove or convert scratch debug scripts.
-- Fix stale stage examples such as `07-exposure` versus `07-run-exposure`.
+- Verify stage examples use current stage IDs such as `07-run-exposure`.
 - Normalize documentation encoding.
 
 ### HR-1: Contracts, Paths, And Stage Integrity

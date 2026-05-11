@@ -70,8 +70,14 @@ data/validation/worldpop_cache/
 data/validation/boundary_cache/
 data/validation/*/comparison.json
 
-# Debug scratch scripts (should be converted to tests)
-_debug_*.py
+# Diagnostic scripts are tracked but not production code
+# (organized under scripts/diagnostics/{sinlaku,maila,shared}/)
+
+# Temporary test output files
+test_output.txt
+test_focused.txt
+_test_results.txt
+_run_tests.py
 
 # Logs (pipeline output)
 logs/*.log

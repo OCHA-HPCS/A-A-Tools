@@ -18,6 +18,7 @@ These specs expand `docs/INITIAL_IMPACT_ROADMAP.md` into developer-ready work pa
 | `07-population-buildings.md` | II-07.* | WorldPop population and building exposure |
 | `08-infrastructure-exposure.md` | II-08.* | COD-PS and OSM infrastructure exposure |
 | `09-impact-products-confidence.md` | II-09.* | Initial impact outputs, confidence, maps, source comparison |
+| `11-database-sink.md` | II-HR6.01 | Database sink contract for activation, source, exposure, confidence, and data-gap persistence |
 | `../../reviews/initial-impact-hardening-review-2026-05-11.md` | II-HR.* | Code review findings, testing gaps, missing-data rules, and hardening rounds |
 
 ## EPIC Patterns Used
