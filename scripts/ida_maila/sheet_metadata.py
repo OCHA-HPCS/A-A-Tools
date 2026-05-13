@@ -111,9 +111,9 @@ def write(wb, recs, totals):
          "including age/sex breakdown.",
          _ROW_HT_MULTI),
         ("Severity phases",
-         "JIAF severity scale (1–5). "
-         "Phase 1 = Minimal, Phase 2 = Stress, Phase 3 = Crisis, "
-         "Phase 4 = Emergency, Phase 5 = Catastrophe. "
+         "IDA-derived severity scale (1–5). "
+         "Phase 1 = Minimal Impact, Phase 2 = Low Impact, Phase 3 = Moderate Impact, "
+         "Phase 4 = High Impact, Phase 5 = Extreme Impact. "
          "IDA-derived phases are computed in the 'Severity Derivation' "
          "sheet using six weighted pillars adapted for the Solomon Islands "
          "IDA form indicators.",

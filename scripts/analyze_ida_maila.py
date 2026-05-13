@@ -48,6 +48,7 @@ from ida_maila import (
     sheet_field_definitions,
     sheet_gis,
     sheet_province_dashboard,
+    sheet_questionnaire,
 )
 from ida_maila.severity import compute_severity
 from ida_maila.tracking import record_run
@@ -145,6 +146,10 @@ def main(offline=False, sharepoint_dir=None):
     print("  Writing Data Quality sheet...")
     sheet_quality.write(wb, recs, sev_results, dedup_pairs)
 
+    # Questionnaire Comparison (mapping questions → analysis)
+    print("  Writing Questionnaire Comparison sheet...")
+    sheet_questionnaire.write(wb, recs)
+
     # Province dashboard tabs (Option 2: multi-tab)
     print("  Writing Province Dashboard tabs...")
     sheet_province_dashboard.write(wb, recs, ward_agg, totals, sev_results)
@@ -185,6 +190,28 @@ def main(offline=False, sharepoint_dir=None):
         p_count = sum(1 for r in recs if r["province_clean"] == prov)
         print(f"  {prov}: {prov_path.name} ({p_count} records)")
 
+    # Methodology Word document
+    print("\nGenerating methodology document...")
+    from ida_maila.export_methodology import build_methodology_doc
+    methodology_path = _IDA_DIR / f"IDA_Methodology_Solomon_{_ts}.docx"
+    static_methodology = _IDA_DIR / "IDA_Methodology_Solomon.docx"
+    collection_summary = {
+        "date_min": min((r["date_parsed"] for r in recs if r.get("date_parsed")),
+                        default=None),
+        "date_max": max((r["date_parsed"] for r in recs if r.get("date_parsed")),
+                        default=None),
+        "total_records": len(recs),
+        "total_population": totals["pop"],
+    }
+    if collection_summary["date_min"]:
+        collection_summary["date_min"] = collection_summary["date_min"].strftime("%d %b %Y")
+    if collection_summary["date_max"]:
+        collection_summary["date_max"] = collection_summary["date_max"].strftime("%d %b %Y")
+    build_methodology_doc(methodology_path, collection_summary)
+    shutil.copy2(methodology_path, static_methodology)
+    print(f"  Methodology: {methodology_path.name}")
+    print(f"  Methodology (static): {static_methodology.name}")
+
     # Track pipeline run for change-over-time analysis
     print("\nRecording pipeline run...")
     delta = record_run(recs, ward_agg, totals, sev_results)
@@ -218,7 +245,8 @@ def main(offline=False, sharepoint_dir=None):
         sp_archive = sp / "archive"
         sp_archive.mkdir(parents=True, exist_ok=True)
         for prefix in ("IDA-Analysis-", "IDA-GIS-Export-",
-                       "Maila_SLB_IDA_Analysis_Report_"):
+                       "Maila_SLB_IDA_Analysis_Report_",
+                       "IDA_Methodology_Solomon_"):
             older = sorted(sp.glob(f"{prefix}*"), key=lambda f: f.stat().st_mtime)
             if len(older) > 0:
                 for f in older:
@@ -232,6 +260,7 @@ def main(offline=False, sharepoint_dir=None):
                         "IDA-GIS-Export-Solomon-*.xlsx",
                         "IDA-Analysis-Choiseul-*.xlsx",
                         "IDA-Analysis-Western-*.xlsx",
+                        "IDA-Analysis-Isabel-*.xlsx",
                         "IDA-Analysis-Rennell-Bell-*.xlsx"):
             files = sorted(_IDA_DIR.glob(pattern))
             if files:
@@ -239,12 +268,26 @@ def main(offline=False, sharepoint_dir=None):
                 shutil.copy2(f, sp / f.name)
                 print(f"  Copied to SharePoint: {f.name}")
 
+        # Methodology Word document
+        if static_methodology.exists():
+            shutil.copy2(static_methodology, sp / static_methodology.name)
+            print(f"  Copied to SharePoint: {static_methodology.name}")
+        meth_ts = sorted(_IDA_DIR.glob("IDA_Methodology_Solomon_*.docx"))
+        if meth_ts:
+            f = meth_ts[-1]
+            shutil.copy2(f, sp / f.name)
+            print(f"  Copied to SharePoint: {f.name}")
+
         # PowerBi-GIS subfolder in SharePoint with static filenames
         sp_powerbi = sp / "PowerBi-GIS"
         sp_powerbi.mkdir(parents=True, exist_ok=True)
         shutil.copy2(static_analysis, sp_powerbi / "IDA-Analysis-Solomon.xlsx")
         shutil.copy2(static_gis, sp_powerbi / "IDA-GIS-Export-Solomon.xlsx")
         print(f"  SharePoint PowerBi-GIS: IDA-Analysis-Solomon.xlsx, IDA-GIS-Export-Solomon.xlsx")
+
+        # Static-name copy in main SharePoint folder
+        shutil.copy2(static_analysis, sp / "IDA-Analysis-Solomon.xlsx")
+        print(f"  SharePoint (static): IDA-Analysis-Solomon.xlsx")
 
     print("\nDone.")
 

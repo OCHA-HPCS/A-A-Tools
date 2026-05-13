@@ -109,7 +109,7 @@ _IDA_FIELDS = [
      "Community GPS preferred; falls back to household GPS.",
      "IOM KoBo Toolbox IDA form (device GPS)", _IDA_COLLECTION_RANGE),
     ("IDA-Derived Phase", "Severity Derivation",
-     "JIAF severity phase (1-5) computed from six weighted pillars "
+     "IDA-derived severity phase (1-5) computed from six weighted pillars "
      "using IDA field data. Cross-check against official severity.",
      "Computed during analysis", "Computed at analysis time"),
     ("Confidence", "Severity Derivation, Cross-Dimensional Summary",
@@ -164,7 +164,7 @@ _SEVERITY_FIELDS = [
      "IDA-derived severity phase (1–5) obtained by rounding the weighted "
      "composite score and clamping to the range 1–5. This is an independent "
      "analytical cross-check of impact severity per ward.",
-     "Computed during analysis (JIAF-aligned methodology)",
+     "Computed during analysis (IDA-derived methodology)",
      "Computed at analysis time"),
     ("Severity Notes", "Severity Derivation",
      "Free-text notes generated during severity scoring, e.g. reasons "
@@ -260,7 +260,7 @@ def write(wb, recs):
          "Configurable severity thresholds and pillar weights "
          "(ida_severity_policy.json)",
          "Analysis configuration",
-         "Six-pillar JIAF-aligned scoring: Housing 25%, Services 20%, "
+         "Six-pillar IDA-derived scoring: Housing 25%, Services 20%, "
          "Food 15%, Health 15%, Infrastructure 15%, Mortality 10%"),
     ]
     src_hdrs = ["Source", "Description", "Collection / Acquisition Period",

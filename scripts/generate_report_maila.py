@@ -283,6 +283,14 @@ def main():
             shutil.copy2(pdf_path, sp / pdf_path.name)
             print(f"  Copied to SharePoint: {pdf_path.name}")
 
+        # Copy methodology Word document
+        meth_dir = BASE / "data" / "events" / "maila-slb" / "need-assessment"
+        for meth_name in ("IDA_Methodology_Solomon.docx",):
+            meth_path = meth_dir / meth_name
+            if meth_path.exists():
+                shutil.copy2(meth_path, sp / meth_name)
+                print(f"  Copied to SharePoint: {meth_name}")
+
     elapsed = time.time() - t0
     print(f"\nDone in {elapsed:.1f}s")
 

@@ -403,7 +403,7 @@ def write_province_workbook(recs, ward_agg, totals, sev_results,
                             province, output_path):
     """Create a standalone workbook for a single province.
 
-    Includes Dashboard, All Data, Shelter, and Severity tabs filtered to
+    Includes all analysis sheets (matching consolidated format) filtered to
     the province.
 
     Args:
@@ -422,6 +422,9 @@ def write_province_workbook(recs, ward_agg, totals, sev_results,
         sheet_all_data, sheet_shelter, sheet_severity,
         sheet_demographics, sheet_health, sheet_food,
         sheet_wash, sheet_infrastructure, sheet_crosstab,
+        sheet_education, sheet_protection, sheet_relief,
+        sheet_metadata, sheet_field_definitions,
+        sheet_questionnaire,
     )
 
     p_recs = _filter_recs(recs, province)
@@ -454,8 +457,17 @@ def write_province_workbook(recs, ward_agg, totals, sev_results,
     # Health
     sheet_health.write(wb, p_recs, p_ward_agg, p_totals)
 
+    # Education
+    sheet_education.write(wb, p_recs)
+
+    # Protection
+    sheet_protection.write(wb, p_recs)
+
     # Infrastructure
     sheet_infrastructure.write(wb, p_recs)
+
+    # Relief
+    sheet_relief.write(wb, p_recs)
 
     # Severity
     if p_sev:
@@ -464,6 +476,15 @@ def write_province_workbook(recs, ward_agg, totals, sev_results,
     # Crosstab
     if p_sev:
         sheet_crosstab.write(wb, p_recs, p_sev)
+
+    # Metadata
+    sheet_metadata.write(wb, p_recs, p_totals)
+
+    # Field Definitions
+    sheet_field_definitions.write(wb, p_recs)
+
+    # Questionnaire Comparison
+    sheet_questionnaire.write(wb, p_recs)
 
     from pathlib import Path as P
     P(output_path).parent.mkdir(parents=True, exist_ok=True)

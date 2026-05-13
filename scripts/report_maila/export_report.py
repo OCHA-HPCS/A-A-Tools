@@ -642,8 +642,12 @@ def build_report(event_config, severity_rows, analyses, charts, sdr_context,
     doc.add_heading("6. Maps", level=2)
     _write_maps_section(doc, map_paths or {})
 
-    # ── 7. Methodology ──
-    doc.add_heading("7. Methodology", level=2)
+    # ── 7. Questionnaire Comparison ──
+    doc.add_heading("7. Questionnaire vs Analysis Comparison", level=2)
+    _write_questionnaire_comparison(doc)
+
+    # ── 8. Methodology ──
+    doc.add_heading("8. Methodology", level=2)
     _write_methodology(doc)
 
     # ── Page numbers ──
@@ -1219,6 +1223,55 @@ def _write_maps_section(doc, map_paths):
             caption = map_captions.get(map_key, f"Map: {map_key}")
             doc.add_heading(caption, level=3)
             _add_image(doc, path, f"Figure: {caption}", width=Inches(6.5))
+
+
+def _write_questionnaire_comparison(doc):
+    """Write questionnaire-to-analysis comparison section."""
+    from ida_maila.sheet_questionnaire import (
+        QUESTIONNAIRE_SECTIONS, DERIVED_INDICATORS,
+    )
+
+    doc.add_paragraph(
+        "This section maps each question from the IDA data collection "
+        "questionnaire to the analysis sheets that use it, identifying "
+        "coverage gaps and derived indicators."
+    )
+
+    # Summary table
+    total_q = sum(len(qs) for qs in QUESTIONNAIRE_SECTIONS.values())
+    analysed_q = sum(
+        1 for qs in QUESTIONNAIRE_SECTIONS.values()
+        for _, _, sheets in qs if sheets and sheets != "Filter"
+    )
+
+    doc.add_heading("Summary", level=3)
+    summary_headers = ["Metric", "Value"]
+    summary_rows = [
+        ["Total questionnaire variables", str(total_q)],
+        ["Variables used in analysis", str(analysed_q)],
+        ["Analysis utilization rate", f"{analysed_q/total_q:.0%}"],
+        ["Derived indicators (computed)", str(len(DERIVED_INDICATORS))],
+    ]
+    _add_table(doc, summary_headers, summary_rows)
+
+    # Section-by-section mapping
+    doc.add_heading("Questionnaire Sections → Analysis Sheets", level=3)
+
+    section_headers = ["Question", "Analysis Sheet(s)"]
+    for section, questions in QUESTIONNAIRE_SECTIONS.items():
+        doc.add_heading(section, level=4)
+        rows = [[desc, sheets] for _, desc, sheets in questions]
+        _add_table(doc, section_headers, rows)
+
+    # Derived indicators
+    doc.add_heading("Derived Indicators", level=3)
+    doc.add_paragraph(
+        "These indicators are computed from multiple questionnaire variables "
+        "and are not directly collected in the field."
+    )
+    der_headers = ["Indicator", "Method", "Output Sheet(s)"]
+    der_rows = [[name, method, sheets] for name, method, sheets in DERIVED_INDICATORS]
+    _add_table(doc, der_headers, der_rows)
 
 
 def _write_methodology(doc):

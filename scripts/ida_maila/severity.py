@@ -1,4 +1,4 @@
-"""Severity derivation — Solomon Islands IDA field-data based JIAF severity scoring.
+"""Severity derivation — Solomon Islands IDA field-data based severity scoring.
 
 Adapted for the SLB IDA form which uses:
   - Service access levels (Severe/Moderate/Low/No Problem) instead of Yes/No

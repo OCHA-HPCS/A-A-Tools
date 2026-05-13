@@ -351,39 +351,104 @@ ADM1_PCODES = {
     "Honiara": "SB10",
 }
 
-# Constituency-level P-codes (ADM2)
+# Constituency-level P-codes (ADM2) — from COD-AB SLB
 ADM2_PCODES = {
-    "South Choiseul":      "SB010101",
-    "North West Choiseul": "SB010102",
-    "East Choiseul":       "SB010103",
-    "Ranongga-Simbo":      "SB020207",
-    "South Vella la Vella": "SB020206",
+    "South Choiseul":            "SB010101",
+    "North West Choiseul":       "SB010102",
+    "East Choiseul":             "SB010103",
+    "Shortland Islands":         "SB020204",
+    "North Vella la Vella":      "SB020205",
+    "South Vella la Vella":      "SB020206",
+    "Ranongga-Simbo":            "SB020207",
+    "Gizo-Kolombangara":         "SB020208",
+    "West New Georgia-Vonavona": "SB020209",
+    "North New Georgia":         "SB020210",
+    "South New Georgia-Rendova": "SB020211",
+    "Marovo":                    "SB020212",
+    "Hograno-Kia-Havulei":       "SB030313",
+    "Marigne-Kokota":            "SB030314",
+    "Gao-Bugotu":                "SB030315",
 }
 
-# Ward-level P-codes (ADM3)
+# Ward-level P-codes (ADM3) — from COD-AB SLB
 ADM3_PCODES = {
-    "101 Waghina":  "SB0101010101",
-    "102 Katupika": "SB0101010102",
-    "103 Vasiduki": "SB0101010103",
-    "104 Viviru":   "SB0101010104",
-    "105 Babatana": "SB0101010105",
-    "106 Tepakaza": "SB0101020106",
-    "107 Batava":   "SB0101020107",
-    "203 Simbo":    "SB0202070203",
-    "207 Vonunu":   "SB0202060207",
+    # Choiseul — South Choiseul
+    "101 Waghina":           "SB0101010101",
+    "102 Katupika":          "SB0101010102",
+    "103 Vasiduki":          "SB0101010103",
+    "104 Viviru":            "SB0101010104",
+    "105 Babatana":          "SB0101010105",
+    # Choiseul — North West Choiseul
+    "106 Tepakaza":          "SB0101020106",
+    "107 Batava":            "SB0101020107",
+    # Western — Shortland Islands
+    "201 Outer Shortlands":  "SB0202040201",
+    "202 Inner Shortlands":  "SB0202040202",
+    # Western — Ranongga-Simbo
+    "203 Simbo":             "SB0202070203",
+    "204 North Ranongga":    "SB0202070204",
+    "205 Central Ranongga":  "SB0202070205",
+    "206 South Ranongga":    "SB0202070206",
+    # Western — South Vella la Vella
+    "207 Vonunu":            "SB0202060207",
+    # Western — North Vella la Vella
+    "209 Dovele":            "SB0202050209",
+    "210 Iringgila":         "SB0202050210",
+    # Western — Gizo-Kolombangara
+    "211 Gizo":              "SB0202080211",
+    "212 South Kolombangara":"SB0202080212",
+    "226 North Kolombangara":"SB0202080226",
+    # Western — West New Georgia-Vonavona
+    "213 Vonavona":          "SB0202090213",
+    "215 Munda":             "SB0202090215",
+    "216 Nusa Roviana":      "SB0202090216",
+    # Western — South New Georgia-Rendova
+    "217 Roviana Lagoon":    "SB0202110217",
+    "218 South Rendova":     "SB0202110218",
+    "219 North Rendova":     "SB0202110219",
+    # Western — Marovo
+    "223 Nggatokae":         "SB0202120223",
+    "224 North Vangunu":     "SB0202120224",
+    # Isabel — Marigne-Kokota
+    "308 Kmaga":             "SB0303140308",
+    # Isabel — Hograno-Kia-Havulei
+    "315 Susubona":          "SB0303130315",
 }
 
 # Ward → Constituency lookup
 WARD_CONSTITUENCY = {
-    "101 Waghina":  "South Choiseul",
-    "102 Katupika": "South Choiseul",
-    "103 Vasiduki": "South Choiseul",
-    "104 Viviru":   "South Choiseul",
-    "105 Babatana": "South Choiseul",
-    "106 Tepakaza": "North West Choiseul",
-    "107 Batava":   "North West Choiseul",
-    "203 Simbo":    "Ranongga-Simbo",
-    "207 Vonunu":   "South Vella la Vella",
+    # Choiseul
+    "101 Waghina":           "South Choiseul",
+    "102 Katupika":          "South Choiseul",
+    "103 Vasiduki":          "South Choiseul",
+    "104 Viviru":            "South Choiseul",
+    "105 Babatana":          "South Choiseul",
+    "106 Tepakaza":          "North West Choiseul",
+    "107 Batava":            "North West Choiseul",
+    # Western
+    "201 Outer Shortlands":  "Shortland Islands",
+    "202 Inner Shortlands":  "Shortland Islands",
+    "203 Simbo":             "Ranongga-Simbo",
+    "204 North Ranongga":    "Ranongga-Simbo",
+    "205 Central Ranongga":  "Ranongga-Simbo",
+    "206 South Ranongga":    "Ranongga-Simbo",
+    "207 Vonunu":            "South Vella la Vella",
+    "209 Dovele":            "North Vella la Vella",
+    "210 Iringgila":         "North Vella la Vella",
+    "211 Gizo":              "Gizo-Kolombangara",
+    "212 South Kolombangara":"Gizo-Kolombangara",
+    "213 Vonavona":          "West New Georgia-Vonavona",
+    "215 Munda":             "West New Georgia-Vonavona",
+    "216 Nusa Roviana":      "West New Georgia-Vonavona",
+    "217 Roviana Lagoon":    "South New Georgia-Rendova",
+    "218 South Rendova":     "South New Georgia-Rendova",
+    "219 North Rendova":     "South New Georgia-Rendova",
+    "223 Nggatokae":         "Marovo",
+    "224 North Vangunu":     "Marovo",
+    "226 North Kolombangara":"Gizo-Kolombangara",
+    # Isabel
+    "308 Kmaga":             "Marigne-Kokota",
+    "315 Susubona":          "Hograno-Kia-Havulei",
 }
 
 # ── Standard admin-column helpers (COD-AB) ──
@@ -422,7 +487,7 @@ def admin_vals_rec(rec):
         rec.get("village_clean", ""),
     ]
 
-# ── Severity Phase definitions (JIAF scale) ──
+# ── Severity Phase definitions (IDA-derived scale) ──
 PHASE_LABELS = {
     1: "Phase 1 \u2013 Minimal impact / adequate conditions",
     2: "Phase 2 \u2013 Low impact",
@@ -1033,8 +1098,21 @@ def load_ida():
 
 
 def aggregate_by_ward(recs):
-    """Aggregate records by ward for summary tables."""
+    """Aggregate records by ward for summary tables.
+
+    Handles Community vs Household assessments correctly:
+    - Excludes records flagged as duplicates (is_duplicate=True)
+    - Population: uses community assessment figures for villages that have
+      one; for HH-only villages, sums household populations
+    - Damage/casualties: sums from all non-duplicate records, but avoids
+      double-counting when a community record already includes figures for
+      households that also submitted individually
+    """
     from collections import defaultdict
+
+    # Filter out duplicates first
+    active = [r for r in recs if not r.get("is_duplicate")]
+
     agg = defaultdict(lambda: {
         "n": 0, "pop": 0, "hh": 0, "houses": 0,
         "injured": 0, "missing": 0, "dead": 0,
@@ -1044,51 +1122,121 @@ def aggregate_by_ward(recs):
         "adm2_pcode": "", "adm3_pcode": "",
         "villages": set(),
         "lats": [], "lons": [],
+        "n_community": 0, "n_hh": 0,
     })
-    for r in recs:
+
+    # Group records by ward+village to handle overlap
+    ward_village_recs = defaultdict(lambda: {"community": [], "hh": []})
+    for r in active:
         w = r["ward_clean"]
-        agg[w]["n"] += 1
-        agg[w]["pop"] += si(r.get("total_pop")) or 0
-        agg[w]["hh"] += si(r.get("total_hh")) or 0
-        agg[w]["houses"] += si(r.get("total_houses")) or 0
-        agg[w]["injured"] += r["injured_total"]
-        agg[w]["missing"] += r["missing_total"]
-        agg[w]["dead"] += r["dead_total"]
-        agg[w]["h_minor"] += r["h_minor"]
-        agg[w]["h_moderate"] += r["h_moderate"]
-        agg[w]["h_significant"] += r["h_significant"]
-        agg[w]["h_destroyed"] += r["h_destroyed"]
-        agg[w]["kitchen_partial"] += si(r.get("kitchen_partial")) or 0
-        agg[w]["kitchen_destroyed"] += si(r.get("kitchen_destroyed")) or 0
-        if not agg[w]["constituency"]:
-            agg[w]["constituency"] = r["constituency_clean"]
-            agg[w]["province"] = r["province_clean"]
-            agg[w]["adm2_pcode"] = r.get("adm2_pcode", "")
-            agg[w]["adm3_pcode"] = r.get("adm3_pcode", "")
-        agg[w]["villages"].add(r["village_clean"])
-        if r["lat"] is not None:
-            agg[w]["lats"].append(r["lat"])
-        if r["lon"] is not None:
-            agg[w]["lons"].append(r["lon"])
+        v = r["village_clean"]
+        is_hh = "Household" in (r.get("assess_type") or "")
+        if is_hh:
+            ward_village_recs[(w, v)]["hh"].append(r)
+        else:
+            ward_village_recs[(w, v)]["community"].append(r)
+
+    for (ward, village), groups in ward_village_recs.items():
+        comm_recs = groups["community"]
+        hh_recs_v = groups["hh"]
+
+        a = agg[ward]
+        a["villages"].add(village)
+        if not a["constituency"] and (comm_recs or hh_recs_v):
+            src = comm_recs[0] if comm_recs else hh_recs_v[0]
+            a["constituency"] = src["constituency_clean"]
+            a["province"] = src["province_clean"]
+            a["adm2_pcode"] = src.get("adm2_pcode", "")
+            a["adm3_pcode"] = src.get("adm3_pcode", "")
+
+        # Population, households, houses:
+        # If community record exists, use it (it covers the whole village).
+        # Otherwise sum from HH records.
+        if comm_recs:
+            # Use the most recent community record for pop/hh/houses
+            best_comm = comm_recs[-1]  # last = most recent by load order
+            a["pop"] += si(best_comm.get("total_pop")) or 0
+            a["hh"] += si(best_comm.get("total_hh")) or 0
+            a["houses"] += si(best_comm.get("total_houses")) or 0
+            a["n_community"] += 1
+        else:
+            # HH-only village: sum each household's population
+            for r in hh_recs_v:
+                a["pop"] += si(r.get("total_pop")) or 0
+                a["hh"] += si(r.get("total_hh")) or 0
+                a["houses"] += si(r.get("total_houses")) or 0
+
+        # Damage, casualties, kitchen: use community figures if available,
+        # otherwise sum from HH records. Community assessments report
+        # village-wide damage totals; HH records report per-household.
+        if comm_recs:
+            best_comm = comm_recs[-1]
+            a["injured"] += best_comm["injured_total"]
+            a["missing"] += best_comm["missing_total"]
+            a["dead"] += best_comm["dead_total"]
+            a["h_minor"] += best_comm["h_minor"]
+            a["h_moderate"] += best_comm["h_moderate"]
+            a["h_significant"] += best_comm["h_significant"]
+            a["h_destroyed"] += best_comm["h_destroyed"]
+            a["kitchen_partial"] += si(best_comm.get("kitchen_partial")) or 0
+            a["kitchen_destroyed"] += si(best_comm.get("kitchen_destroyed")) or 0
+            # For HH records in the same village, only add casualties
+            # NOT already captured by the community record (additive injuries
+            # reported at HH level that may be unique observations)
+            for r in hh_recs_v:
+                # HH casualties are individual observations — add only if
+                # the community record reported zero (conservative approach)
+                if best_comm["injured_total"] == 0:
+                    a["injured"] += r["injured_total"]
+                if best_comm["missing_total"] == 0:
+                    a["missing"] += r["missing_total"]
+                if best_comm["dead_total"] == 0:
+                    a["dead"] += r["dead_total"]
+        else:
+            for r in hh_recs_v:
+                a["injured"] += r["injured_total"]
+                a["missing"] += r["missing_total"]
+                a["dead"] += r["dead_total"]
+                a["h_minor"] += r["h_minor"]
+                a["h_moderate"] += r["h_moderate"]
+                a["h_significant"] += r["h_significant"]
+                a["h_destroyed"] += r["h_destroyed"]
+                a["kitchen_partial"] += si(r.get("kitchen_partial")) or 0
+                a["kitchen_destroyed"] += si(r.get("kitchen_destroyed")) or 0
+
+        # Record count and GPS from all non-dup records
+        a["n"] += len(comm_recs) + len(hh_recs_v)
+        a["n_hh"] += len(hh_recs_v)
+        for r in comm_recs + hh_recs_v:
+            if r["lat"] is not None:
+                a["lats"].append(r["lat"])
+            if r["lon"] is not None:
+                a["lons"].append(r["lon"])
+
     return dict(agg)
 
 
 def compute_totals(recs):
-    """Compute event-wide totals from all records."""
+    """Compute event-wide totals from non-duplicate records.
+
+    Uses aggregate_by_ward internally to ensure consistent Community/HH
+    handling and avoid double-counting.
+    """
+    ward_agg = aggregate_by_ward(recs)
     totals = {
-        "n": len(recs),
-        "pop": sum(si(r.get("total_pop")) or 0 for r in recs),
-        "hh": sum(si(r.get("total_hh")) or 0 for r in recs),
-        "houses": sum(si(r.get("total_houses")) or 0 for r in recs),
-        "injured": sum(r["injured_total"] for r in recs),
-        "missing": sum(r["missing_total"] for r in recs),
-        "dead": sum(r["dead_total"] for r in recs),
-        "h_minor": sum(r["h_minor"] for r in recs),
-        "h_moderate": sum(r["h_moderate"] for r in recs),
-        "h_significant": sum(r["h_significant"] for r in recs),
-        "h_destroyed": sum(r["h_destroyed"] for r in recs),
-        "kitchen_partial": sum(si(r.get("kitchen_partial")) or 0 for r in recs),
-        "kitchen_destroyed": sum(si(r.get("kitchen_destroyed")) or 0 for r in recs),
+        "n": sum(a["n"] for a in ward_agg.values()),
+        "pop": sum(a["pop"] for a in ward_agg.values()),
+        "hh": sum(a["hh"] for a in ward_agg.values()),
+        "houses": sum(a["houses"] for a in ward_agg.values()),
+        "injured": sum(a["injured"] for a in ward_agg.values()),
+        "missing": sum(a["missing"] for a in ward_agg.values()),
+        "dead": sum(a["dead"] for a in ward_agg.values()),
+        "h_minor": sum(a["h_minor"] for a in ward_agg.values()),
+        "h_moderate": sum(a["h_moderate"] for a in ward_agg.values()),
+        "h_significant": sum(a["h_significant"] for a in ward_agg.values()),
+        "h_destroyed": sum(a["h_destroyed"] for a in ward_agg.values()),
+        "kitchen_partial": sum(a["kitchen_partial"] for a in ward_agg.values()),
+        "kitchen_destroyed": sum(a["kitchen_destroyed"] for a in ward_agg.values()),
     }
     totals["h_total_damaged"] = (totals["h_minor"] + totals["h_moderate"]
                                  + totals["h_significant"] + totals["h_destroyed"])

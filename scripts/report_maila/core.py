@@ -32,7 +32,7 @@ GREY_HEX = "#808080"
 WHITE_HEX = "#FFFFFF"
 LIGHT_BLUE_HEX = "#D6EAF8"
 
-# Yellow-to-orange severity palette (same JIAF scale)
+# Yellow-to-orange severity palette (IDA-derived 5-phase scale)
 SEVERITY_COLORS = {
     5: "#E65100",
     4: "#FF8A65",

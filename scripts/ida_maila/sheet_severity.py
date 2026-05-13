@@ -35,7 +35,7 @@ def write(wb, sev_results):
         ("Purpose",
          "Derive severity phases (1-5) from IDA field indicators "
          "using a rapid initial assessment methodology aligned with "
-         "humanitarian standards (JIAF). Adapted for the Solomon Islands "
+         "humanitarian standards. Adapted for the Solomon Islands "
          "IDA form which uses service access levels, infrastructure "
          "conditions, and food garden damage as primary indicators. "
          "The result provides a transparent, data-driven severity "
@@ -66,7 +66,7 @@ def write(wb, sev_results):
 
     # ── Severity scale definitions ──
     ri += 1
-    ws.cell(ri, 1, "SEVERITY SCALE (JIAF)").font = SUB_FONT
+    ws.cell(ri, 1, "SEVERITY SCALE (IDA-DERIVED)").font = SUB_FONT
     ri += 1
     scale_hdr = ["Phase", "Classification", "Qualitative Definition"]
     for ci, val in enumerate(scale_hdr, 1):

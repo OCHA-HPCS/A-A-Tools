@@ -12,7 +12,7 @@ Papua New Guinea and Solomon Islands — Choiseul, Western, Isabel, Guadalcanal,
 |------|---------|
 | `core.py` | Constants, paths, loaders, P-code matching (Ward/Constituency/Village) |
 | `dedup.py` | Deduplication |
-| `severity.py` | JIAF severity derivation |
+| `severity.py` | IDA-derived severity scoring (6 pillars) |
 | `quality.py` | Quality control |
 | `tracking.py` | Province tracking |
 | `sheet_*.py` | 21+ Excel workbook sheet generators |
