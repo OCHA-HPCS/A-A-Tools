@@ -17,7 +17,7 @@ Usage:
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent.parent
+BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE / "scripts"))
 
 from ida_maila.core import load_ida, aggregate_by_ward, compute_totals

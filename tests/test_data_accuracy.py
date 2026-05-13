@@ -14,7 +14,7 @@ Run:  python test_data_accuracy.py
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from ida_maila.core import load_ida, aggregate_by_ward, compute_totals, si
 from ida_maila.severity import compute_severity
