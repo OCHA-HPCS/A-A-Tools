@@ -1,6 +1,6 @@
 # Initial Impact Detailed Specs
 
-> Last updated: 11 May 2026
+> Last updated: 13 May 2026
 
 These specs expand `docs/INITIAL_IMPACT_ROADMAP.md` into developer-ready work packages. Each file maps to the numbered roadmap IDs and borrows practical design patterns from the EPIC repository reviewed under `external_research/epic/`.
 
@@ -19,7 +19,12 @@ These specs expand `docs/INITIAL_IMPACT_ROADMAP.md` into developer-ready work pa
 | `08-infrastructure-exposure.md` | II-08.* | COD-PS and OSM infrastructure exposure |
 | `09-impact-products-confidence.md` | II-09.* | Initial impact outputs, confidence, maps, source comparison |
 | `11-database-sink.md` | II-HR6.01 | Database sink contract for activation, source, exposure, confidence, and data-gap persistence |
+| `12-report-exports.md` | II-11.* | Final Markdown, Excel, and Word Initial Impact report exports |
+| `13-advanced-mapping.md` | II-12.* | Advanced ESRI-basemapped map products for report embedding |
 | `../../reviews/initial-impact-hardening-review-2026-05-11.md` | II-HR.* | Code review findings, testing gaps, missing-data rules, and hardening rounds |
+| `14-country-specific-processing.md` | II-HR10.*, II-HR11.01-II-HR11.04 | Country-boundary integrity, per-country baselines, country-scoped reports, and map products |
+| `15-six-tc-validation-regression.md` | II-HR11.05 | Regression expectations for Sinlaku, Maila, Gezani, Fung-Wong, Kalmaegi, and Melissa |
+| `../../reviews/6-tc-tests-review.md` | II-HR10.*, II-HR11.* | Detailed six-event review findings and external source synthesis |
 
 ## EPIC Patterns Used
 

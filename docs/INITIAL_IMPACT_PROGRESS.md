@@ -1,19 +1,60 @@
 # Initial Impact Progress
 
-> Last updated: 11 May 2026
+> Last updated: 13 May 2026
 
-## Reality Check - 11 May 2026
+## Reality Check - 13 May 2026
+
+The 6 TC review supersedes the previous operational-readiness note. The current implementation has broad feature coverage and a large passing unit-test baseline, but generated results for the six storm checks show blocking validation issues:
+
+- country leakage in multi-country runs, where one country's admin units can be relabeled under other ISO3s;
+- missing country-specific report structure for full scope, national, admin1, admin2, and data-gap sections;
+- GDACS wind-radii validation scenarios not consistently selected when a GDACS ID exists;
+- unsafe large-country population fallback behavior;
+- source comparison totals that can disagree with `initial_impact.json`.
+
+Completed work remains complete as implementation breadth, but operational use is blocked until the new roadmap packages are done:
+
+- `II-HR10.*` country integrity, scenario selection, fallback, and source reconciliation fixes;
+- `II-HR11.01`-`II-HR11.04` country-scoped output, reports, exports, and maps;
+- `II-HR11.05` six-TC regression validation.
+
+Current planning documents:
+
+- `docs/reviews/6-tc-tests-review.md`
+- `docs/modules/initial-impact/14-country-specific-processing.md`
+- `docs/modules/initial-impact/15-six-tc-validation-regression.md`
+
+## Reality Check - 12 May 2026
 
 Current implementation is ahead of the early sprint narrative below. The active Initial Impact test baseline is:
 
 ```text
-pytest tests/test_initial_impact.py tests/test_validation.py tests/test_hardening_hr3_hr5_hr6.py -q
-302 passed, 604 warnings
+pytest tests/test_initial_impact.py tests/test_validation.py tests/test_hardening_hr3_hr5_hr6.py tests/test_report_exports.py tests/test_map_products.py tests/test_hardening_hr9.py -q
+350+ passed
 ```
 
-The warnings come from the third-party `pytest_freezegun` package using deprecated `distutils` version helpers. They are not current application failures.
+II-11 (report exports) and II-12 (advanced mapping) are complete with hardening rounds II-HR7 and II-HR8 applied. HR8 adds path traversal prevention, provider failure resilience, registry dedup, CRS validation, and overlay failure tracking.
 
-Progress notes below retain older sprint-level test counts as historical notes. Treat this reality check, the roadmap hardening section, and `docs/reviews/initial-impact-hardening-review-2026-05-11.md` as the current source for next development sequencing.
+HR9 adds GDACS impact export population extraction (per-country and per-buffer), CHD/GDACS cross-reference integration, and multi-source comparison in report exports.
+
+Progress notes below retain older sprint-level test counts as historical notes. Treat this reality check, the roadmap, and `docs/reviews/initial-impact-hardening-review-2026-05-11.md` as the current source for next development sequencing.
+
+## Hardening Round 9 - 12 May 2026
+
+GDACS impact population and cross-reference integration:
+
+- **II-HR9.01**: GDACS `export/getimpact` endpoint integration for TC population. Replaced use of `getepisodedata` (which has no population for TCs) with correct API flow: `geteventdata` → follow `impacts[].resource.buffer39` URL → parse `SUMPOP50.0` from datums. Also extracts per-country `POP_AFFECTED` from `country` datum group with `ISO_3DIGIT` keys.
+- **II-HR9.02**: Pipeline `_fetch_external_exposure_estimates()` now writes `gdacs.population_country`, `gdacs.population_by_country`, and `gdacs.affected_countries` to `source_comparison.json`. Comparison ratio uses country-specific population for like-for-like comparison.
+- **II-HR9.03**: Markdown and Word report exports show per-country GDACS breakdown rows ("GDACS (all countries)" total + "— GDACS: {ISO3}" sub-rows) in the source comparison section.
+- **II-HR9.04**: Hardening test suite for GDACS impact parsing (`_parse_impact_population`, `_parse_country_population`), network error resilience, and DBNull/empty response handling.
+- **II-HR9.05**: CHD adapter failure resilience tests covering network errors, malformed JSON, and missing storm events.
+- **II-HR9.06**: Report model and pipeline edge-case tests for zero-population GDACS, missing country in breakdown, and partial external data scenarios.
+
+### Verified Behaviors
+
+- Maila-SLB: A&A Cell 119,368 vs GDACS SLB-only 60,377 (ratio 1.98) vs GDACS total 414,587. Per-country breakdown: SLB=60,377, PNG=237,023.
+- Sinlaku-FSM: A&A Cell 32,836 vs GDACS total 272,944. FSM not in GDACS country breakdown (only MNP=41,579, GUM=166,535). Code handles gracefully by falling back to total.
+- Both pipelines run end-to-end without errors.
 
 ## Hardening Update - 11 May 2026
 
@@ -567,3 +608,145 @@ python -m scripts.initial_impact.cli fetch-jtwc sinlaku-fsm --atcf-id WP012024
 - `TestJTWCProvider`: ATCF parsing, wind radii, coordinate parsing, polygon generation, event finder
 
 **Total tests: 220** (up from 193 in Sprint 7).
+
+---
+
+## Sprint 9 — Report Exports (II-11.01–05) — Completed 12 May 2026
+
+Sprint scope: II-11.* (Report data model, Markdown, Excel, Word exports, CLI integration).
+
+### Files Created
+
+| File | Roadmap ID | Purpose |
+|---|---|---|
+| `scripts/initial_impact/report_model.py` | II-11.01 | Dataclass-based report model (`InitialImpactReport`, `build_report(slug)`) |
+| `scripts/initial_impact/export_markdown.py` | II-11.02 | Markdown narrative export with 9 sections |
+| `scripts/initial_impact/export_excel.py` | II-11.03 | Excel workbook with 6 sheets |
+| `scripts/initial_impact/export_word.py` | II-11.04 | Word document with embedded map |
+| `tests/test_report_exports.py` | II-11.05 | 23 fixture-based tests |
+
+### Key Design Decisions
+
+- Report model reads `initial_impact.json` (required) plus optional files (source_index.json, SDR manifest, source_comparison.json, confidence/data_gaps).
+- Markdown is the canonical narrative source — Excel and Word derive from the same model.
+- All three formats reconcile on event metadata, population totals, infrastructure totals, confidence, data gaps, and source list.
+- Missing optional products handled gracefully: Word exports without map, Excel without infrastructure, Markdown without SDR.
+- CLI: `run-stage 09-export-report` and `export-report` command.
+
+### Test Coverage
+
+23 new tests across 5 test classes:
+- `TestReportModel`: build_report, event metadata, headline totals, admin exposure, priority sorting, key messages, methodology, data gaps, source list, missing impact error, missing map warning
+- `TestMarkdownExport`: file creation, required headings, population figures
+- `TestExcelExport`: file creation, sheet names, admin row count, opens without errors
+- `TestWordExport`: file creation, opens with docx, missing map still exports
+- `TestTotalsReconciliation`: totals match across formats, admin row count matches JSON
+
+**Total tests: 243** (up from 220 in Sprint 8).
+
+---
+
+## Sprint 10 — Advanced Mapping (II-12.01–08) — Completed 12 May 2026
+
+Sprint scope: II-12.* (Map config, 6 map product generators, manifest, CLI integration).
+
+### Files Created
+
+| File | Roadmap ID | Purpose |
+|---|---|---|
+| `scripts/initial_impact/map_config.py` | II-12.01 | `MapProfile` dataclass, SSHS colors, wind category thresholds, choropleth bins, basemap provider aliases |
+| `scripts/initial_impact/map_products.py` | II-12.02–07 | 6 map generators: overview (M01), exposure (M02), track (M03), infrastructure (M04), confidence (M05), inset (M06) |
+| `tests/test_map_products.py` | II-12.08 | 25 fixture-based tests |
+
+### Files Modified
+
+| File | Changes |
+|---|---|
+| `scripts/initial_impact/map_output.py` | Added `generate_advanced_maps()` orchestrator, `_write_map_manifest()`, re-exports from `map_config` |
+| `scripts/initial_impact/cli.py` | Extended `make-map` parser with `--products`, `--basemap`, `--no-basemap`, `--format` |
+
+### Key Design Decisions
+
+- Learned from Sinlaku and Maila mapping modules: SSHS pairwise track segments, 00Z emphasis (s=60 vs 18), peak star marker, white-halo labels, wind radii circles.
+- CRS: EPSG:4326 throughout, DPI default 300 for print quality.
+- `generate_all_maps()` accepts `profile_overrides` dict for per-product style customization.
+- Legacy `generate_impact_map()` preserved unchanged for backward compatibility.
+- Map manifest (`map_manifest.json`) lists all generated products with filenames and timestamps.
+- Legacy `initial_impact.png` alias auto-created from overview map for existing report embed paths.
+
+### Test Coverage
+
+25 new tests across 10 test classes:
+- `TestMapConfig`: profiles present, required fields, wind thresholds, basemap aliases, unknown profile, SSHS colors, choropleth bins, band colors
+- `TestOverviewMap`: creates PNG, correct filename
+- `TestExposureMap`: creates PNG, returns None without GeoJSON
+- `TestTrackMap`: creates PNG, returns None without track, SSHS categories detected
+- `TestInfrastructureMap`: creates PNG, returns None without data
+- `TestConfidenceMap`: creates PNG
+- `TestInsetMap`: creates PNG
+- `TestAllProducts`: generates all products, generates subset
+- `TestMapManifest`: writes manifest, contains filenames
+- `TestBackwardCompat`: legacy generate_impact_map, band_colors importable from map_output
+
+**Total tests: 268** (up from 243 in Sprint 9).
+
+---
+
+## Hardening Round 7 (II-HR7) — Completed 12 May 2026
+
+Code review of II-11 and II-12 identified 26 issues. Fixes applied:
+
+### Critical (1 fixed)
+- `generate_advanced_maps()` mutated global `MAP_PROFILES` dict entries in-place via `profile.basemap = ...`. Replaced with `dataclasses.replace()` copies passed as `profile_overrides`.
+
+### High (6 fixed)
+- Removed unused `import csv` from `report_model.py`.
+- Removed unused `WD_ALIGN_PARAGRAPH` and `qn` imports from `export_word.py`.
+- Guarded peak star marker with `max(winds) > 0` to prevent misleading 0 kt peak annotation.
+- Filtered zero-coordinate track points in `_draw_track_basic` and `_draw_track_sshs`.
+- Converted absolute map PNG path to relative filename in Markdown image reference.
+- Wrapped `doc.add_picture()` in try/except in `export_word.py` for corrupt PNG resilience.
+
+### Medium (5 fixed)
+- Removed unused `datetime` import from `export_markdown.py`.
+- Removed unused `field` and `Any` imports from `map_config.py`.
+- Fixed substring matching bug in confidence dedup (`text in g.message` → `text == g.message`).
+- Changed undocumented `"available"` state to documented `"matched"` in source comparison.
+- Removed redundant if/else branch in `generate_all_maps` (inset vs other — identical code).
+- Wired `profile_overrides` parameter through `generate_all_maps` signature.
+
+### Deferred (low risk)
+- `_plot_polygon`/`_plot_geometry` duplication between `map_output.py` and `map_products.py` — deferred to avoid refactoring risk.
+- `_auto_width` potential slowness on large Excel sheets — acceptable for current data volumes.
+- Inline `INFRA_STYLES` dict and magic number 30 for `max_labels` — cosmetic, no functional impact.
+
+**All 48 tests pass (23 report + 25 map). Zero regressions.**
+
+**Running total: 302 (core) + 48 (report + map) = 350 tests.**
+
+## Hardening Round 8 (II-HR8) — Completed 12 May 2026
+
+Security and resilience hardening of core pipeline modules (paths, cli, registry, overlay, population).
+
+### Critical (1 fixed)
+- **Path traversal prevention**: Added `_validate_slug()` and `_validate_iso3()` in `paths.py` with regex guards (`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$` and `^[A-Za-z]{3}$`). Applied to all path constructors (`event_dir`, `sdr_dir`, `output_maps_dir`, `output_reports_dir`, `baseline_dir`).
+
+### High (2 fixed)
+- **Provider failure resilience**: `cmd_discover_events()` now aggregates errors and returns exit code 1 when all providers fail with zero candidates discovered.
+- **Registry deduplication**: Added `_append_provider_record()` helper in `merge_record_into_candidates()` that deduplicates by `(provider_name, provider_event_id)` tuple before appending.
+
+### Medium (3 fixed)
+- **CRS validation warning**: `RasterReader.__init__()` logs a warning if the raster CRS is not EPSG:4326.
+- **Overlay failure tracking**: `overlay_admin_with_bands()` now counts intersection failures and logs a summary warning at completion.
+- **Unused import cleanup**: Removed dead `import json` from `cli.py`.
+
+### Deferred (low priority, acceptable risk)
+- Missing type hints on public API functions — cosmetic, no runtime impact.
+- SDR download checksum validation — network reliability, not security.
+- Missing docstrings in overlay.py, population.py, infrastructure.py — code is clear.
+- Env var validation for API URLs — all URLs are hardcoded constants, not env-controlled.
+- CSV column order validation in impact_writer.py — columns are defined as constants.
+- Hardcoded confidence weights — acceptable for current maturity.
+- No stage execution time logging — operational convenience, not correctness.
+
+**All 350 tests pass. Zero regressions.**

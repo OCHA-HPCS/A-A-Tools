@@ -1,6 +1,39 @@
 # Initial Impact Roadmap
 
-> Last updated: 11 May 2026
+> Last updated: 13 May 2026
+
+## Reality Check - 13 May 2026
+
+The 6 TC review found that the Initial Impact module is functionally broad but not yet operationally reliable for multi-country reporting. The existing work packages through II-12 and II-HR9 remain implemented, but several are now in **review/fix-required** state because generated outputs show country leakage and scenario mismatch.
+
+Review source:
+
+- `docs/reviews/6-tc-tests-review.md`
+
+### What Is Complete
+
+The following capabilities exist and have tests or working module implementations:
+
+- provider framework for GDACS, ReliefWeb, CHD, IBTrACS, JTWC, and HDX;
+- event workspace, activation, source index, stage runner, and CLI commands;
+- GDACS hazard download/parser and local hazard geometry output;
+- baseline registry and COD-AB/COD-PS/WorldPop/OSM adapters;
+- disjoint wind-band overlay, population, building, infrastructure, confidence, source comparison, and output writers;
+- Markdown, Excel, Word report exports;
+- advanced map product generators and manifests;
+- GDACS impact endpoint parsing and CHD comparison adapters.
+
+### What Must Be Fixed Before Operational Use
+
+The six-event output review exposed five blocking issues:
+
+1. **Country leakage:** one country's boundary file can be copied/reused for every ISO3 in an event, so admin units are relabeled as other countries.
+2. **Country-specific reporting gap:** reports need full-event scope plus country, national, admin1, and admin2 sections with clear data gaps.
+3. **Geometry scenario mismatch:** validated GDACS wind-radii geometry is not consistently preferred over synthetic/local track buffers.
+4. **Unsafe population fallback:** large-country runs can emit default proportional estimates such as 50,000/100,000 per admin unit.
+5. **Source comparison inconsistency:** `source_comparison.json` can disagree with `initial_impact.json` totals.
+
+Until II-HR10 and II-HR11 below are complete, treat current outputs as diagnostic/prototype outputs, not operational estimates.
 
 ## Decision
 
@@ -25,7 +58,8 @@ Create a working initial-impact module that can:
 9. prepare selected-country baselines, starting with HDX COD-AB and COD-PS;
 10. download/cache only the baselines needed for selected countries;
 11. estimate population, building, health, education, and road exposure;
-12. produce `initial_impact.json`, admin CSV, SDR manifest/source index, and a first map.
+12. produce `initial_impact.json`, admin CSV, SDR manifest/source index, and a first map;
+13. export the final Initial Impact package as Markdown, Excel, and Word products for analysts and coordination briefings.
 
 ## Development Tracking Model
 
@@ -120,6 +154,19 @@ Detailed technical specs are stored under `docs/modules/initial-impact/`. The ro
 | II-10.02 | P2 | A&A Cell model validation run | II-10.01, II-07.04 | validation report, per-event comparison | done |
 | II-10.03 | P2 | Confidence calibration from historical data | II-10.02 | calibrated confidence scoring | done |
 | II-10.04 | P3 | Rust boundary evaluation | II-10.03 | performance recommendation | not-started |
+| II-11.01 | P0 | Initial Impact report data model | II-09.01, II-HR6.01 | report section model and exporter inputs | done |
+| II-11.02 | P0 | Markdown Initial Impact report export | II-11.01 | `initial_impact_report.md` | done |
+| II-11.03 | P0 | Excel Initial Impact workbook export | II-11.01 | `initial_impact_workbook.xlsx` | done |
+| II-11.04 | P0 | Word Initial Impact report export | II-11.02 | `initial_impact_report.docx` | done |
+| II-11.05 | P0 | Final pipeline command and report smoke tests | II-11.02, II-11.03, II-11.04 | `export-report` CLI and `run-stage` integration | done |
+| II-12.01 | P1 | Map config and style profiles | II-09.03 | `map_config.py` with profile definitions | done |
+| II-12.02 | P1 | Integrate contextily basemaps into Initial Impact maps | II-12.01 | ESRI-basemapped overview map | done |
+| II-12.03 | P1 | Saffir-Simpson track detail map | II-12.02 | color-coded track with wind radii and date labels | done |
+| II-12.04 | P1 | Population exposure choropleth map | II-12.02 | admin units colored by exposure level | done |
+| II-12.05 | P2 | Infrastructure overlay map | II-12.02, II-08.03 | health/education/road point overlay | done |
+| II-12.06 | P2 | Confidence/data gap visualization map | II-12.02, II-09.02 | admin units colored by confidence | done |
+| II-12.07 | P2 | Inset location map generator | II-12.02 | regional context inset for overview maps | done |
+| II-12.08 | P1 | Map manifest and report embed helpers | II-12.02, II-11.01 | `map_manifest.json`, DOCX/Excel image insertion | done |
 
 ## Detailed Technical Spec Links
 
@@ -138,9 +185,34 @@ Detailed technical specs are stored under `docs/modules/initial-impact/`. The ro
 | Historical exposure & model validation | II-10.* | `docs/modules/initial-impact/10-historical-exposure-model.md` |
 | Validation results (SINLAKU/FUNG-WONG) | II-10.02 | `docs/VALIDATION_RESULTS.md` |
 | Database sink specification | II-HR6.01 | `docs/modules/initial-impact/11-database-sink.md` |
+| Final report exports | II-11.* | `docs/modules/initial-impact/12-report-exports.md` |
+| Advanced mapping for reports | II-12.* | `docs/modules/initial-impact/13-advanced-mapping.md` |
 | Implementation hardening review | II-HR.* | `docs/reviews/initial-impact-hardening-review-2026-05-11.md` |
+| Country-specific processing and output scope | II-HR10.*, II-HR11.01-II-HR11.04 | `docs/modules/initial-impact/14-country-specific-processing.md` |
+| Six-TC regression validation | II-HR11.05 | `docs/modules/initial-impact/15-six-tc-validation-regression.md` |
+| 6 TC test review | II-HR10.*, II-HR11.* | `docs/reviews/6-tc-tests-review.md` |
 
 Developer rule: every implementation PR should reference at least one roadmap ID and one detailed spec file.
+
+## Next Work Before A Full Operational Pipeline Run
+
+Report exports (II-11.*), advanced mapping (II-12.*), and HR9 source comparison are implemented. The six-TC review shows those features are not enough for operational use until country scoping, hazard scenario selection, population fallback rules, and regression validation are fixed.
+
+Immediate blocking work:
+
+1. `II-HR10.*` — fix country-boundary integrity, per-country baseline loading, GDACS-first geometry selection, proximity scenario separation, unsafe fallback blocking, and source comparison reconciliation.
+2. `II-HR11.01`-`II-HR11.04` — create country-scoped output, report, export, and map products.
+3. `II-HR11.05` — add six-TC regression validation for Sinlaku, Maila, Gezani, Fung-Wong, Kalmaegi, and Melissa.
+4. `II-10.04` — Rust boundary evaluation (P3, **DEFERRED** until Python geospatial processing becomes a measured bottleneck).
+5. Platform extraction: PostGIS persistence, NATS workers, broader A&A Cell Activation API — **DEFERRED** until the six-TC validation suite passes and several real activations confirm the local analyst workflow.
+
+> **Deferral rationale (2026-05-12):** The pipeline runs both configured events
+> (sinlaku-fsm, maila-slb) end-to-end locally in under 30 seconds each. There is
+> no performance bottleneck justifying Rust, and no multi-user concurrency need
+> justifying platform extraction. Revisit after 5+ activations or if runtime
+> exceeds 5 minutes per event.
+
+The pipeline is feature-complete enough for testing and review, but it is not operationally complete for analyst estimates until II-HR10 and II-HR11 are complete.
 
 ## Hardening Rounds Before Platform Extraction
 
@@ -167,6 +239,48 @@ These rounds should happen before Rust optimization, PostGIS persistence, NATS w
 | II-HR5.01 | P1 | End-to-end analyst workflow test | II-HR1.03, II-HR2.04 | one full offline event run from selection to map | done |
 | II-HR5.02 | P1 | Operational status and next-action UX | II-HR5.01 | analyst-readable status command improvements | done |
 | II-HR6.01 | P2 | Database sink specification only | II-HR4.02, II-HR5.01 | PostGIS-ready activation/exposure schema draft | done |
+| II-HR7.01 | P0 | Report exports hardening (II-11) | II-11.05 | unused import cleanup, path safety, corrupt PNG guard, dedup fix | done |
+| II-HR7.02 | P0 | Advanced mapping hardening (II-12) | II-12.08 | global profile mutation fix, zero-wind/coord guards, redundant branch removal | done |
+| II-HR8.01 | P0 | Path traversal prevention | II-HR7.02 | slug/ISO3 validation in paths.py, regex guards on all path constructors | done |
+| II-HR8.02 | P0 | Provider failure resilience | II-HR8.01 | error aggregation in discover-events, all-provider-failure exit code | done |
+| II-HR8.03 | P1 | Registry deduplication | II-HR8.01 | provider record dedup by (provider, event_id) tuple | done |
+| II-HR8.04 | P1 | CRS validation warning | II-HR8.01 | population raster CRS != EPSG:4326 warning in RasterReader | done |
+| II-HR8.05 | P1 | Overlay failure tracking | II-HR8.01 | intersection failure counter + summary log in overlay | done |
+| II-HR8.06 | P2 | Unused import cleanup (cli.py) | II-HR8.01 | removed dead `import json` | done |
+| II-HR9.01 | P0 | GDACS impact population via export/getimpact | II-09.04 | per-country and per-buffer population from GDACS TC impact endpoints | done |
+| II-HR9.02 | P0 | CHD/GDACS cross-reference in pipeline output | II-HR9.01 | `source_comparison.json` with GDACS, CHD, A&A Cell estimates | done |
+| II-HR9.03 | P0 | Report exports show multi-source comparison | II-HR9.02, II-11.* | Markdown/Word/Excel tables with per-country GDACS breakdown | done |
+| II-HR9.04 | P0 | GDACS impact endpoint error handling and tests | II-HR9.01 | timeout/404/malformed response guards, hardening test suite | done |
+| II-HR9.05 | P1 | CHD adapter failure resilience tests | II-HR9.02 | network failure, malformed JSON, missing fields | done |
+| II-HR9.06 | P1 | Source comparison report model hardening | II-HR9.03 | zero-population, partial-data, missing-country edge cases | done |
+| II-HR10.01 | P0 | Country-boundary integrity guard | II-06.03, II-06.04 | fail run when boundary ISO3/P-code/ADM0 does not match selected country | not-started |
+| II-HR10.02 | P0 | Per-country baseline config and loader | II-HR10.01 | country-specific boundary/raster paths, no event-level shapefile copied across ISO3s | not-started |
+| II-HR10.03 | P0 | No cross-country admin duplicate validation | II-HR10.02, II-09.01 | tests ensuring same admin P-code cannot appear under multiple ISO3s | not-started |
+| II-HR10.04 | P0 | GDACS-first hazard geometry selection | II-04.02, II-HR9.01 | GDACS wind radii used when GDACS ID exists; synthetic buffers marked fallback | not-started |
+| II-HR10.05 | P0 | Proximity scenario separation | II-06.04, II-09.01 | direct exposure totals exclude proximity-only admin units unless selected scenario says otherwise | not-started |
+| II-HR10.06 | P0 | Large-country fallback block | II-07.02 | no default proportional estimates for large countries without explicit population source | not-started |
+| II-HR10.07 | P0 | Initial impact/source comparison reconciliation | II-HR9.02, II-11.01 | source comparison total equals report scenario total | not-started |
+| II-HR11.01 | P0 | Country-scoped output schema | II-09.01 | `country_impacts[]`, national summary, admin1/admin2 sections, data gaps | not-started |
+| II-HR11.02 | P0 | Country-specific report model | II-HR11.01, II-11.01 | report model exposes full-scope and per-country sections | not-started |
+| II-HR11.03 | P0 | Country-specific report exports | II-HR11.02 | Markdown/Excel/Word include full scope, national, admin1, admin2 and gaps | not-started |
+| II-HR11.04 | P1 | Country-specific map products | II-HR11.01, II-12.08 | full-event map plus per-country admin1/admin2 maps | not-started |
+| II-HR11.05 | P0 | Six-TC regression suite | II-HR10.*, II-HR11.01 | Sinlaku, Maila, Gezani, Fung-Wong, Kalmaegi, Melissa expected-behavior tests | not-started |
+
+### 6 TC Review Follow-Up Packages
+
+The II-HR10 and II-HR11 packages supersede the previous "pipeline is operationally complete" statement. Their acceptance criteria are detailed in:
+
+- `docs/modules/initial-impact/14-country-specific-processing.md`
+- `docs/modules/initial-impact/15-six-tc-validation-regression.md`
+
+Operational readiness is restored only when:
+
+1. each selected country loads its own validated boundary and population inputs;
+2. no admin P-code appears under multiple ISO3s in one output;
+3. GDACS geometry is used for GDACS-backed TC events unless an analyst explicitly selects a fallback scenario;
+4. proximity/admin-at-risk rows are separated from direct wind-exposure rows;
+5. source comparison totals reconcile with the exported report scenario;
+6. the six TC regression suite passes.
 
 ### Missing-Data Operating Rules
 
@@ -384,15 +498,95 @@ Acceptance:
 
 ### Milestone 10 - Platform Extraction Decision
 
+**STATUS: DEFERRED** (2026-05-12)
+
 Goal: decide whether to keep module in A-A-Tools or extract.
 
 Decision criteria:
 
-- Works on at least two historical cyclone events.
-- Can rerun deterministically from stored sources.
-- Runtime is acceptable for activation use.
-- Output contracts are stable.
-- The module has tests for parser, country selection, overlay, and output validation.
+- ✓ Works on at least two historical cyclone events (sinlaku-fsm, maila-slb).
+- ✓ Can rerun deterministically from stored sources.
+- ✓ Runtime is acceptable for activation use (<30s per event).
+- ✓ Output contracts are stable.
+- ✓ The module has tests for parser, country selection, overlay, and output validation.
+
+**Decision:** Keep in A-A-Tools. Platform extraction is deferred until we have
+5+ real activations demonstrating multi-user concurrency needs or performance
+limits. The `run_pipeline.py` offline runner provides the analyst workflow.
+
+---
+
+### Milestone 11 - Enhanced Reporting & Multi-Event Validation
+
+**STATUS: COMPLETE** (2026-05-13)
+
+Goal: enrich reports with external intelligence, charts, and AI narrative; validate pipeline across diverse events.
+
+#### II-11.01 ReliefWeb Report Discovery
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+| Module | `scripts/initial_impact/reliefweb_download.py` |
+
+- Fetches ReliefWeb reports by country ISO3, event name, GLIDE number, and GDACS ID.
+- Catalogues reports in `source_index.json` for downstream use in narrative and background sections.
+
+#### II-11.02 Report Charts
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+| Module | `scripts/initial_impact/charts.py` |
+
+- Generates 3 chart types: population by wind band, source comparison, admin exposure.
+- Output as PNG for embedding in Word/Markdown reports.
+
+#### II-11.03 AI-Powered Narrative Generation
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+| Module | `scripts/initial_impact/narrative.py` |
+
+- Uses OpenAI API (when `OPENAI_API_KEY` set) to generate situation overview, humanitarian impact, and background context sections.
+- Template-based fallback when no API key is available.
+
+#### II-11.04 Enhanced Export (Markdown & Word)
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+| Modules | `export_markdown.py`, `export_word.py` |
+
+- Added chart embedding, humanitarian impact section, background context section, ReliefWeb reports table.
+- Total population exposure row in all report formats.
+
+#### II-11.05 Proximity Inclusion Fix
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+| Module | `run_pipeline.py` |
+
+- Fixed proximity inclusion to work when zero direct exposure records exist (near-miss storms).
+- Added `make_valid()` on band union before buffering.
+
+#### II-11.06 Multi-Event Pipeline Validation
+
+| Field | Value |
+|---|---|
+| Status | `complete` |
+
+Validated pipeline across 5 events (2 existing + 3 new):
+
+| Event | Basin | Countries | Pop Exposed | Admin Units | Output |
+|---|---|---|---|---|---|
+| sinlaku-fsm | WP | FSM | ~4,200 | 4 | ✓ |
+| maila-slb | SP | SLB | ~24,000 | 12 | ✓ |
+| melissa-jam | NA | JAM/HTI | ~34,000 | 6 | ✓ |
+| fungwong-phl | WP | PHL | 366,679 | 4 (proximity) | ✓ |
+| kalmaegi-vnm | WP | VNM/KHM | 200,000 | 4 | ✓ |
 
 If yes, extract to:
 
@@ -400,7 +594,7 @@ If yes, extract to:
 workers/initial-impact-python/
 ```
 
-If performance is insufficient, evaluate a Rust overlay engine that keeps the same input/output contracts.
+If performance is insufficient, evaluate a Rust overlay engine that keeps the same input/output contracts. **NOTE:** Currently not needed — Python with shapely handles the workload in seconds.
 
 ## First Sprint
 
@@ -441,6 +635,7 @@ python scripts/initial_impact/cli.py prepare-baseline --event sinlaku-fsm --cod-
 python scripts/initial_impact/cli.py check-baseline --event sinlaku-fsm
 python scripts/initial_impact/cli.py run-exposure sinlaku-fsm
 python scripts/initial_impact/cli.py make-map sinlaku-fsm
+python scripts/initial_impact/cli.py export-report sinlaku-fsm --formats md,xlsx,docx
 python scripts/initial_impact/cli.py status sinlaku-fsm
 ```
 

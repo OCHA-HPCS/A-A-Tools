@@ -1,6 +1,8 @@
 # A-A-Tools — Project Specifications
 
-> Last updated: 28 April 2026
+> Last updated: 13 May 2026
+
+> Initial Impact update: the six-TC review found blocking country-scoping and scenario-selection issues. Treat `docs/INITIAL_IMPACT_ROADMAP.md`, `docs/reviews/6-tc-tests-review.md`, `docs/modules/initial-impact/14-country-specific-processing.md`, and `docs/modules/initial-impact/15-six-tc-validation-regression.md` as the current operational specification for Initial Impact fixes.
 
 ---
 
@@ -180,6 +182,110 @@ Source: IOM KoBo Toolbox CSV export
 Location: `data/sdr/{slug}/`
 
 Downloaded by `scripts/download_sdr.py` from ReliefWeb API v2.
+
+### 4.6 Source Comparison (`source_comparison.json`)
+
+Location: `data/events/{slug}/impact/source_comparison.json`
+
+**Purpose:** Cross-reference A&A Cell population exposure estimates against external sources (GDACS, OCHA CHD) for validation and analyst confidence.
+
+**Schema:**
+```json
+{
+  "schema_version": "1.0",
+  "event_slug": "maila-slb",
+  "generated_at": "ISO8601",
+  "aa_cell": {
+    "source": "worldpop_100m_census_supplement",
+    "population_total": 119368,
+    "population_at_risk": 129600,
+    "methodology": "WorldPop R2025A 100m constrained + census supplement"
+  },
+  "gdacs": {
+    "source": "gdacs_api",
+    "population_total": 414587,
+    "population_country": 60377,
+    "population_by_buffer": { "buffer39": 414587, "buffer74": 0 },
+    "population_by_country": { "SLB": 60377, "PNG": 237023 },
+    "alert_level": "Green|Orange|Red",
+    "severity": "231.48",
+    "data_source": "JTWC",
+    "affected_countries": ["PNG"],
+    "status": "fetched|no_data|error|not_fetched"
+  },
+  "chd": {
+    "source": "ocha_chd_harmonisation",
+    "population_total": 0,
+    "estimates_by_source": {},
+    "status": "fetched|not_found|error|not_fetched"
+  },
+  "comparison": {
+    "aa_cell_total": 119368,
+    "gdacs_total": 414587,
+    "gdacs_country": 60377,
+    "chd_total": 0,
+    "external_best_estimate": 60377,
+    "ratio_aa_to_external": 1.977,
+    "ratio_aa_to_gdacs_country": 1.977,
+    "ratio_aa_to_gdacs_total": 0.288
+  },
+  "warnings": []
+}
+```
+
+**GDACS API data flow for TC events:**
+1. `geteventdata?eventtype=TC&eventid=N` → event properties including `impacts[].resource.buffer39` URL
+2. `export/getimpact?id=N` (buffer39/buffer74 URLs) → `datums[].datum[].scalars.scalar[]` where `SUMPOP50.0` = total population
+3. Per-country breakdown: `datums[].alias=="country"` → `ISO_3DIGIT` + `POP_AFFECTED` fields
+
+**Note:** For TC events, population is NOT in the episode data response. It lives behind the `export/getimpact` endpoint referenced in the event's `impacts[]` resource URLs. This is different from earthquake events which embed population in `earthquakedetails.shakepop`.
+
+**Fallback behavior:**
+- GDACS API unavailable → `status: "error"`, warning logged, pipeline continues
+- GDACS returns 0 population → `status: "fetched"`, comparison section shows "no external estimate"
+- Country not in GDACS breakdown -> comparison must explicitly mark scope mismatch; it must not silently compare a country-specific A&A Cell estimate against GDACS all-country total
+- CHD storm not found → `status: "not_found"`, pipeline continues
+- Both external sources empty -> report shows "no external estimate available"
+- A&A Cell totals in this file must reconcile with the selected scenario in `initial_impact.json` and report exports
+
+### 4.7 Initial Impact Country Scope
+
+Initial Impact outputs must include both full-event and country-specific scopes.
+
+Required structure:
+
+```json
+{
+  "event_summary": {
+    "countries_in_scope": ["ISO3"],
+    "countries_processed": ["ISO3"],
+    "countries_with_data_gaps": ["ISO3"],
+    "selected_geometry_scenario": "gdacs_wind_radii|jtwc_observed_radii|synthetic_track_buffer|proximity_context",
+    "direct_exposure_total": 0,
+    "proximity_context_total": 0
+  },
+  "country_impacts": [
+    {
+      "iso3": "ISO3",
+      "processing_status": "complete|complete_with_warnings|failed|not_selected",
+      "boundary_source": "string",
+      "population_source": "string",
+      "national_summary": {},
+      "admin1_impacts": [],
+      "admin2_impacts": [],
+      "data_gaps": []
+    }
+  ]
+}
+```
+
+Rules:
+
+- Admin boundaries must be loaded from country-specific baseline config. One country's boundary file must never be reused for another ISO3.
+- Admin P-codes must not appear under multiple ISO3s in one event output.
+- Direct exposure totals must exclude `proximity_context` rows unless that scenario is explicitly selected.
+- Large-country population estimates require explicit population data; default proportional placeholders are not allowed.
+- Markdown, Excel, Word, and map outputs must show full-event scope and per-country national/admin1/admin2 sections where possible.
 
 ---
 
