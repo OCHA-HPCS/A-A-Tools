@@ -4,6 +4,7 @@ Generates standard directory structures without hardcoding paths.
 All paths are relative to the project root (repo root).
 """
 
+import re
 from pathlib import Path
 
 # Project root: two levels up from this file (scripts/initial_impact/ -> repo root)
@@ -20,6 +21,27 @@ REGISTRY_DIR = EVENTS_DIR / "_registry"
 SDR_DIR = DATA_DIR / "sdr"
 BASELINE_DIR = DATA_DIR / "baseline"
 
+# Validation patterns
+_SLUG_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$")
+_ISO3_RE = re.compile(r"^[A-Za-z]{3}$")
+
+
+def _validate_slug(slug: str) -> str:
+    """Validate slug contains only safe characters (no path traversal)."""
+    if not slug or not _SLUG_RE.match(slug):
+        raise ValueError(
+            f"Invalid slug {slug!r}: must be 1-100 alphanumeric/dash/underscore "
+            "characters, starting with alphanumeric"
+        )
+    return slug
+
+
+def _validate_iso3(iso3: str) -> str:
+    """Validate ISO3 country code is exactly 3 alpha characters."""
+    if not iso3 or not _ISO3_RE.match(iso3):
+        raise ValueError(f"Invalid ISO3 code {iso3!r}: must be exactly 3 letters")
+    return iso3.upper()
+
 
 def registry_path() -> Path:
     """Path to the global candidate registry directory."""
@@ -33,6 +55,7 @@ def candidates_file() -> Path:
 
 def event_dir(slug: str) -> Path:
     """Root directory for a selected event workspace."""
+    _validate_slug(slug)
     return EVENTS_DIR / slug
 
 
@@ -78,6 +101,7 @@ def extracted_text_dir(slug: str) -> Path:
 
 def sdr_dir(slug: str) -> Path:
     """SDR folder for ReliefWeb situation reports."""
+    _validate_slug(slug)
     return SDR_DIR / slug
 
 
@@ -88,7 +112,7 @@ def sdr_manifest_file(slug: str) -> Path:
 
 def baseline_dir(iso3: str) -> Path:
     """Baseline data directory for a country (by ISO3)."""
-    return BASELINE_DIR / iso3.upper()
+    return BASELINE_DIR / _validate_iso3(iso3)
 
 
 def baseline_index_file(iso3: str) -> Path:
@@ -123,7 +147,14 @@ def worldpop_processed_dir(iso3: str) -> Path:
 
 def output_maps_dir(slug: str) -> Path:
     """Map output directory for a selected event."""
+    _validate_slug(slug)
     return OUTPUT_DIR / slug / "maps"
+
+
+def output_reports_dir(slug: str) -> Path:
+    """Report output directory for a selected event."""
+    _validate_slug(slug)
+    return OUTPUT_DIR / slug / "reports"
 
 
 def country_selection_file(slug: str) -> Path:

@@ -120,31 +120,39 @@ def merge_record_into_candidates(
     """
     record_dict = record.to_dict()
 
+    def _append_provider_record(candidate: EventCandidate, rd: dict) -> None:
+        """Append a provider record if not already present (by provider + event ID)."""
+        key = (rd.get("provider_name"), rd.get("provider_event_id"))
+        for existing in candidate.provider_records:
+            if (existing.get("provider_name"), existing.get("provider_event_id")) == key:
+                return  # Already present
+        candidate.provider_records.append(rd)
+
     # Try matching in confidence order
     for candidate in candidates:
         if _match_glide(candidate, record):
-            candidate.provider_records.append(record_dict)
+            _append_provider_record(candidate, record_dict)
             candidate.merge_confidence = MergeConfidence.EXACT_GLIDE.value
             _update_candidate_from_record(candidate, record)
             return candidates, candidate
 
     for candidate in candidates:
         if _match_gdacs_id(candidate, record):
-            candidate.provider_records.append(record_dict)
+            _append_provider_record(candidate, record_dict)
             candidate.merge_confidence = MergeConfidence.EXACT_GDACS_ID.value
             _update_candidate_from_record(candidate, record)
             return candidates, candidate
 
     for candidate in candidates:
         if _match_reliefweb_disaster(candidate, record):
-            candidate.provider_records.append(record_dict)
+            _append_provider_record(candidate, record_dict)
             candidate.merge_confidence = MergeConfidence.RELIEFWEB_LINKED.value
             _update_candidate_from_record(candidate, record)
             return candidates, candidate
 
     for candidate in candidates:
         if _match_fuzzy(candidate, record):
-            candidate.provider_records.append(record_dict)
+            _append_provider_record(candidate, record_dict)
             candidate.merge_confidence = MergeConfidence.FUZZY.value
             _update_candidate_from_record(candidate, record)
             return candidates, candidate

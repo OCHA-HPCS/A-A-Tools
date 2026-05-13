@@ -199,8 +199,17 @@ def fetch_chd_exposure(
     url = CHD_COUNTRY_URL if level == "country" else CHD_ADMIN1_URL
 
     logger.info("Fetching CHD %s exposure from %s", level, url)
-    raw = getter(url)
-    data = json.loads(raw)
+    try:
+        raw = getter(url)
+    except Exception as e:
+        logger.warning("CHD fetch failed: %s", e)
+        return []
+
+    try:
+        data = json.loads(raw)
+    except (json.JSONDecodeError, TypeError) as e:
+        logger.warning("CHD JSON parse failed: %s", e)
+        return []
 
     records_data = data.get("data", data) if isinstance(data, dict) else data
     if not isinstance(records_data, list):

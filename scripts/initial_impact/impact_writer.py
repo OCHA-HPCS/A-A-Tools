@@ -65,6 +65,8 @@ def write_initial_impact(
     building_results: list[BuildingExposure] | None = None,
     event_details: dict | None = None,
     confidence_result: dict | None = None,
+    pop_at_risk: int = 0,
+    pop_state_total: int = 0,
 ) -> Path:
     """Write the consolidated initial_impact.json.
 
@@ -170,6 +172,8 @@ def write_initial_impact(
     summary = {
         "total_admin_units_affected": len(admin_impacts),
         "total_population_exposed": total_pop,
+        "total_population_at_risk": pop_at_risk,
+        "total_population_affected_state": pop_state_total,
         "total_buildings_exposed": total_buildings,
         "total_health_facilities": total_health,
         "total_education_facilities": total_education,

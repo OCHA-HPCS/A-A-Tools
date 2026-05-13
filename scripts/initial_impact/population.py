@@ -150,6 +150,13 @@ class RasterReader:
         from shapely.geometry import box
 
         self._ds = rasterio.open(str(path))
+        # Validate CRS — the pipeline assumes WGS84 (EPSG:4326)
+        if self._ds.crs and self._ds.crs.to_epsg() != 4326:
+            logger.warning(
+                "Raster CRS is %s, expected EPSG:4326 — area/exposure "
+                "calculations may be inaccurate: %s",
+                self._ds.crs, path,
+            )
         self._transform = self._ds.transform
         self._nodata = self._ds.nodata
         self.source_path = str(path)

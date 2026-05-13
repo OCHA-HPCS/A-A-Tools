@@ -247,6 +247,143 @@ class GDACSEventFinder(EventFinder):
             logger.warning("GDACS episode data fetch failed: %s", e)
             return None
 
+    def get_event_data(
+        self,
+        event_id: int,
+        event_type: str = "TC",
+    ) -> dict | None:
+        """Fetch full event data from GDACS API.
+
+        Returns parsed JSON dict or None on failure.
+        The response includes impacts[] with resource URLs for population buffers.
+        """
+        url = (
+            f"{GDACS_API_BASE_URL}/Events/geteventdata"
+            f"?eventtype={event_type}&eventid={event_id}"
+        )
+        try:
+            text = self._http_get(url)
+            return json.loads(text)
+        except Exception as e:
+            logger.warning("GDACS event data fetch failed: %s", e)
+            return None
+
+    def get_impact_population(
+        self,
+        event_id: int,
+        event_type: str = "TC",
+    ) -> dict:
+        """Fetch population exposure from GDACS impact export endpoints.
+
+        For TCs, population data is NOT in the event/episode properties.
+        It lives behind export/getimpact URLs referenced in the event's
+        impacts[].resource.buffer39 and buffer74 fields.
+
+        Returns dict with keys: total, by_buffer, by_country, alert_level,
+        severity, source, affected_countries.
+        """
+        result = {
+            "total": 0,
+            "by_buffer": {},
+            "by_country": {},
+            "alert_level": "",
+            "severity": "",
+            "source": "",
+            "affected_countries": [],
+        }
+
+        event_data = self.get_event_data(event_id, event_type)
+        if not event_data:
+            return result
+
+        # Navigate to properties
+        props = event_data.get("properties", event_data)
+
+        result["alert_level"] = str(props.get("alertlevel", ""))
+        sev = props.get("severitydata", {})
+        if isinstance(sev, dict):
+            result["severity"] = str(sev.get("severity", ""))
+
+        result["affected_countries"] = [
+            c.get("iso3", "") for c in props.get("affectedcountries", [])
+        ]
+
+        # Get impact export URLs
+        impacts = props.get("impacts", [])
+        if not impacts:
+            return result
+
+        resource = impacts[0].get("resource", {})
+        result["source"] = impacts[0].get("source", "")
+
+        # Fetch buffer populations (buffer39 = gale force, buffer74 = hurricane)
+        for buf_key in ("buffer39", "buffer34", "buffer74"):
+            buf_url = resource.get(buf_key)
+            if not buf_url:
+                continue
+            try:
+                text = self._http_get(buf_url)
+                buf_data = json.loads(text)
+                pop = self._parse_impact_population(buf_data)
+                if pop > 0:
+                    result["by_buffer"][buf_key] = pop
+                    # Use the widest buffer (first found) as total
+                    if result["total"] == 0:
+                        result["total"] = pop
+                # Extract per-country breakdown (only from first buffer with data)
+                if not result["by_country"]:
+                    result["by_country"] = self._parse_country_population(buf_data)
+            except Exception as e:
+                logger.debug("GDACS impact fetch failed for %s: %s", buf_key, e)
+
+        return result
+
+    @staticmethod
+    def _parse_impact_population(impact_data: dict) -> int:
+        """Parse total population from GDACS export/getimpact response.
+
+        Structure: datums[].datum[].scalars.scalar[] where name=SUMPOP50.0
+        """
+        for group in impact_data.get("datums", []):
+            if group.get("alias") != "Population":
+                continue
+            for datum in group.get("datum", []):
+                for scalar in datum.get("scalars", {}).get("scalar", []):
+                    if scalar.get("name") == "SUMPOP50.0":
+                        val = scalar.get("value", "")
+                        if val and scalar.get("valuetype") != "DBNull":
+                            try:
+                                return int(val)
+                            except (ValueError, TypeError):
+                                pass
+        return 0
+
+    @staticmethod
+    def _parse_country_population(impact_data: dict) -> dict[str, int]:
+        """Parse per-country POP_AFFECTED from GDACS impact data.
+
+        The 'country' datum group contains one entry per affected country
+        with ISO_3DIGIT and POP_AFFECTED fields.
+        """
+        by_country: dict[str, int] = {}
+        for group in impact_data.get("datums", []):
+            if group.get("alias") != "country":
+                continue
+            for datum in group.get("datum", []):
+                scalars = datum.get("scalars", {}).get("scalar", [])
+                scalar_dict = {}
+                for s in scalars:
+                    if s.get("value") and s.get("valuetype") != "DBNull":
+                        scalar_dict[s["name"]] = s["value"]
+                iso3 = scalar_dict.get("ISO_3DIGIT", "")
+                pop_affected = scalar_dict.get("POP_AFFECTED", "")
+                if iso3 and pop_affected:
+                    try:
+                        by_country[iso3] = int(pop_affected)
+                    except (ValueError, TypeError):
+                        pass
+        return by_country
+
     def get_geometry(
         self,
         event_id: int,

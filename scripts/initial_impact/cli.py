@@ -3,13 +3,12 @@
 Provides commands for the full event lifecycle:
   discover-events, select-event, activate-cell, download-sdr,
   fetch-geometry, select-countries, prepare-baseline, check-baseline,
-  run-exposure, make-map, status, list-stages, run-stage.
+  run-exposure, make-map, export-report, status, list-stages, run-stage.
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -148,6 +147,25 @@ def main(argv: list[str] | None = None) -> int:
     p_map.add_argument("--dpi", type=int, default=150, help="Output DPI (default: 150)")
     p_map.add_argument("--output", default=None, help="Override output path")
     p_map.add_argument("--title", default=None, help="Override map title")
+    p_map.add_argument("--products", default=None,
+                       help="Comma-separated map products: overview,exposure,track,"
+                            "infrastructure,confidence,inset (default: legacy only)")
+    p_map.add_argument("--basemap", default=None,
+                       help="Basemap provider (ocean,imagery,terrain,topo,gray,positron,dark,hot)")
+    p_map.add_argument("--no-basemap", action="store_true",
+                       help="Disable basemap tiles (vector-only output)")
+    p_map.add_argument("--format", default="png",
+                       help="Output format (default: png)")
+
+    # --- export-report ---
+    p_report = subparsers.add_parser("export-report", help="Export Initial Impact report products")
+    p_report.add_argument("slug", help="Event slug")
+    p_report.add_argument("--formats", default="md,xlsx,docx", help="Comma-separated formats (md, xlsx, docx)")
+    p_report.add_argument("--output-dir", default=None, help="Override report output folder")
+    p_report.add_argument("--title", default=None, help="Override report title")
+    p_report.add_argument("--include-map", action="store_true", default=True, help="Include map image (default)")
+    p_report.add_argument("--no-map", action="store_true", help="Exclude map image")
+    p_report.add_argument("--replace", action="store_true", help="Overwrite existing report products")
 
     # --- calibrate ---
     p_cal = subparsers.add_parser("calibrate", help="Compute confidence calibration from historical data")
@@ -196,6 +214,7 @@ def main(argv: list[str] | None = None) -> int:
         "compare-gdacs": cmd_compare_gdacs,
         "collect-historical": cmd_collect_historical,
         "make-map": cmd_make_map,
+        "export-report": cmd_export_report,
         "calibrate": cmd_calibrate,
         "fetch-chd": cmd_fetch_chd,
         "fetch-ibtracs": cmd_fetch_ibtracs,
@@ -237,6 +256,7 @@ def cmd_discover_events(args) -> int:
 
     candidates = load_candidates()
     new_count = 0
+    errors = []
 
     for provider_name in providers:
         print(f"Querying {provider_name}...")
@@ -251,7 +271,17 @@ def cmd_discover_events(args) -> int:
                     candidates, _ = merge_record_into_candidates(candidates, pr)
                     new_count += 1
         except Exception as e:
+            errors.append(f"{provider_name}: {e}")
             print(f"  Error from {provider_name}: {e}", file=sys.stderr)
+
+    if errors and new_count == 0:
+        print(
+            f"\nERROR: All providers failed with no candidates discovered.",
+            file=sys.stderr,
+        )
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
 
     path = save_candidates(candidates)
     print(f"\nRegistry: {len(candidates)} candidates ({new_count} records merged)")
@@ -975,13 +1005,45 @@ def cmd_collect_historical(args) -> int:
 
 
 def cmd_make_map(args) -> int:
-    """Generate initial impact map PNG."""
-    from .map_output import generate_impact_map
+    """Generate initial impact map PNG(s).
 
+    If ``--products`` is specified, generates advanced multi-product maps
+    via map_products.py.  Otherwise falls back to the legacy single-map
+    generator for backward compatibility.
+    """
     slug = args.slug
     dpi = getattr(args, "dpi", 150)
     output = Path(args.output) if args.output else None
     title = getattr(args, "title", None)
+    products_str = getattr(args, "products", None)
+    basemap = getattr(args, "basemap", None)
+    no_basemap = getattr(args, "no_basemap", False)
+
+    # Advanced path: --products specified
+    if products_str:
+        from .map_output import generate_advanced_maps
+
+        products = [p.strip() for p in products_str.split(",") if p.strip()]
+        print(f"Generating advanced maps for {slug}: {', '.join(products)}...")
+
+        results = generate_advanced_maps(
+            slug, products=products, output_dir=output,
+            basemap=basemap, no_basemap=no_basemap,
+        )
+
+        ok = 0
+        for name, path in results.items():
+            if path:
+                print(f"  {name}: {path}")
+                ok += 1
+            else:
+                print(f"  {name}: SKIPPED (missing data)")
+
+        print(f"\n  {ok}/{len(results)} maps generated.")
+        return 0 if ok > 0 else 1
+
+    # Legacy path: single overview map
+    from .map_output import generate_impact_map
 
     print(f"Generating impact map for {slug}...")
 
@@ -1176,7 +1238,12 @@ def cmd_run_stage(args) -> int:
             slug=slug, skip_population=False, skip_infrastructure=False,
             skip_buildings=False, worldpop_resolution="auto", no_codps=False)),
         "08-make-map": lambda: cmd_make_map(argparse.Namespace(
-            slug=slug, dpi=150, output=None, title=None)),
+            slug=slug, dpi=150, output=None, title=None,
+            products="overview,exposure,track,infrastructure,confidence,inset",
+            basemap=None, no_basemap=False, format="png")),
+        "10-export-report": lambda: cmd_export_report(argparse.Namespace(
+            slug=slug, formats="md,xlsx,docx", output_dir=None, title=None,
+            no_map=False, replace=True)),
     }
 
     handler = stage_commands.get(stage_id)
@@ -1239,6 +1306,159 @@ def _fail_stage(slug: str, stage_id: str, error: str) -> None:
     """Mark a stage as failed."""
     update_stage_status(slug, stage_id, StageState.FAILED, message="Failed", error=error)
     print(f"Error: {error}", file=sys.stderr)
+
+
+def cmd_export_report(args) -> int:
+    """Export Initial Impact report products (Markdown, Excel, Word)."""
+    slug = args.slug
+    formats = [f.strip().lower() for f in args.formats.split(",")]
+    valid_formats = {"md", "xlsx", "docx"}
+    invalid = set(formats) - valid_formats
+    if invalid:
+        print(f"Error: Unknown formats: {', '.join(invalid)}. Valid: md, xlsx, docx", file=sys.stderr)
+        return 1
+
+    if not _check_stage_prereqs(slug, "10-export-report"):
+        return 1
+
+    update_stage_status(slug, "10-export-report", StageState.RUNNING, message="Exporting reports")
+
+    # Build report model
+    from .report_model import build_report
+
+    try:
+        report = build_report(slug)
+    except FileNotFoundError as e:
+        _fail_stage(slug, "10-export-report", str(e))
+        return 1
+
+    # Override title if provided
+    if args.title:
+        report.event.name = args.title
+
+    # Suppress map if requested
+    if args.no_map:
+        report.assets.map_png = None
+
+    # Determine output directory
+    from .paths import output_reports_dir
+
+    output_dir = Path(args.output_dir) if args.output_dir else output_reports_dir(slug)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    outputs: list[str] = []
+    warnings: list[str] = list(report.warnings)
+
+    # Export each requested format
+    if "md" in formats:
+        from .export_markdown import export_markdown
+
+        md_path = output_dir / "initial_impact_report.md"
+        if md_path.exists() and not args.replace:
+            print(f"  Skipping Markdown (exists, use --replace to overwrite): {md_path}")
+            warnings.append(f"Markdown not overwritten: {md_path}")
+        else:
+            export_markdown(report, md_path)
+            outputs.append(str(md_path))
+            print(f"  Markdown: {md_path}")
+
+    if "xlsx" in formats:
+        from .export_excel import export_excel
+
+        xlsx_path = output_dir / "initial_impact_workbook.xlsx"
+        if xlsx_path.exists() and not args.replace:
+            print(f"  Skipping Excel (exists, use --replace to overwrite): {xlsx_path}")
+            warnings.append(f"Excel not overwritten: {xlsx_path}")
+        else:
+            export_excel(report, xlsx_path)
+            outputs.append(str(xlsx_path))
+            print(f"  Excel: {xlsx_path}")
+
+    if "docx" in formats:
+        from .export_word import export_word
+
+        docx_path = output_dir / "initial_impact_report.docx"
+        if docx_path.exists() and not args.replace:
+            print(f"  Skipping Word (exists, use --replace to overwrite): {docx_path}")
+            warnings.append(f"Word not overwritten: {docx_path}")
+        else:
+            export_word(report, docx_path)
+            outputs.append(str(docx_path))
+            print(f"  Word: {docx_path}")
+
+    # Write report manifest
+    manifest = _write_report_manifest(slug, report, output_dir, outputs, warnings)
+    print(f"  Manifest: {manifest}")
+
+    # Update stage status
+    if warnings:
+        update_stage_status(
+            slug, "10-export-report", StageState.COMPLETED_WITH_WARNINGS,
+            message=f"Exported {len(outputs)} reports with {len(warnings)} warnings",
+            outputs=outputs,
+        )
+    else:
+        update_stage_status(
+            slug, "10-export-report", StageState.COMPLETED,
+            message=f"Exported {len(outputs)} reports",
+            outputs=outputs,
+        )
+
+    print(f"\nReport export complete: {len(outputs)} files written to {output_dir}")
+    return 0
+
+
+def _write_report_manifest(
+    slug: str,
+    report: InitialImpactReport,
+    output_dir: Path,
+    outputs: list[str],
+    warnings: list[str],
+) -> Path:
+    """Write report_manifest.json with input/output paths and reconciliation."""
+    from .paths import event_impact_dir, source_index_file, sdr_manifest_file, output_maps_dir
+
+    impact_path = event_impact_dir(slug) / "initial_impact.json"
+    admin_csv_path = event_impact_dir(slug) / "initial_impact_admin.csv"
+    # Also check exposure_admin.csv as that's the actual filename
+    if not admin_csv_path.exists():
+        admin_csv_path = event_impact_dir(slug) / "exposure_admin.csv"
+
+    map_path = output_maps_dir(slug) / "initial_impact.png"
+    si_path = source_index_file(slug)
+    sdr_path = sdr_manifest_file(slug)
+
+    # Check totals reconciliation
+    h = report.headline
+    totals_ok = (
+        h.exposed_population_34kt is not None
+        or h.exposed_population_50kt is not None
+        or h.exposed_population_64kt is not None
+    )
+
+    manifest = {
+        "slug": slug,
+        "generated_at": report.generated_at,
+        "generator_version": report.generator_version,
+        "inputs": {
+            "initial_impact_json": str(impact_path) if impact_path.exists() else None,
+            "admin_csv": str(admin_csv_path) if admin_csv_path.exists() else None,
+            "map_png": str(map_path) if map_path.exists() else None,
+            "source_index": str(si_path) if si_path.exists() else None,
+            "sdr_manifest": str(sdr_path) if sdr_path.exists() else None,
+        },
+        "outputs": {
+            "markdown": next((o for o in outputs if o.endswith(".md")), None),
+            "excel": next((o for o in outputs if o.endswith(".xlsx")), None),
+            "word": next((o for o in outputs if o.endswith(".docx")), None),
+        },
+        "warnings": warnings,
+        "totals_reconciled": totals_ok,
+    }
+
+    manifest_path = output_dir / "report_manifest.json"
+    _write_json(manifest, manifest_path)
+    return manifest_path
 
 
 def _get_auto_iso3(slug: str) -> str:

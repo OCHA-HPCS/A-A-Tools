@@ -103,6 +103,13 @@ STAGES: list[StageDefinition] = [
         activation_levels=["A0", "A1", "A2", "SD"],
         dependencies=[],
     ),
+    StageDefinition(
+        stage_id="10-export-report",
+        name="Export Report",
+        command="export-report",
+        activation_levels=["A1", "A2"],
+        dependencies=["08-make-map"],
+    ),
 ]
 
 

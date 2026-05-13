@@ -143,6 +143,7 @@ def overlay_admin_with_bands(
     at least one band.
     """
     records: list[ExposureRecord] = []
+    intersection_failures = 0
 
     for admin in admin_units:
         admin_geom = admin.geometry
@@ -176,6 +177,7 @@ def overlay_admin_with_bands(
                     if not max_band:
                         max_band = band_id
             except Exception as e:
+                intersection_failures += 1
                 logger.warning(
                     "Intersection failed for %s / %s: %s",
                     admin.admin_pcode, band_id, e,
@@ -195,6 +197,12 @@ def overlay_admin_with_bands(
                     intersection_geometries=intersection_geoms,
                 )
             )
+
+    if intersection_failures:
+        logger.warning(
+            "Overlay completed with %d intersection failures out of %d admin units",
+            intersection_failures, len(admin_units),
+        )
 
     return records
 
