@@ -81,3 +81,7 @@ _run_tests.py
 
 # Logs (pipeline output)
 logs/*.log
+pipeline_*.log
+
+# Temporary runner scripts
+_run_remaining.py

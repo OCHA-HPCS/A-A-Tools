@@ -106,6 +106,45 @@
         "reports_dir": "output/maila-slb/reports",
         "sdr_dir": "data/sdr/maila-slb"
       }
+    },
+    "gezani-mdg": {
+      "name": "Tropical Cyclone Gezani",
+      "type": "TC",
+      "glide": "TC-2026-000039-MDG",
+      "season": 2026,
+      "basin": "SI",
+      "date_start": "2026-02-06",
+      "date_end": "2026-02-18",
+      "peak_wind_kt": 114,
+      "peak_wind_kmh": 211,
+      "peak_category": "C4",
+      "affected_territories": ["MDG", "MOZ"],
+      "primary_territory": "MDG",
+      "sub_analyses": {},
+      "reliefweb": {
+        "disaster_id": "tc-2026-000039-mdg",
+        "disaster_url": "https://reliefweb.int/disaster/tc-2026-000039-mdg"
+      },
+      "gdacs": {
+        "event_id": 1001256,
+        "episode_id": 47,
+        "event_type": "TC",
+        "report_url": "https://gdacs.org/report.aspx?eventid=1001256&episodeid=47&eventtype=TC",
+        "geojson_url": "https://www.gdacs.org/contentdata/resources/TC/1001256/geojson_1001256_47.geojson"
+      },
+      "boundaries": {
+        "mdg_adm0": "data/boundaries/mdg/mdg_admbnda_adm0_BNGRC_OCHA_20181031.shp",
+        "mdg_adm1": "data/boundaries/mdg/mdg_admbnda_adm1_BNGRC_OCHA_20181031.shp",
+        "mdg_adm2": "data/boundaries/mdg/mdg_admbnda_adm2_BNGRC_OCHA_20181031.shp"
+      },
+      "data_files": {
+        "track_csv": "data/events/gezani-mdg/track/gezani_track.csv"
+      },
+      "output": {
+        "maps_dir": "output/gezani-mdg/maps",
+        "reports_dir": "output/gezani-mdg/reports",
+        "sdr_dir": "data/sdr/gezani-mdg"
+      }
     }
   }
 }

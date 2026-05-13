@@ -22,5 +22,10 @@ python-dotenv>=1.0
 # Text layout (for map label placement)
 adjustText>=1.2
 
+# Map basemap tiles (optional — maps render without it)
+contextily>=1.6
+# Scale bar for geographic maps (optional)
+matplotlib-scalebar>=0.8
+
 # Testing
 pytest>=8.0
