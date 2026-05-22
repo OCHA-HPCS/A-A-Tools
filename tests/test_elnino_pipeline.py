@@ -620,11 +620,12 @@ class TestScoreInformRisk:
     """Test INFORM Risk scoring."""
 
     def test_score_extracts_risk_value(self, sample_profile_high_risk):
-        """Should return the INFORM risk score directly."""
+        """Should return pillar-weighted INFORM score for El Niño context."""
         from elnino.score_countries import score_inform_risk
 
         score = score_inform_risk(sample_profile_high_risk)
-        assert score == 6.5
+        # hazard=7.0*0.40 + vulnerability=5.5*0.35 + lack_of_coping=6.0*0.25 = 6.225
+        assert abs(score - 6.225) < 0.01
 
     def test_score_missing_inform(self):
         """Missing INFORM data returns 0."""

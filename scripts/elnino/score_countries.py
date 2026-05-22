@@ -28,6 +28,8 @@ sys.path.insert(0, str(BASE_DIR / "scripts"))
 from elnino.core import DATA_DIR, OUTPUT_DIR, REGIONS
 
 PROFILES_PATH = DATA_DIR / "asia-pacific" / "country_profiles.json"
+INFORM_RISK_PATH = DATA_DIR / "asia-pacific" / "inform_risk_2026.json"
+INFORM_CC_PATH = DATA_DIR / "asia-pacific" / "inform_climate_change.json"
 OUTPUT_DATA_DIR = OUTPUT_DIR / "asia-pacific" / "data"
 
 # Scoring weights
@@ -72,10 +74,30 @@ def load_profiles() -> dict:
 
 
 def score_inform_risk(profile: dict) -> float:
-    """Score based on INFORM Risk Index (0-10 scale, already normalized)."""
+    """Score based on INFORM Risk pillars, weighted for El Niño context (0-10).
+
+    El Niño is a natural hazard amplifier, so we weight:
+    - Hazard & Exposure: 0.40 (most relevant — drought, flood, cyclone)
+    - Vulnerability: 0.35 (socio-economic susceptibility)
+    - Lack of Coping Capacity: 0.25 (institutional/infrastructure gaps)
+
+    Falls back to composite risk if pillar data unavailable.
+    """
     inform = profile.get("inform_risk", {})
+    hazard = inform.get("hazard")
+    vulnerability = inform.get("vulnerability")
+    lack_of_coping = inform.get("lack_of_coping")
+
+    if hazard is not None and vulnerability is not None and lack_of_coping is not None:
+        # Pillar-weighted score for El Niño relevance
+        return (
+            float(hazard) * 0.40
+            + float(vulnerability) * 0.35
+            + float(lack_of_coping) * 0.25
+        )
+
+    # Fallback: composite risk score
     risk = inform.get("risk", 0)
-    # INFORM is already 0-10, use directly
     return float(risk) if risk else 0.0
 
 
@@ -156,7 +178,26 @@ def score_historical_impact(profile: dict) -> float:
     return min(base + severity_boost, 10.0)
 
 
-def compute_composite_score(profile: dict) -> dict:
+def load_climate_projections() -> dict:
+    """Load INFORM Climate Change projections if available."""
+    if not INFORM_CC_PATH.exists():
+        return {}
+    with open(INFORM_CC_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data.get("projections", {})
+
+
+def load_disaster_data() -> dict:
+    """Load INFORM disaster indicators if available."""
+    disaster_path = DATA_DIR / "asia-pacific" / "inform_disasters.json"
+    if not disaster_path.exists():
+        return {}
+    with open(disaster_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data.get("scores", {})
+
+
+def compute_composite_score(profile: dict, cc_projections: dict | None = None, disaster_data: dict | None = None) -> dict:
     """Compute composite vulnerability score for a country."""
     inform = score_inform_risk(profile)
     exposure = score_elnino_exposure(profile)
@@ -170,7 +211,16 @@ def compute_composite_score(profile: dict) -> dict:
         + historical * WEIGHTS["historical_impact"]
     )
 
-    return {
+    # Include pillar breakdown for transparency
+    inform_data = profile.get("inform_risk", {})
+    pillar_detail = {
+        "hazard": inform_data.get("hazard"),
+        "vulnerability": inform_data.get("vulnerability"),
+        "lack_of_coping": inform_data.get("lack_of_coping"),
+        "composite": inform_data.get("risk"),
+    }
+
+    result = {
         "composite_score": round(composite, 2),
         "components": {
             "inform_risk": round(inform, 2),
@@ -178,8 +228,39 @@ def compute_composite_score(profile: dict) -> dict:
             "agricultural_dependence": round(agriculture, 2),
             "historical_impact": round(historical, 2),
         },
+        "inform_pillars": {k: v for k, v in pillar_detail.items() if v is not None},
         "weights": WEIGHTS,
     }
+
+    iso3 = profile.get("iso3", "")
+
+    # Add climate change forward-looking projection if available
+    if cc_projections and iso3 in cc_projections:
+        cc = cc_projections[iso3]
+        delta = cc.get("delta_vs_current", {})
+        delta_inform = delta.get("INFORM")
+        if delta_inform is not None:
+            result["climate_projection_2050"] = {
+                "delta_risk": delta_inform,
+                "direction": "increasing" if delta_inform > 0 else "decreasing" if delta_inform < 0 else "stable",
+                "projected_inform": cc.get("optimistic_2050", {}).get("INFORM"),
+                "scenario": "RCP 4.5 / SSP 1 (optimistic)",
+            }
+
+    # Add disaster exposure profile if available
+    if disaster_data and iso3 in disaster_data:
+        dis = disaster_data[iso3]
+        result["disaster_exposure"] = {
+            "drought": dis.get("HA.NAT.DR"),
+            "flood": dis.get("HA.NAT.FL"),
+            "tropical_cyclone": dis.get("HA.NAT.TC"),
+            "coastal_flood": dis.get("HA.NAT.CFL"),
+            "tsunami": dis.get("HA.NAT.TS"),
+            "earthquake": dis.get("HA.NAT.EQ"),
+            "people_affected_avg": dis.get("VU.VGR.OG.NATDIS-TOT"),
+        }
+
+    return result
 
 
 def classify_priority(score: float) -> str:
@@ -199,7 +280,8 @@ def classify_priority(score: float) -> str:
 def run_scoring(region: str = "asia-pacific") -> dict:
     """Run scoring for all countries in the specified region."""
     profiles = load_profiles()
-
+    cc_projections = load_climate_projections()
+    disaster_data = load_disaster_data()
     # Filter by region if needed
     if region != "asia-pacific":
         region_countries = REGIONS.get(region, {}).get("countries", {})
@@ -207,7 +289,8 @@ def run_scoring(region: str = "asia-pacific") -> dict:
 
     results = {}
     for iso3, profile in profiles.items():
-        score_data = compute_composite_score(profile)
+        profile["iso3"] = iso3  # Ensure iso3 is available for CC lookup
+        score_data = compute_composite_score(profile, cc_projections, disaster_data)
         priority = classify_priority(score_data["composite_score"])
 
         results[iso3] = {
@@ -231,6 +314,12 @@ def run_scoring(region: str = "asia-pacific") -> dict:
             "countries_scored": len(results),
             "methodology": {
                 "weights": WEIGHTS,
+                "inform_pillar_weights": {
+                    "hazard": 0.40,
+                    "vulnerability": 0.35,
+                    "lack_of_coping": 0.25,
+                    "note": "Weighted for El Niño context (natural hazard amplifier)",
+                },
                 "scale": "0-10 (10 = highest risk/vulnerability)",
                 "priority_thresholds": {
                     "very_high": "≥6.5",
