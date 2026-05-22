@@ -116,6 +116,7 @@ def find_adm1_shapefile(iso3: str) -> Path | None:
 def load_regional_boundaries():
     """Load and merge admin-0 boundaries for all countries with scores."""
     gpd, _, _, _ = _lazy_imports()
+    from shapely.ops import unary_union
 
     all_countries = {**ROAP_COUNTRIES, **PACIFIC_COUNTRIES}
     gdfs = []
@@ -126,13 +127,16 @@ def load_regional_boundaries():
             continue
         try:
             gdf = gpd.read_file(shp, columns=[])  # Only geometry, no attributes
-            gdf["iso3"] = iso3
-            gdf["name"] = all_countries[iso3]
-            # Dissolve to single polygon per country (union all parts)
-            dissolved = gdf.dissolve().reset_index(drop=True)
-            dissolved["iso3"] = iso3
-            dissolved["name"] = all_countries[iso3]
-            gdfs.append(dissolved[["iso3", "name", "geometry"]])
+            # Normalize CRS to WGS 84 (EPSG:4326)
+            if gdf.crs and not gdf.crs.equals("EPSG:4326"):
+                gdf = gdf.to_crs("EPSG:4326")
+            # Fast union: simplify first (0.01° ≈ 1km at equator — fine for regional)
+            geom = unary_union(gdf.geometry.simplify(0.01))
+            row = gpd.GeoDataFrame(
+                [{"iso3": iso3, "name": all_countries[iso3], "geometry": geom}],
+                crs="EPSG:4326",
+            )
+            gdfs.append(row)
         except Exception:
             continue
 
@@ -141,7 +145,7 @@ def load_regional_boundaries():
 
     import pandas as pd
 
-    merged = gpd.GeoDataFrame(pd.concat(gdfs, ignore_index=True), crs=gdfs[0].crs)
+    merged = gpd.GeoDataFrame(pd.concat(gdfs, ignore_index=True), crs="EPSG:4326")
     return merged
 
 
@@ -267,8 +271,12 @@ def generate_country_risk_map(
 
     # Load boundaries
     adm0 = gpd.read_file(adm0_shp)
+    if adm0.crs and not adm0.crs.equals("EPSG:4326"):
+        adm0 = adm0.to_crs("EPSG:4326")
     adm1_shp = find_adm1_shapefile(iso3)
     adm1 = gpd.read_file(adm1_shp) if adm1_shp else None
+    if adm1 is not None and adm1.crs and not adm1.crs.equals("EPSG:4326"):
+        adm1 = adm1.to_crs("EPSG:4326")
 
     # Determine risk color
     score = score_info["composite_score"]
