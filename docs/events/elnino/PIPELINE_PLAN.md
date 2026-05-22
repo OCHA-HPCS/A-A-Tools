@@ -115,8 +115,8 @@ scripts/elnino/
 ├── build_country_briefs.py  # Per-country impact summaries from all data sources
 │
 │ ── OUTPUT GENERATION ──
-├── generate_maps.py         # Regional + country maps (geopandas/matplotlib) [TODO]
-├── generate_charts.py       # ENSO timeline, risk matrix, sector charts [TODO]
+├── generate_maps.py         # Regional choropleth + country risk maps (.shp/.geojson) ✅
+├── generate_charts.py       # ENSO timeline, risk matrix, sector charts ✅
 ├── export_roap_report.py    # Final DOCX assembly (OCHA-branded) ✅
 │
 │ ── DOCUMENT INTELLIGENCE ──
@@ -129,7 +129,8 @@ scripts/elnino/
 ├── _test_hdx_avail.py      # HDX availability checker (utility)
 │
 tests/
-└── test_elnino_pipeline.py  # 109 tests (0.56s) ✅
+├── test_elnino_pipeline.py  # 109 tests (core pipeline) ✅
+└── test_elnino_maps_charts.py # 24 tests (maps + charts) ✅
 ```
 
 ---
@@ -301,9 +302,9 @@ providing confidence-weighted ranking. See `scripts/elnino/graph_rag.py`.
 - [x] Country brief builder (`build_profiles.py` — aggregates all data per country)
 - [x] Sector cross-cutting analysis (via `query_facts.py` + `graph_rag.py` global queries)
 
-### Phase 3: Output Generation ✅ MOSTLY COMPLETE
-- [ ] Map generation (regional overview + country risk maps)
-- [ ] Chart generation (ENSO timeline, risk matrix, sectors)
+### Phase 3: Output Generation ✅ COMPLETE
+- [x] Map generation (`generate_maps.py` — regional choropleth + 21 country risk maps, supports .shp + .geojson)
+- [x] Chart generation (`generate_charts.py` — ENSO timeline, risk matrix, sector impacts, score components)
 - [x] DOCX report creation (`export_roap_report.py` — OCHA-branded A4, blue #009EDB, styled sections)
 - [x] Report assembly pipeline (title page → executive summary → ENSO → scoring → country profiles → sector analysis → recommendations → methodology annex)
 
@@ -326,14 +327,14 @@ providing confidence-weighted ranking. See `scripts/elnino/graph_rag.py`.
 - [x] Old `graph_index.py` deprecated with compatibility shim
 
 ### Phase 6: Testing & Hardening ✅ COMPLETE
-- [x] 109 unit tests passing (0.56s)
-- [x] Covers: ONI/SOI parsing, ENSO state determination, historical events, scoring, fact querying, graph index, Graph-RAG (PPR, communities, multi-hop, incremental), content extraction, core config, pipeline contracts
+- [x] 133 unit tests passing (9.4s)
+- [x] Covers: ONI/SOI parsing, ENSO state determination, historical events, scoring, fact querying, graph index, Graph-RAG (PPR, communities, multi-hop, incremental), content extraction, core config, pipeline contracts, map generation, chart generation
 - [x] 5 bugs fixed (peak_year, resource leak, dead code, unsafe float, template placeholder)
 - [x] Lazy fitz import (tests work without PyMuPDF installed)
+- [x] Matplotlib Agg backend (headless rendering, no Tk/display dependency)
+- [x] Windows console Unicode fix (ASCII status output)
 
 ### Remaining Work
-- [ ] Map generation (geopandas/matplotlib regional + country risk maps)
-- [ ] Chart generation (ENSO timeline, risk matrix, sector charts)
 - [ ] Download COD boundaries for 9 missing ROAP countries
 - [ ] Rebuild profiles for full ROAP-21 + Pacific-15
 - [ ] LLM-powered community summaries (optional, costs tokens)
@@ -363,7 +364,10 @@ python -m scripts.elnino.graph_rag --query PHL    # Query with PPR-ranked retrie
 python -m scripts.elnino.graph_rag --query PHL --mode global   # Community-level
 python -m scripts.elnino.graph_rag --query PHL --target food_security --mode multihop  # Multi-hop
 
-# Phase 3: Report output
+# Phase 3: Output generation
+python scripts/elnino/generate_charts.py          # ENSO timeline, risk matrix, sectors, components
+python scripts/elnino/generate_maps.py            # Regional choropleth + 21 country maps
+python scripts/elnino/generate_maps.py --country PHL  # Single country map
 python scripts/elnino/export_roap_report.py       # Generates OCHA-branded DOCX
 
 # Query interface (all modes)
@@ -374,7 +378,7 @@ python scripts/elnino/query_facts.py --graph PHL --hop food_security  # Multi-ho
 python scripts/elnino/query_facts.py --stats                 # Graph statistics
 
 # Tests
-python -m pytest tests/test_elnino_pipeline.py -v            # 109 tests, 0.56s
+python -m pytest tests/test_elnino_pipeline.py tests/test_elnino_maps_charts.py -v  # 133 tests
 ```
 
 ---
@@ -383,15 +387,14 @@ python -m pytest tests/test_elnino_pipeline.py -v            # 109 tests, 0.56s
 
 ```
 output/elnino/asia-pacific/
-├── maps/                                    [TODO]
-│   ├── regional_risk_overview.png
-│   ├── enso_sst_anomaly.png
-│   └── country/{ISO3}_risk.png (×21)
-├── charts/                                  [TODO]
-│   ├── enso_timeline.png
-│   ├── oni_forecast.png
-│   ├── risk_matrix.png
-│   └── sector_*.png
+├── maps/
+│   ├── regional_risk_overview.png             ✅
+│   └── country/{ISO3}_risk.png (×21)          ✅
+├── charts/
+│   ├── enso_timeline.png                      ✅
+│   ├── risk_matrix.png                        ✅
+│   ├── sector_impacts.png                     ✅
+│   └── score_components.png                   ✅
 ├── reports/
 │   └── OCHA_ROAP_ElNino_Analysis_{date}.docx  ✅
 └── data/
