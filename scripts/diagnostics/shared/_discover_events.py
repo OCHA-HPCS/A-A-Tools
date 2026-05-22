@@ -14,10 +14,7 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-# Add project root to path
-sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
-
-from scripts.initial_impact.providers.gdacs import GDACSEventFinder
+from initial_impact.providers.gdacs import GDACSEventFinder
 
 ALERT_ORDER = {"Red": 0, "Orange": 1, "Green": 2, "": 3}
 HAZARD_LABELS = {

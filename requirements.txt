@@ -29,3 +29,6 @@ matplotlib-scalebar>=0.8
 
 # Testing
 pytest>=8.0
+
+# Initial Impact (extracted to standalone repo)
+initial-impact @ git+https://github.com/fawad-Laal/initial-impact.git@main
